@@ -2,5 +2,25 @@
   {
     "file": "001-beethoven-fur-elise.json",
     "title": "Бетховен — К Элизе (3/8)"
+  },
+  {
+    "file": "002-korobeiniki-1921.json",
+    "title": "Коробейники — версия 1921"
+  },
+  {
+    "file": "003-kalinka.json",
+    "title": "Калинка"
+  },
+  {
+    "file": "004-birch-tree.json",
+    "title": "Во поле берёза стояла"
+  },
+  {
+    "file": "005-hava-nagila.json",
+    "title": "Хава нагила"
+  },
+  {
+    "file": "006-tchaikovsky-little-swans.json",
+    "title": "Чайковский — Танец маленьких лебедей"
   }
 ]

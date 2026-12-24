@@ -1,0 +1,250 @@
+{
+  "formatVersion": "1.1",
+  "title": "Калинка",
+  "catalog": {
+    "id": "kalinka",
+    "title": "Калинка",
+    "source": "И. П. Ларионов, переложение Н. Макарова, издание С. Я. Ямбора, Москва, 1911, №111, с. 2. Мелодия припева.",
+    "sourceUrl": "https://elib.uraic.ru/handle/123456789/59395",
+    "ticksPerQuarter": 480,
+    "gridDivision": 4,
+    "pickupTicks": 480
+  },
+  "bpm": 120,
+  "timeSignature": "2/4",
+  "loopLengthTicks": 7680,
+  "ppq": 480,
+  "chords": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "style": "Chiptune",
+  "bassPattern": "chipArp",
+  "accPattern": "arpeggio:wave",
+  "percVariant": 0,
+  "tracks": {
+    "percussion": {
+      "instrument": "NOISE",
+      "volume": 0.24,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "noise",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "bass": {
+      "instrument": "BASS",
+      "volume": 0.32000000000000006,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "accompaniment": {
+      "instrument": "SINGLE",
+      "volume": 0.22000000000000003,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "lead": {
+      "instrument": "LEAD",
+      "volume": 0.34,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "pulse50",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 480,
+          "midi": 74,
+          "velocity": 84
+        },
+        {
+          "tick": 480,
+          "duration": 480,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 960,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 84
+        },
+        {
+          "tick": 1200,
+          "duration": 240,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 1440,
+          "duration": 480,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 1920,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 84
+        },
+        {
+          "tick": 2160,
+          "duration": 240,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 2400,
+          "duration": 480,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 2880,
+          "duration": 240,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 3120,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 84
+        },
+        {
+          "tick": 3360,
+          "duration": 480,
+          "midi": 67,
+          "velocity": 84
+        },
+        {
+          "tick": 3840,
+          "duration": 240,
+          "midi": 74,
+          "velocity": 84
+        },
+        {
+          "tick": 4080,
+          "duration": 240,
+          "midi": 74,
+          "velocity": 84
+        },
+        {
+          "tick": 4320,
+          "duration": 360,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 4680,
+          "duration": 120,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 4800,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 84
+        },
+        {
+          "tick": 5040,
+          "duration": 240,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 5280,
+          "duration": 360,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 5640,
+          "duration": 120,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 5760,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 84
+        },
+        {
+          "tick": 6000,
+          "duration": 240,
+          "midi": 70,
+          "velocity": 84
+        },
+        {
+          "tick": 6240,
+          "duration": 240,
+          "midi": 72,
+          "velocity": 84
+        },
+        {
+          "tick": 6480,
+          "duration": 240,
+          "midi": 75,
+          "velocity": 84
+        },
+        {
+          "tick": 6720,
+          "duration": 240,
+          "midi": 74,
+          "velocity": 84
+        },
+        {
+          "tick": 6960,
+          "duration": 240,
+          "midi": 74,
+          "velocity": 84
+        },
+        {
+          "tick": 7200,
+          "duration": 480,
+          "midi": 67,
+          "velocity": 84
+        }
+      ]
+    }
+  }
+}

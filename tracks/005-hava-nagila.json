@@ -1,0 +1,333 @@
+{
+  "formatVersion": "1.1",
+  "title": "Хава нагила",
+  "catalog": {
+    "id": "hava-nagila",
+    "title": "Хава нагила",
+    "source": "Thelma Goldfarb, Echoes of Palestine, Brooklyn, NY, 1929, p.54. Первый раздел A с обеими вольтами, мелодия.",
+    "sourceUrl": "https://www.zemereshet.co.il/song.asp?id=1271",
+    "ticksPerQuarter": 240,
+    "gridDivision": 4
+  },
+  "bpm": 132,
+  "timeSignature": "4/4",
+  "loopLengthTicks": 7680,
+  "ppq": 480,
+  "chords": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "style": "Chiptune",
+  "bassPattern": "chipArp",
+  "accPattern": "arpeggio:wave",
+  "percVariant": 0,
+  "tracks": {
+    "percussion": {
+      "instrument": "NOISE",
+      "volume": 0.24,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "noise",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "bass": {
+      "instrument": "BASS",
+      "volume": 0.32000000000000006,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "accompaniment": {
+      "instrument": "SINGLE",
+      "volume": 0.22000000000000003,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "lead": {
+      "instrument": "LEAD",
+      "volume": 0.34,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "pulse50",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 240,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 240,
+          "duration": 360,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 600,
+          "duration": 120,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 720,
+          "duration": 120,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 840,
+          "duration": 120,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 960,
+          "duration": 240,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 1200,
+          "duration": 360,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 1560,
+          "duration": 120,
+          "midi": 71,
+          "velocity": 82
+        },
+        {
+          "tick": 1680,
+          "duration": 120,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 1800,
+          "duration": 120,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 1920,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 2160,
+          "duration": 360,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 2520,
+          "duration": 120,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 2640,
+          "duration": 120,
+          "midi": 71,
+          "velocity": 82
+        },
+        {
+          "tick": 2760,
+          "duration": 120,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 2880,
+          "duration": 240,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 3120,
+          "duration": 60,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 3180,
+          "duration": 60,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 3240,
+          "duration": 120,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 3360,
+          "duration": 480,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 3840,
+          "duration": 240,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 4080,
+          "duration": 360,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 4440,
+          "duration": 120,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 4560,
+          "duration": 120,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 4680,
+          "duration": 120,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 4800,
+          "duration": 240,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 5040,
+          "duration": 360,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 5400,
+          "duration": 120,
+          "midi": 71,
+          "velocity": 82
+        },
+        {
+          "tick": 5520,
+          "duration": 120,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 5640,
+          "duration": 120,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 5760,
+          "duration": 240,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 6000,
+          "duration": 360,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 6360,
+          "duration": 120,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 6480,
+          "duration": 120,
+          "midi": 71,
+          "velocity": 82
+        },
+        {
+          "tick": 6600,
+          "duration": 120,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 6720,
+          "duration": 240,
+          "midi": 68,
+          "velocity": 82
+        },
+        {
+          "tick": 6960,
+          "duration": 60,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 7020,
+          "duration": 60,
+          "midi": 64,
+          "velocity": 82
+        },
+        {
+          "tick": 7080,
+          "duration": 120,
+          "midi": 65,
+          "velocity": 82
+        },
+        {
+          "tick": 7200,
+          "duration": 480,
+          "midi": 64,
+          "velocity": 82
+        }
+      ]
+    }
+  }
+}

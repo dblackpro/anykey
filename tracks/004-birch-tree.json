@@ -1,0 +1,593 @@
+{
+  "formatVersion": "1.1",
+  "title": "Во поле берёза стояла",
+  "catalog": {
+    "id": "birch-tree",
+    "title": "Во поле берёза стояла",
+    "source": "Florence Hudson Botsford, Folk Songs of Many Peoples, vol. 1, 1921, p. 96, The Birch Tree. Мелодия куплета и крайние голоса сопровождения из партитуры.",
+    "sourceUrl": "https://jolymusic.com/en/learn/musicology/botsford-folk-songs-many-peoples-volume-1-1921/file#page=118",
+    "ticksPerQuarter": 320,
+    "gridDivision": 4
+  },
+  "bpm": 108,
+  "timeSignature": "2/4",
+  "loopLengthTicks": 7680,
+  "ppq": 480,
+  "chords": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "style": "Chiptune",
+  "bassPattern": "chipArp",
+  "accPattern": "arpeggio:wave",
+  "percVariant": 0,
+  "tracks": {
+    "percussion": {
+      "instrument": "NOISE",
+      "volume": 0.24,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "noise",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "bass": {
+      "instrument": "BASS",
+      "volume": 0.32000000000000006,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 640,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 640,
+          "duration": 640,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 1280,
+          "duration": 640,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 1920,
+          "duration": 640,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 2560,
+          "duration": 320,
+          "midi": 48,
+          "velocity": 60
+        },
+        {
+          "tick": 2880,
+          "duration": 320,
+          "midi": 49,
+          "velocity": 60
+        },
+        {
+          "tick": 3200,
+          "duration": 320,
+          "midi": 50,
+          "velocity": 60
+        },
+        {
+          "tick": 3520,
+          "duration": 320,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 3840,
+          "duration": 640,
+          "midi": 48,
+          "velocity": 60
+        },
+        {
+          "tick": 4480,
+          "duration": 320,
+          "midi": 48,
+          "velocity": 60
+        },
+        {
+          "tick": 4800,
+          "duration": 320,
+          "midi": 49,
+          "velocity": 60
+        },
+        {
+          "tick": 5120,
+          "duration": 320,
+          "midi": 50,
+          "velocity": 60
+        },
+        {
+          "tick": 5440,
+          "duration": 320,
+          "midi": 43,
+          "velocity": 60
+        },
+        {
+          "tick": 5760,
+          "duration": 320,
+          "midi": 51,
+          "velocity": 60
+        },
+        {
+          "tick": 6080,
+          "duration": 320,
+          "midi": 50,
+          "velocity": 60
+        },
+        {
+          "tick": 6400,
+          "duration": 640,
+          "midi": 50,
+          "velocity": 60
+        },
+        {
+          "tick": 7040,
+          "duration": 320,
+          "midi": 50,
+          "velocity": 60
+        },
+        {
+          "tick": 7360,
+          "duration": 320,
+          "midi": 43,
+          "velocity": 60
+        }
+      ]
+    },
+    "accompaniment": {
+      "instrument": "SINGLE",
+      "volume": 0.22000000000000003,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 320,
+          "midi": 62,
+          "velocity": 58
+        },
+        {
+          "tick": 320,
+          "duration": 320,
+          "midi": 64,
+          "velocity": 58
+        },
+        {
+          "tick": 640,
+          "duration": 320,
+          "midi": 66,
+          "velocity": 58
+        },
+        {
+          "tick": 960,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 1280,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 1600,
+          "duration": 320,
+          "midi": 70,
+          "velocity": 58
+        },
+        {
+          "tick": 1920,
+          "duration": 320,
+          "midi": 74,
+          "velocity": 58
+        },
+        {
+          "tick": 2240,
+          "duration": 320,
+          "midi": 71,
+          "velocity": 58
+        },
+        {
+          "tick": 2560,
+          "duration": 320,
+          "midi": 72,
+          "velocity": 58
+        },
+        {
+          "tick": 2880,
+          "duration": 320,
+          "midi": 70,
+          "velocity": 58
+        },
+        {
+          "tick": 3200,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 3520,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 3840,
+          "duration": 320,
+          "midi": 60,
+          "velocity": 58
+        },
+        {
+          "tick": 4160,
+          "duration": 160,
+          "midi": 64,
+          "velocity": 58
+        },
+        {
+          "tick": 4320,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 4480,
+          "duration": 160,
+          "midi": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 4640,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 58
+        },
+        {
+          "tick": 4800,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 4960,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 5120,
+          "duration": 320,
+          "midi": 66,
+          "velocity": 58
+        },
+        {
+          "tick": 5440,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 5760,
+          "duration": 480,
+          "midi": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 6240,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 6400,
+          "duration": 160,
+          "midi": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 6560,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 58
+        },
+        {
+          "tick": 6720,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 6880,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 58
+        },
+        {
+          "tick": 7040,
+          "duration": 320,
+          "midi": 66,
+          "velocity": 58
+        },
+        {
+          "tick": 7360,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 58
+        }
+      ]
+    },
+    "lead": {
+      "instrument": "LEAD",
+      "volume": 0.34,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "pulse50",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 160,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 320,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 480,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 640,
+          "duration": 160,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 800,
+          "duration": 160,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 960,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 1120,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 1280,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 1600,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 82
+        },
+        {
+          "tick": 1920,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 2080,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 2240,
+          "duration": 160,
+          "midi": 75,
+          "velocity": 82
+        },
+        {
+          "tick": 2400,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 2560,
+          "duration": 160,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 2720,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 2880,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 3040,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 3200,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 3520,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 82
+        },
+        {
+          "tick": 3840,
+          "duration": 480,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 4320,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 4480,
+          "duration": 160,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 4640,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 4800,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 4960,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 5120,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 5440,
+          "duration": 160,
+          "midi": 67,
+          "velocity": 82
+        },
+        {
+          "tick": 5760,
+          "duration": 480,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 6240,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 6400,
+          "duration": 160,
+          "midi": 72,
+          "velocity": 82
+        },
+        {
+          "tick": 6560,
+          "duration": 160,
+          "midi": 74,
+          "velocity": 82
+        },
+        {
+          "tick": 6720,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 6880,
+          "duration": 160,
+          "midi": 70,
+          "velocity": 82
+        },
+        {
+          "tick": 7040,
+          "duration": 320,
+          "midi": 69,
+          "velocity": 82
+        },
+        {
+          "tick": 7360,
+          "duration": 320,
+          "midi": 67,
+          "velocity": 82
+        }
+      ]
+    }
+  }
+}
