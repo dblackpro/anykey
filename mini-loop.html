@@ -2,12 +2,18 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MINI ∞ LOOP</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       color-scheme: dark;
+      --type-small: 11px;
+      --type-meta: 12px;
+      --type-control: 14px;
+      --type-input: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     * { box-sizing: border-box; }
     body {
@@ -17,7 +23,10 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      font-size: var(--type-control);
+      line-height: 1.4;
     }
+    button, select, input, textarea { font-family: inherit; }
     .panel {
       background: #171a24;
       border: 1px solid #262b3d;
@@ -31,7 +40,7 @@
       border: 1px solid #2d3348;
       border-radius: 10px;
       padding: 8px 6px;
-      font-size: 13px;
+      font-size: var(--type-control);
       font-weight: 700;
       text-align: center;
       text-align-last: center;
@@ -50,7 +59,7 @@
       font-weight: 800;
       border-radius: 12px;
       padding: 11px 16px;
-      font-size: 13px;
+      font-size: var(--type-control);
       border: none;
       cursor: pointer;
       transition: transform 0.08s, opacity 0.15s;
@@ -63,7 +72,7 @@
       border: 1px solid #30374d;
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 11px;
+      font-size: var(--type-meta);
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
@@ -128,7 +137,7 @@
       color: #111520;
       border: 1px solid #b9c2d6;
       border-radius: 0 0 7px 7px;
-      font-size: 10px;
+      font-size: var(--type-meta);
       font-weight: 800;
       display: flex;
       align-items: flex-end;
@@ -150,7 +159,7 @@
       color: #d6dcf0;
       border: 1px solid #353d56;
       border-radius: 0 0 6px 6px;
-      font-size: 8px;
+      font-size: var(--type-small);
       font-weight: 700;
       display: flex;
       align-items: flex-end;
@@ -171,7 +180,7 @@
       border: 1px solid #2d3348;
       border-radius: 9px;
       padding: 7px 6px;
-      font-size: 11px;
+      font-size: var(--type-control);
       font-weight: 700;
       text-align: center;
       cursor: pointer;
@@ -209,7 +218,7 @@
     .app-header { padding:10px; margin-bottom:12px; justify-content:space-between; }
     .wordmark { color:#f6f8ff; font:bold clamp(15px,4.7vw,20px)/1 ui-monospace,monospace; letter-spacing:.03em; gap:4px; }
     .wordmark span { font:bold 1.65em/.85 Arial,sans-serif; color:#00e5ff; }
-    .tempo-control { font-size:11px; color:#aab3c9; }
+    .tempo-control { font-size:var(--type-meta); color:#aab3c9; }
     .header-tools button { width:42px; height:42px; padding:0; display:grid; place-items:center; }
     .header-tools svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
     #loadJson { color:#67f2ff; }
@@ -218,7 +227,7 @@
     @media(max-width:370px) {
       .app-header { padding:7px; }
       .header-tools,.wordmark { gap:3px; }
-      .tempo-control { flex-direction:column; gap:1px; font-size:10px; }
+      .tempo-control { flex-direction:column; gap:1px; font-size:var(--type-small); }
       .app-header input[type=number] { min-height:30px; width:45px; }
     }
     .draft-dialog { margin:auto; width:min(340px,calc(100% - 28px)); text-align:center; color:#f5f7ff; padding:18px; font-size:14px; }
@@ -237,14 +246,21 @@
     .status-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .app-footer { display:flex; justify-content:center; gap:8px; margin-top:16px; padding:8px 0; color:#aab3c9; font-size:12px; }
     .app-footer a { color:#bcebf0; text-decoration:underline; text-underline-offset:2px; }
+    .chord-position { margin-bottom:2px; text-align:center; font-size:var(--type-small); color:#aab3c9; }
+    .playlist-heading { font-size:var(--type-small); }
+    .playlist-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px; padding-inline:4px; margin-bottom:8px; }
+    .playlist-toolbar button,.track-card .track-actions button { min-height:32px; padding:3px 7px; font-size:var(--type-small); }
+    .track-card .track-title { font-size:var(--type-control); }
+    .track-card .track-details { font-size:var(--type-meta); overflow-wrap:anywhere; }
+    #jsonTextarea { font-size:var(--type-input); }
     .track-loader { padding:10px; margin-bottom:12px; }
-    .track-loader label { display:block; margin-bottom:5px; font-size:12px; color:#ccd7e5; }
+    .track-loader label { display:block; margin-bottom:5px; font-size:var(--type-meta); color:#ccd7e5; }
     .track-loader-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; }
-    .track-loader select { text-align:left; text-align-last:left; font-size:16px; }
+    .track-loader select { min-width:0; text-align:left; text-align-last:left; font-size:var(--type-input); }
     .track-loader button { min-height:40px; }
     .track-loader-status { margin:6px 0 0; color:#ccd7e5; font-size:12px; }
     .track-loader-status[hidden] { display:none; }
-    .clef-picker:has(select:disabled) { opacity:.45; }
+    .clef-picker:disabled { opacity:.45; cursor:default; }
     .mixer-bank { display:grid; grid-template-columns:16px repeat(4,minmax(0,1fr)); gap:4px; }
     .mixer-strip { min-width:0; display:grid; grid-template-rows:44px 35px 20px 54px 23px 34px repeat(4,28px); align-items:center; justify-items:center; border-radius:10px; background:#171a24; border:1px solid #262b3d; }
     .mixer-legend { background:none; border-color:transparent; color:#aab3c9; font-size:11px; }
@@ -270,9 +286,9 @@
     .lead-roll:focus-visible { outline:2px solid #67f2ff; outline-offset:2px; }
     .lead-roll canvas { display:block; width:100%; height:48px; }
 
-    .mixer-level { font-size:10px; color:var(--channel); }
+    .mixer-level { font-size:var(--type-meta); color:var(--channel); }
 
-    .mixer-balance { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; padding-inline:4px; width:100%; color:#b8b8b8; font-size:9px; }
+    .mixer-balance { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; padding-inline:4px; width:100%; color:#b8b8b8; font-size:var(--type-small); }
     .mixer-balance input { --balance-track:linear-gradient(to right,#555 0 calc(50% - 1px),#b0b0b0 calc(50% - 1px) calc(50% + 1px),#555 calc(50% + 1px) 100%); appearance:none; -webkit-appearance:none; width:100%; min-width:0; height:30px; margin:0; background:transparent; touch-action:pan-y; cursor:ew-resize; }
     .mixer-balance input::-webkit-slider-runnable-track { height:5px; background:var(--balance-track); border-radius:3px; }
     .mixer-balance input::-moz-range-track { height:5px; background:var(--balance-track); border-radius:3px; }
@@ -287,11 +303,17 @@
     .mixer-effect input:disabled { opacity:.28; cursor:default; }
     .channel-rolls { display:grid; gap:5px; margin-bottom:8px; }
     .channel-roll-button { position:relative; border-color:#33425a; }
-    .channel-roll-button .roll-label { position:absolute; z-index:2; top:4px; left:5px; padding:2px 4px; border-radius:4px; background:#0b141fd9; color:#d5e0ec; font-size:10px; }
+    .channel-roll-button .roll-label { position:absolute; z-index:2; top:4px; left:5px; padding:2px 4px; border-radius:4px; background:#0b141fd9; color:#d5e0ec; font-size:var(--type-meta); line-height:1.2; }
     .clef-picker { position:relative; min-height:50px; }
     .clef-picker svg { display:block; width:31px; height:31px; }
-    .clef-picker select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-    .clef-picker:focus-within { outline:2px solid #67f2ff; outline-offset:2px; }
+    .clef-picker:focus-visible { outline:2px solid #67f2ff; outline-offset:2px; }
+    .channel-menu { width:min(270px,calc(100vw - 24px)); max-height:min(65dvh,580px); margin:auto; padding:6px; background:#202633; color:#f3f6ff; border:1px solid #38445a; border-radius:20px; box-shadow:0 12px 40px #0008; overflow:auto; overscroll-behavior:contain; }
+    .channel-menu::backdrop { background:#06090d8c; }
+    .channel-menu button { display:flex; align-items:center; gap:9px; width:100%; min-height:46px; padding:7px 10px; text-align:left; color:inherit; border:0; border-radius:11px; background:transparent; font:500 18px/1.2 system-ui,sans-serif; cursor:pointer; }
+    .channel-menu button[aria-pressed="true"] { background:#31495f; color:#e7faff; }
+    .channel-menu button:focus-visible { outline:2px solid #67f2ff; outline-offset:-2px; }
+    .channel-menu-mark { flex:0 0 16px; color:#67f2ff; text-align:center; }
+    .channel-menu button[aria-pressed="true"] .channel-menu-mark::before { content:"✓"; }
 
 
     .roll-head { position:absolute; z-index:1; top:0; bottom:0; left:0; width:1px; background:#b3f4cd; box-shadow:0 0 7px #65dd9c; pointer-events:none; }
@@ -309,19 +331,19 @@
     .lead-editor-actions { justify-self:end; display:flex; gap:4px; }
     #helpLeadEditor { color:#bcd3e9; font:700 23px/1 ui-monospace,monospace; }
     #helpLeadEditor[aria-expanded="true"] { border-color:#67f2ff; color:#67f2ff; }
-    .lead-editor-help { grid-column:1 / -1; margin:4px 0 0; padding:7px 8px; border-top:1px solid #344d66; font-size:12px; color:#ccd7e5; }
+    .lead-editor-help { grid-column:1 / -1; margin:4px 0 0; padding:7px 8px; border-top:1px solid #344d66; font-size:var(--type-control); color:#ccd7e5; }
     .lead-editor-help[hidden] { display:none; }
     .lead-rhythm-picker { display:flex; align-items:center; gap:8px; padding:6px 4px; color:#ccd7e5; font-size:12px; }
     .lead-rhythm-picker[hidden] { display:none; }
     .lead-rhythm-picker select { flex:1; min-width:0; text-align:left; text-align-last:left; font-size:16px; }
     .lead-rhythm-picker select:disabled { opacity:.5; }
     #closeLeadEditor svg { width:29px; height:29px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-    .lead-editor-hint { color:#b6bfd1; font-size:11px; line-height:1.45; margin:7px 0; }
+    .lead-editor-hint { color:#b6bfd1; font-size:var(--type-meta); line-height:1.45; margin:7px 0; }
     .lead-viewport { min-height:0; max-height:min(calc(100dvh - 124px), 780px); overflow:auto; overscroll-behavior:contain; border:1px solid #36445c; border-radius:8px; background:#0b141f; }
 
-    .lead-editor-grid { display:grid; grid-template-columns:42px max-content; width:max-content; }
+    .lead-editor-grid { display:grid; grid-template-columns:48px max-content; width:max-content; }
     .lead-pitches { position:sticky; left:0; z-index:2; display:grid; grid-auto-rows:var(--edit-cell); box-shadow:2px 0 0 #465563; }
-    .lead-pitches button { display:grid; place-items:center; padding:0; color:#141a22; background:#e2e8eb; font:700 11px/1 ui-monospace,monospace; border:0; border-bottom:1px solid #bec7cd; white-space:nowrap; cursor:pointer; touch-action:pan-y; }
+    .lead-pitches button { display:grid; place-items:center; padding:0; color:#141a22; background:#e2e8eb; font:700 var(--type-meta)/1 ui-monospace,monospace; border:0; border-bottom:1px solid #bec7cd; white-space:nowrap; cursor:pointer; touch-action:pan-y; }
     .lead-pitches .black-key { color:#e4edf5; background:#1b222d; border-bottom-color:#393f49; }
     .lead-pitches .octave-edge { border-bottom-color:#657580; }
     .lead-pitches button:active { background:#67f2ff; color:#141a22; }
@@ -368,19 +390,19 @@
       <!-- 1) Four chord selectors in one horizontal row -->
       <div class="grid grid-cols-4 gap-2 mb-3" role="group" aria-label="Аккорды по тактам">
         <div>
-          <div class="text-[9px] text-center text-[#8b93a7] mb-0.5">I</div>
+          <div class="chord-position">I</div>
           <button type="button" id="chord0" class="chord-select" aria-label="Аккорд 1">Am</button>
         </div>
         <div>
-          <div class="text-[9px] text-center text-[#8b93a7] mb-0.5">II</div>
+          <div class="chord-position">II</div>
           <button type="button" id="chord1" class="chord-select" aria-label="Аккорд 2">F</button>
         </div>
         <div>
-          <div class="text-[9px] text-center text-[#8b93a7] mb-0.5">III</div>
+          <div class="chord-position">III</div>
           <button type="button" id="chord2" class="chord-select" aria-label="Аккорд 3">C</button>
         </div>
         <div>
-          <div class="text-[9px] text-center text-[#8b93a7] mb-0.5">IV</div>
+          <div class="chord-position">IV</div>
           <button type="button" id="chord3" class="chord-select" aria-label="Аккорд 4">G</button>
         </div>
       </div>
@@ -420,12 +442,12 @@
     </section>
 
     <!-- Playlist header and bulk downloads -->
-    <div class="flex items-center justify-between px-1 mb-2">
-      <div class="text-[10px] uppercase tracking-widest text-[#8b93a7]">ПЛЕЙЛИСТ (<span id="trackCount">0</span>)</div>
+    <div class="playlist-toolbar">
+      <div class="playlist-heading uppercase tracking-widest text-[#8b93a7]">ПЛЕЙЛИСТ (<span id="trackCount">0</span>)</div>
       <div class="flex items-center gap-1">
-        <button type="button" id="downloadAllWav" class="btn-secondary !px-2 !py-1 !text-[9px]" title="Скачать все треки в WAV">Всё WAV</button>
-        <button type="button" id="downloadAllMidi" class="btn-secondary !px-2 !py-1 !text-[9px]" title="Скачать все треки в MIDI">Всё MIDI</button>
-        <button type="button" id="downloadAllJson" class="btn-secondary !px-2 !py-1 !text-[9px]" title="Скачать все партитуры в JSON">Всё JSON</button>
+        <button type="button" id="downloadAllWav" class="btn-secondary" title="Скачать все треки в WAV">Всё WAV</button>
+        <button type="button" id="downloadAllMidi" class="btn-secondary" title="Скачать все треки в MIDI">Всё MIDI</button>
+        <button type="button" id="downloadAllJson" class="btn-secondary" title="Скачать все партитуры в JSON">Всё JSON</button>
       </div>
     </div>
 
@@ -478,6 +500,8 @@
     </div>
     <p class="lead-editor-hint" id="leadEditStatus" role="status" hidden></p>
   </dialog>
+
+  <dialog id="channelMenu" class="channel-menu"></dialog>
 
   <!-- JSON export fallback -->
   <div id="jsonModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
@@ -1989,18 +2013,18 @@
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2 mb-1.5">
           <div class="min-w-0">
-            <div class="text-xs font-bold text-white truncate"></div>
-            <div class="text-[10px] text-[#8b93a7]"></div>
+            <div class="track-title font-bold text-white truncate"></div>
+            <div class="track-details text-[#aab3c9]"></div>
           </div>
           <button type="button" class="js-del text-[#8b93a7] hover:text-[#ff5252] text-sm px-1 leading-none" title="Удалить дорожку">&times;</button>
         </div>
         <div class="progress-bar-bg mb-2"><div class="progress-bar-fill"></div></div>
-        <div class="flex items-center justify-between gap-2">
-          <button type="button" class="js-play btn-primary !py-1.5 !px-3 !text-[11px] !rounded-lg">▶ Play</button>
+        <div class="track-actions flex items-center justify-between gap-2">
+          <button type="button" class="js-play btn-primary">▶ Play</button>
           <div class="flex items-center gap-1">
-            <button type="button" class="js-wav btn-secondary !px-2 !py-1 !text-[10px]">WAV</button>
-            <button type="button" class="js-mid btn-secondary !px-2 !py-1 !text-[10px]">MIDI</button>
-            <button type="button" class="js-json btn-secondary !px-2 !py-1 !text-[10px]">JSON</button>
+            <button type="button" class="js-wav btn-secondary">WAV</button>
+            <button type="button" class="js-mid btn-secondary">MIDI</button>
+            <button type="button" class="js-json btn-secondary">JSON</button>
           </div>
         </div>
       `;
@@ -2095,6 +2119,7 @@
       {label:"Четыре с паузой", timing:[[0,460],[480,220],[960,460],[1440,440]]} // Track_08 bass
     ];
     const rollViews = {};
+    const channelPickerButtons = new Map();
     const patterns = {arpeggio:"Арпеджио", keys:"Клавиши", strum:"Гитарный бой", fingerpick:"Перебор", pad:"Пэд", strings:"Струнные"};
     const variants = {
       wave:"волна", upDown:"вверх–вниз", down:"вниз", split:"через паузу", holdTop:"с верхней педалью",
@@ -2230,7 +2255,51 @@
       return setLevel;
     }
 
+    function openChannelMenu(select) {
+      if (select.disabled || select.options.length === 0) return;
+      const menu = $("channelMenu");
+      menu.setAttribute("aria-label", select.getAttribute("aria-label"));
+      const choices = Array.from(select.options, option => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.disabled = option.disabled;
+        button.setAttribute("aria-pressed", String(option.selected));
+        const mark = document.createElement("span");
+        mark.className = "channel-menu-mark";
+        mark.setAttribute("aria-hidden", "true");
+        button.append(mark, document.createTextNode(option.textContent));
+        button.addEventListener("click", () => {
+          if (select.value !== option.value) {
+            select.value = option.value;
+            select.dispatchEvent(new Event("change", {bubbles:true}));
+          }
+          menu.close();
+        });
+        return button;
+      });
+      menu.replaceChildren(...choices);
+      menu.showModal();
+      const active = choices[select.selectedIndex] ?? choices[0];
+      active.focus({preventScroll:true});
+      active.scrollIntoView({block:"nearest"});
+    }
+
     function initChannelRolls() {
+      const menu = $("channelMenu");
+      menu.addEventListener("click", event => {
+        if (event.target !== menu) return;
+        const {left,right,top,bottom} = menu.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) menu.close();
+      });
+      menu.addEventListener("keydown", event => {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        const options = [...menu.querySelectorAll("button:enabled")];
+        if (!options.length) return;
+        const index = options.indexOf(document.activeElement);
+        const step = event.key === "ArrowUp" ? -1 : 1;
+        event.preventDefault();
+        options[(index + step + options.length) % options.length].focus();
+      });
       for (const key of channelKeys) {
         const settings = rollSettings[key];
         const row = document.createElement("div");
@@ -2254,16 +2323,22 @@
         button.append(canvas, label, head);
         row.append(button);
         if (settings.selectId) {
-          const picker = document.createElement("label");
+          const picker = document.createElement("button");
+          picker.type = "button";
           picker.className = "btn-secondary transport-icon clef-picker";
+          picker.setAttribute("aria-label", settings.setting);
+          picker.setAttribute("aria-haspopup", "dialog");
+          picker.setAttribute("aria-controls", "channelMenu");
           picker.innerHTML = '<svg viewBox="0 0 28 31" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">' +
             clefIcons[key] + '</svg>';
           const select = document.createElement("select");
           select.id = settings.selectId;
+          select.hidden = true;
           select.setAttribute("aria-label", settings.setting);
           picker.title = settings.setting;
-          picker.append(select);
-          row.append(picker);
+          picker.addEventListener("click", () => openChannelMenu(select));
+          channelPickerButtons.set(settings.selectId, picker);
+          row.append(picker, select);
         } else {
           const refresh = document.createElement("button");
           refresh.type = "button";
@@ -3247,6 +3322,8 @@
       const isCatalog = !!score?.catalog;
       for (const id of ["styleSelect","bassSelect","accSelect","melodyBtn"]) {
         $(id).disabled = isCatalog;
+        const picker = channelPickerButtons.get(id);
+        if (picker) picker.disabled = isCatalog;
       }
       $("saveDraft").disabled = !score;
       drawChannelRolls();
