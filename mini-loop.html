@@ -413,9 +413,10 @@
 
     <!-- Track list -->
     <main id="playlist" class="flex flex-col gap-2.5"></main>
-    <footer class="app-footer">
+    <footer class="app-footer" style="flex-wrap:wrap;align-items:center;">
       <span>© 2026</span>
       <a href="https://any-key.click/" target="_blank" rel="noopener noreferrer">any-key.click</a>
+      <div style="flex:0 0 100%;text-align:center;"><a href="./index.html" class="anykey-home-link" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">← Все приложения</a></div>
     </footer>
   </div>
 
@@ -3375,5 +3376,25 @@
     }
 
   </script>
+<!-- Yandex.Metrika counter -->
+<script>
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  (function (window, document, source) {
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = Date.now();
+    if (Array.from(document.scripts).some(script => script.src === source)) return;
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = source;
+    document.head.append(tag);
+  })(window, document, 'https://mc.yandex.ru/metrika/tag.js?id=114366607');
+  ym(114366607, 'init', {
+    ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer',
+    referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true
+  });
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114366607" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </body>
 </html>
