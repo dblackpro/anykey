@@ -1,1 +1,155 @@
-Welcome
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141d">
+  <meta name="color-scheme" content="dark">
+  <title>Any-Key.[click!]</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #10141d;
+      --pad: #202938;
+      --border: #35445a;
+      --white: #f8fafc;
+      --muted: #9baac0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--background);
+      color: var(--white);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main {
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
+      padding: max(26px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      border: 1px solid #53627a;
+      background: #192332;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 #ffffff12;
+      flex: 0 0 auto;
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    h1 { font-size: 23px; font-weight: 720; letter-spacing: -.055em; margin: 0; line-height: 1.15; }
+    .brand-caption { color: var(--muted); font-size: 11px; font-weight: 500; margin: 3px 0 0; letter-spacing: .025em; }
+    section + section { margin-top: 26px; }
+    h2 { font-size: 14px; font-weight: 650; letter-spacing: .01em; margin: 0 0 11px; color: var(--white); }
+    .pads {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .pads li { min-width: 0; }
+    .pad {
+      aspect-ratio: 1;
+      display: grid;
+      grid-template-rows: 1fr minmax(25px, auto);
+      justify-items: center;
+      align-items: center;
+      padding: 8px 4px 7px;
+      width: 100%;
+      color: var(--white);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(155deg, #253247 0%, var(--pad) 65%, #1c2533 100%);
+      box-shadow: inset 0 1px 0 #ffffff0e, 0 2px 4px #00000028;
+      text-align: center;
+      transition: background .15s, border-color .15s, box-shadow .15s;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+    .pad svg {
+      width: clamp(24px, 7vw, 36px);
+      height: clamp(24px, 7vw, 36px);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .label {
+      display: block;
+      font-size: clamp(10px, 2.8vw, 13px);
+      line-height: 1.15;
+      font-weight: 550;
+      overflow-wrap: normal;
+      max-width: 100%;
+    }
+    @media (hover: hover) {
+      .pad:hover { border-color: #91a7c7; background: #2a384d; }
+    }
+    .pad:active { background: #304867; border-color: #91baff; box-shadow: inset 0 2px 6px #00000038; }
+    .pad:focus-visible { outline: 2px solid #91baff; outline-offset: 3px; }
+    @media (max-width: 350px) {
+      main { padding-inline: 12px; }
+      .pads { gap: 7px; }
+      .pad { padding: 6px 3px 5px; border-radius: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </span>
+      <div><h1>Any-Key.[click!]</h1><p class="brand-caption">Мои инструменты</p></div>
+    </header>
+    <!-- Новое приложение: добавьте li с относительной ссылкой на HTML-файл в нужную группу. -->
+    <section aria-labelledby="marketing">
+      <h2 id="marketing">Маркетинг</h2>
+      <ul class="pads">
+        <li><a class="pad" href="./funmel.html" aria-label="Калькулятор воронки продаж">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M6 8h12"/></svg>
+          <span class="label">Воронка</span>
+        </a></li>
+        <li><a class="pad" href="./utm.html" aria-label="Генератор UTM-меток">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2.2 2.2"/><path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2.2-2.2"/></svg>
+          <span class="label">UTM-метки</span>
+        </a></li>
+        <li><a class="pad" href="./kartinki.html" aria-label="Картинки — оптимизация изображений для сайтов">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>
+          <span class="label">Картинки</span>
+        </a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="creative">
+      <h2 id="creative">Творчество</h2>
+      <ul class="pads">
+        <li><a class="pad" href="./3dcalc.html" aria-label="Калькулятор и 3D-визуализатор объёмных букв">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8"/></svg>
+          <span class="label">3D-буквы</span>
+        </a></li>
+        <li><a class="pad" href="./makersmark.html" aria-label="Генератор штампов и клейм для глины">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V6a3 3 0 0 1 6 0v4l4 4v3H5v-3z"/><path d="M3 20h18M8 17h8"/></svg>
+          <span class="label">Клеймо</span>
+        </a></li>
+      </ul>
+    </section>
+    <!-- Для группы «Музыка» добавьте section с h2 и ul.pads, когда появится файл приложения. -->
+  </main>
+</body>
+</html>
