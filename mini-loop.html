@@ -237,6 +237,13 @@
     .status-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .app-footer { display:flex; justify-content:center; gap:8px; margin-top:16px; padding:8px 0; color:#aab3c9; font-size:12px; }
     .app-footer a { color:#bcebf0; text-decoration:underline; text-underline-offset:2px; }
+    .track-loader { padding:10px; margin-bottom:12px; }
+    .track-loader label { display:block; margin-bottom:5px; font-size:12px; color:#ccd7e5; }
+    .track-loader-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; }
+    .track-loader select { text-align:left; text-align-last:left; font-size:16px; }
+    .track-loader button { min-height:40px; }
+    .track-loader-status { margin:6px 0 0; color:#ccd7e5; font-size:12px; }
+    .track-loader-status[hidden] { display:none; }
     .clef-picker:has(select:disabled) { opacity:.45; }
     .mixer-bank { display:grid; grid-template-columns:16px repeat(4,minmax(0,1fr)); gap:4px; }
     .mixer-strip { min-width:0; display:grid; grid-template-rows:44px 35px 20px 54px 23px 34px repeat(4,28px); align-items:center; justify-items:center; border-radius:10px; background:#171a24; border:1px solid #262b3d; }
@@ -344,6 +351,17 @@
         </button>
       </div>
     </header>
+
+    <section class="panel track-loader" aria-label="Загрузка треков">
+      <label for="trackSourceSelect">Трек</label>
+      <div class="track-loader-controls">
+        <select id="trackSourceSelect" class="chord-select" disabled>
+          <option value="">Выбрать трек</option>
+        </select>
+        <button id="loadTrackSource" class="btn-primary" type="button" disabled>Загрузить</button>
+      </div>
+      <p class="track-loader-status" id="trackSourceStatus" role="status" hidden></p>
+    </section>
 
     <!-- Main Control Panel -->
     <section class="panel p-3 mb-3">
@@ -3236,25 +3254,76 @@
       showToast(score ? "Трек открыт в редакторе" : "Настройки сброшены");
     }
 
-    async function loadStarterTrack() {
-      const revision = draftRevision;
+    function isTrackFilename(name) {
+      return typeof name === "string" && /^[a-z0-9][a-z0-9._-]*\.json$/i.test(name);
+    }
+
+    async function readTrackFolderJson(file) {
+      if (!isTrackFilename(file)) throw Error("Неверное имя файла.");
+      const url = new URL("tracks/" + file, window.location.href);
+      const response = await fetch(url, {mode:"same-origin", redirect:"error", cache:"no-cache"});
+      if (!response.ok) throw Error("Файл недоступен.");
+      return response.json();
+    }
+
+    async function initTrackLoader() {
+      const select = $("trackSourceSelect");
+      const button = $("loadTrackSource");
+      const status = $("trackSourceStatus");
+      const setNotice = (message = "") => {
+        status.textContent = message;
+        status.hidden = !message;
+      };
+      select.addEventListener("change", () => {
+        button.disabled = !select.value;
+        setNotice();
+      });
+      button.addEventListener("click", async () => {
+        const file = select.value;
+        if (!file || button.disabled) return;
+        const revision = draftRevision;
+        button.disabled = select.disabled = true;
+        button.textContent = "Загрузка…";
+        setNotice();
+        try {
+          const score = await readTrackFolderJson(file);
+          checkImport(score);
+          const channels = await renderScoreChannels(score);
+          if (revision !== draftRevision) {
+            setNotice("Черновик изменился. Нажмите «Загрузить» ещё раз.");
+            return;
+          }
+          restoreDraft(score, channels);
+        } catch {
+          setNotice("Не удалось открыть выбранный трек.");
+        } finally {
+          select.disabled = false;
+          button.disabled = !select.value;
+          button.textContent = "Загрузить";
+        }
+      });
       if (window.location.protocol === "file:") {
-        requestDraft("all");
+        setNotice("Откройте страницу через веб-сервер для доступа к папке tracks.");
         return;
       }
       try {
-        const url = new URL("tracks/097-the-imperial-march.json", window.location.href);
-        const response = await fetch(url, {mode:"same-origin", redirect:"error", cache:"no-cache"});
-        if (!response.ok) throw Error("Партитура недоступна");
-        const score = await response.json();
-        checkImport(score);
-        const channels = await renderScoreChannels(score);
-        if (revision === draftRevision) restoreDraft(score, channels);
-      } catch {
-        if (revision === draftRevision) {
-          showToast("Не удалось открыть партитуру из папки tracks");
-          requestDraft("all");
+        const entries = await readTrackFolderJson("index.json");
+        const files = new Set();
+        if (!Array.isArray(entries)) throw Error("Неверный список треков.");
+        for (const entry of entries) {
+          if (!isTrackFilename(entry?.file) || entry.file.toLowerCase() === "index.json"
+            || typeof entry.title !== "string" || !entry.title.trim() || files.has(entry.file)) continue;
+          files.add(entry.file);
+          select.add(new Option(entry.title, entry.file));
         }
+        if (files.size === 0) setNotice("В папке tracks пока нет треков.");
+        else select.disabled = false;
+        if (files.size === 1) {
+          select.selectedIndex = 1;
+          button.disabled = false;
+        }
+      } catch {
+        setNotice("Не удалось прочитать список треков из папки tracks.");
       }
     }
 
@@ -3338,7 +3407,8 @@
     initLeadEditor();
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(drawChannelRolls).observe($("channelRolls"));
     drawChannelRolls();
-    loadStarterTrack();
+    initTrackLoader();
+    requestDraft("all");
     $("generateBtn").addEventListener("click", () => {
       if (state.playingTrackId === 0) {
         stopPlayback();
