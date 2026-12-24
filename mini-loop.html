@@ -1588,7 +1588,8 @@
     }
 
     function playbackPpq(score) {
-      return (score?.ppq ?? PPQ) * (score?.timeSignature === "2/4" ? 2 : 1);
+      // The fixed four 4/4 slots can hold eight 3/8 bars at an effective 640 ticks/quarter.
+      return (score?.ppq ?? PPQ) * (score?.timeSignature === "3/8" ? 4 / 3 : score?.timeSignature === "2/4" ? 2 : 1);
     }
 
     async function renderSingleChannel(score, chKey) {
@@ -1743,7 +1744,8 @@
     function buildMidiBlob(score) {
       const tempoUs = Math.round(60000000 / score.bpm);
       const quarterTicks = playbackPpq(score);
-      const beatsPerMeasure = score.timeSignature === "2/4" ? 2 : 4;
+      const triple = score.timeSignature === "3/8";
+      const beatsPerMeasure = triple ? 3 : score.timeSignature === "2/4" ? 2 : 4;
       const makeTrack = events => {
         const bytes = [];
         let lastTick = 0;
@@ -1764,7 +1766,7 @@
 
       const metaEvents = [
         { tick: 0, order: 0, data: [0xFF, 0x51, 0x03, (tempoUs >>> 16) & 0xFF, (tempoUs >>> 8) & 0xFF, tempoUs & 0xFF] },
-        { tick: 0, order: 1, data: [0xFF, 0x58, 0x04, beatsPerMeasure, 2, 24, 8] }
+        { tick: 0, order: 1, data: [0xFF, 0x58, 0x04, beatsPerMeasure, triple ? 3 : 2, triple ? 18 : 24, 8] }
       ];
 
       const panEvent = (key, channel) => {
@@ -2378,9 +2380,14 @@
       for (let row = key === "percussion" ? 1 : 12; row * rowHeight < height; row += key === "percussion" ? 1 : 12) {
         ctx.fillRect(0, Math.round(row * rowHeight), width, 1);
       }
-      const quarterTicks = playbackPpq(state.draft?.score);
-      for (let tick = quarterTicks; tick < LOOP_TICKS; tick += quarterTicks) {
-        ctx.fillStyle = tick % BAR_TICKS === 0 ? "#35516b" : "#1b2b3c";
+      const currentScore = state.draft?.score;
+      const quarterTicks = playbackPpq(currentScore);
+      const triple = currentScore?.timeSignature === "3/8";
+      const beatTicks = triple ? quarterTicks / 2 : quarterTicks;
+      const measureTicks = triple ? 3 * beatTicks : BAR_TICKS;
+      const pickupTicks = triple ? (currentScore.catalog?.pickupTicks ?? 0) : 0;
+      for (let tick = beatTicks; tick < LOOP_TICKS; tick += beatTicks) {
+        ctx.fillStyle = (tick - pickupTicks) % measureTicks === 0 ? "#35516b" : "#1b2b3c";
         ctx.fillRect(Math.floor(tick / LOOP_TICKS * width), 0, 1, height);
       }
       ctx.fillStyle = rollSettings[key].color;
@@ -2625,7 +2632,7 @@
 
     function updateLeadRhythmPicker() {
       const picker = $("leadRhythmPicker");
-      picker.hidden = editorChannel !== "lead" || state.draft?.score.timeSignature === "2/4";
+      picker.hidden = editorChannel !== "lead" || ["2/4","3/8"].includes(state.draft?.score.timeSignature);
       if (picker.hidden) return;
       const select = $("leadRhythmSelect");
       const events = editorEvents();
@@ -2676,6 +2683,9 @@
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       const notesPerBar = getSelectedChords().map(chord => chord ? new Set(getChordPitchClasses(parseChord(chord))) : null);
       const columnsPerBar = BAR_TICKS / editStepTicks;
+      const triple = state.draft?.score.timeSignature === "3/8";
+      const measureColumns = triple ? playbackPpq(state.draft.score) * 1.5 / editStepTicks : columnsPerBar;
+      const pickupColumns = triple ? (state.draft.score.catalog?.pickupTicks ?? 0) / editStepTicks : 0;
       const drums = editorChannel === "percussion";
       for (let row = 0; row < rows; row++) {
         const lane = editorRange.max - row;
@@ -2692,7 +2702,7 @@
         ctx.fillRect(0, (row + 1) * editCellPx - 1, width, 1);
       }
       for (let column = 0; column < editColumnCount; column++) {
-        ctx.fillStyle = column % columnsPerBar === 0 ? "#63829e" : column % 2 === 0 ? "#344d66" : "#243447";
+        ctx.fillStyle = (column - pickupColumns) % measureColumns === 0 ? "#63829e" : column % 2 === 0 ? "#344d66" : "#243447";
         ctx.fillRect(column * editCellPx, 0, 1, height);
       }
       for (const event of events) {
@@ -2804,7 +2814,7 @@
       for (const key of channelKeys) {
         rollViews[key].button.addEventListener("click", () => {
           editorChannel = key;
-          editStepTicks = playbackPpq(state.draft?.score) / 2;
+          editStepTicks = playbackPpq(state.draft?.score) / (state.draft?.score.timeSignature === "3/8" ? 4 : 2);
           editColumnCount = LOOP_TICKS / editStepTicks;
           const events = editorEvents();
           editorRange = channelRange(key, events);
@@ -3239,7 +3249,7 @@
         check(typeof catalog.id === "string" && typeof catalog.title === "string" && catalog.title.length <= 160);
       }
       check(score && typeof score.style === "string" && Object.hasOwn(STYLE_CANONS,score.style)
-        && (score.timeSignature === "4/4" || (catalog && score.timeSignature === "2/4"))
+        && (score.timeSignature === "4/4" || (catalog && ["2/4","3/8"].includes(score.timeSignature)))
         && score.ppq === PPQ && score.loopLengthTicks === LOOP_TICKS
         && inRange(score.bpm,60,220) && Array.isArray(score.chords) && score.chords.length === BARS
         && score.chords.every(name => (catalog && name === null)
