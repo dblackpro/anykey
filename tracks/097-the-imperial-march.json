@@ -1,0 +1,233 @@
+{
+  "formatVersion": "1.1",
+  "title": "The Imperial March",
+  "catalog": {
+    "id": "097",
+    "title": "The Imperial March"
+  },
+  "bpm": 104,
+  "timeSignature": "4/4",
+  "loopLengthTicks": 7680,
+  "ppq": 480,
+  "chords": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "style": "Chiptune",
+  "bassPattern": "chipArp",
+  "accPattern": "arpeggio:wave",
+  "percVariant": 0,
+  "tracks": {
+    "percussion": {
+      "instrument": "NOISE",
+      "volume": 0.24,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "noise",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 120,
+          "velocity": 100,
+          "drum": "kick",
+          "volume": 0.7874015748031497
+        },
+        {
+          "tick": 480,
+          "duration": 120,
+          "velocity": 100,
+          "drum": "snare",
+          "volume": 0.7874015748031497
+        },
+        {
+          "tick": 960,
+          "duration": 120,
+          "velocity": 100,
+          "drum": "kick",
+          "volume": 0.7874015748031497
+        },
+        {
+          "tick": 1440,
+          "duration": 120,
+          "velocity": 100,
+          "drum": "snare",
+          "volume": 0.7874015748031497
+        }
+      ]
+    },
+    "bass": {
+      "instrument": "BASS",
+      "volume": 0.32000000000000006,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "triangle",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 960,
+          "velocity": 100,
+          "midi": 43
+        },
+        {
+          "tick": 960,
+          "duration": 960,
+          "velocity": 100,
+          "midi": 43
+        },
+        {
+          "tick": 1920,
+          "duration": 960,
+          "velocity": 100,
+          "midi": 46
+        },
+        {
+          "tick": 2880,
+          "duration": 960,
+          "velocity": 100,
+          "midi": 43
+        }
+      ]
+    },
+    "accompaniment": {
+      "instrument": "SINGLE",
+      "volume": 0.22000000000000003,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "pulse25",
+        "vibrato": false,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": []
+    },
+    "lead": {
+      "instrument": "LEAD",
+      "volume": 0.34,
+      "synth": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "release": 0.1,
+        "wave": "pulse50",
+        "vibrato": true,
+        "reverb": false,
+        "delay": false,
+        "drive": false
+      },
+      "events": [
+        {
+          "tick": 0,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 480,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 960,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 1440,
+          "duration": 720,
+          "velocity": 100,
+          "midi": 51
+        },
+        {
+          "tick": 2160,
+          "duration": 240,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 2400,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 58
+        },
+        {
+          "tick": 2880,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 3360,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 51
+        },
+        {
+          "tick": 3840,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 4320,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 4800,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 5280,
+          "duration": 720,
+          "velocity": 100,
+          "midi": 51
+        },
+        {
+          "tick": 6000,
+          "duration": 240,
+          "velocity": 100,
+          "midi": 55
+        },
+        {
+          "tick": 6240,
+          "duration": 480,
+          "velocity": 100,
+          "midi": 58
+        },
+        {
+          "tick": 6720,
+          "duration": 960,
+          "velocity": 100,
+          "midi": 55
+        }
+      ]
+    }
+  }
+}
