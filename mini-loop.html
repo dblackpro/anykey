@@ -349,6 +349,15 @@
     .lead-editor-hint { color:#b6bfd1; font-size:var(--type-meta); line-height:1.45; margin:7px 0; }
     .lead-viewport { flex:1 1 auto; min-height:0; max-height:780px; overflow:auto; overscroll-behavior:contain; border:1px solid #36445c; border-radius:8px; background:#0b141f; }
 
+    .lead-seekbar { position:relative; flex:none; height:26px; width:0; margin-left:49px; background:#101723; border-radius:5px; cursor:ew-resize; touch-action:none; user-select:none; -webkit-touch-callout:none; }
+    .lead-seekbar::before { content:""; position:absolute; inset-inline:0; top:50%; height:1px; background:#344d66; }
+    .lead-seekbar:focus-visible { outline:2px solid #67f2ff; outline-offset:1px; }
+    .lead-seekbar-thumb { position:absolute; top:50%; left:0; width:13px; height:13px; border:1px solid #d5ffe6; border-radius:50%; background:#69f0ae; box-shadow:0 0 7px #65dd9c80; transform:translate(-50%,-50%); pointer-events:none; }
+    #leadSeekTop .lead-seekbar-thumb::after, #leadSeekBottom .lead-seekbar-thumb::after { content:""; position:absolute; left:5px; width:1px; height:7px; background:#b3f4cd; }
+    #leadSeekTop .lead-seekbar-thumb::after { top:11px; }
+    #leadSeekBottom .lead-seekbar-thumb::after { bottom:11px; }
+    .lead-seekbar[data-outside="true"] .lead-seekbar-thumb { opacity:.45; }
+    .lead-seekbar[data-dragging="true"] .lead-seekbar-thumb { background:#e4ffef; box-shadow:0 0 9px #65dd9c; }
     .lead-editor-grid { display:grid; grid-template-columns:48px max-content; width:max-content; }
     .lead-pitches { position:sticky; left:0; z-index:2; display:grid; grid-auto-rows:var(--edit-cell); box-shadow:2px 0 0 #465563; }
     .lead-pitches button { display:grid; place-items:center; padding:0; color:#141a22; background:#e2e8eb; font:700 var(--type-meta)/1 ui-monospace,monospace; border:0; border-bottom:1px solid #bec7cd; white-space:nowrap; cursor:pointer; touch-action:pan-y; }
@@ -614,6 +623,7 @@
         <option value="">Применить к подходящим тактам</option>
       </select>
     </label>
+    <div id="leadSeekTop" class="lead-seekbar" role="slider" tabindex="0" aria-label="Позиция воспроизведения сверху" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Перетащи курсор или нажми на дорожку"><span class="lead-seekbar-thumb" aria-hidden="true"></span></div>
     <div id="leadViewport" class="lead-viewport">
       <div class="lead-editor-grid">
         <div id="leadPitchLabels" class="lead-pitches" role="group" aria-label="Клавиши для прослушивания нот"></div>
@@ -623,6 +633,7 @@
         </div>
       </div>
     </div>
+    <div id="leadSeekBottom" class="lead-seekbar" role="slider" tabindex="0" aria-label="Позиция воспроизведения снизу" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Перетащи курсор или нажми на дорожку"><span class="lead-seekbar-thumb" aria-hidden="true"></span></div>
     <p class="lead-editor-hint" id="leadEditStatus" role="status" hidden></p>
     <footer class="lead-editor-footer" aria-label="Статистика выбранного инструмента">
       <div class="lead-editor-stat"><span id="editorCountLabel">Ноты</span><strong id="editorCount">0</strong></div>
@@ -2550,6 +2561,9 @@
     let editorPlaybackPending = false;
     let editorPlaybackPhase = 0;
     let editorPlaybackFrame = null;
+    let editorSeekRatio = 0;
+    let editorSeekGesture = null;
+    let editorSeekFrame = null;
 
     function channelEvents(key) {
       return editedChannels.get(key) ?? state.draft?.score.tracks[key].events ?? [];
@@ -2637,13 +2651,153 @@
 
     function updateLeadPlayhead(ratio) {
       for (const key of channelKeys) setPlayhead(key + "Head", ratio);
-      if (!editorPlayback && editorPlaybackPhase === 0) setPlayhead("leadEditHead", ratio);
+      // The modal keeps its own seek position, independent of the main transport.
     }
 
     function setPlayhead(id, ratio) {
       const head = $(id);
       head.hidden = ratio === null;
       if (ratio !== null) head.style.left = ratio * 100 + "%";
+      if (id === "leadEditHead") {
+        editorSeekRatio = ratio ?? 0;
+        syncEditorSeekbars();
+      }
+    }
+
+    function editorSeekGeometry() {
+      const viewport = $("leadViewport");
+      const canvas = $("leadEditCanvas");
+      const railWidth = $("leadPitchLabels").offsetWidth;
+      const canvasWidth = canvas.getBoundingClientRect().width;
+      const scroll = viewport.scrollLeft;
+      const width = Math.max(0, Math.min(viewport.clientWidth - railWidth, canvasWidth - scroll));
+      return {viewport, canvasWidth, scroll, width, left:viewport.clientLeft + railWidth};
+    }
+
+    function syncEditorSeekbars() {
+      if (!$("leadEditor").open) return;
+      const {canvasWidth, scroll, width, left} = editorSeekGeometry();
+      if (!canvasWidth || !width) return;
+      const x = editorSeekRatio * canvasWidth - scroll;
+      const percent = Math.min(100, Math.round(editorSeekRatio * 100));
+      for (const id of ["leadSeekTop", "leadSeekBottom"]) {
+        const bar = $(id);
+        bar.style.marginLeft = left + "px";
+        bar.style.width = width + "px";
+        bar.firstElementChild.style.left = Math.max(0, Math.min(width, x)) + "px";
+        bar.dataset.outside = String(x < 0 || x > width);
+        bar.setAttribute("aria-valuenow", String(percent));
+        bar.setAttribute("aria-valuetext", percent + "% паттерна");
+      }
+    }
+
+    function clampEditorSeek(phase) {
+      // The final sample is inside the loop; exactly 100% would wrap to zero.
+      return Math.max(0, Math.min((LOOP_TICKS - 1) / LOOP_TICKS, phase));
+    }
+
+    function setEditorSeek(phase) {
+      editorPlaybackPhase = clampEditorSeek(phase);
+      setPlayhead("leadEditHead", editorPlaybackPhase);
+      updateEditorTransport();
+    }
+
+    function revealEditorSeek() {
+      const {viewport, canvasWidth, scroll, width} = editorSeekGeometry();
+      if (!width) return;
+      const x = editorPlaybackPhase * canvasWidth;
+      if (x < scroll || x > scroll + width) viewport.scrollLeft = Math.max(0, x - width / 2);
+      syncEditorSeekbars();
+    }
+
+    function beginEditorSeek() {
+      const resume = !!editorPlayback || editorPlaybackPending;
+      const phase = currentEditorPhase();
+      stopLeadPreview();
+      state.startDraft = false;
+      if (state.playingTrackId !== null) stopPlayback();
+      stopEditorPlayback(true);
+      return {resume, phase};
+    }
+
+    function finishEditorSeek(resume) {
+      if ($("leadEditor").open && resume) playEditorLead();
+    }
+
+    function initEditorSeekbars() {
+      const viewport = $("leadViewport");
+      const dialog = $("leadEditor");
+      const bars = [$("leadSeekTop"), $("leadSeekBottom")];
+      function seekPointer(gesture) {
+        const {canvasWidth, scroll, width} = editorSeekGeometry();
+        if (!width || !canvasWidth) return;
+        const x = Math.max(0, Math.min(width, gesture.x - gesture.bar.getBoundingClientRect().left));
+        setEditorSeek((scroll + x) / canvasWidth);
+      }
+      function followEdge() {
+        const gesture = editorSeekGesture;
+        if (!gesture) return;
+        const rect = gesture.bar.getBoundingClientRect();
+        // Keep the ruler and grid in sync while dragging beyond a phone's visible columns.
+        const edge = Math.min(20, rect.width / 4);
+        const speed = gesture.x < rect.left + edge ? -Math.min(14, rect.left + edge - gesture.x) :
+          gesture.x > rect.right - edge ? Math.min(14, gesture.x - rect.right + edge) : 0;
+        if (speed) {
+          viewport.scrollLeft += speed;
+          seekPointer(gesture);
+        }
+        editorSeekFrame = requestAnimationFrame(followEdge);
+      }
+      function endSeek(event, cancel = false) {
+        const gesture = editorSeekGesture;
+        if (!gesture || event.pointerId !== gesture.id) return;
+        editorSeekGesture = null;
+        cancelAnimationFrame(editorSeekFrame);
+        editorSeekFrame = null;
+        gesture.bar.dataset.dragging = "false";
+        if (cancel) setEditorSeek(gesture.phase);
+        else { gesture.x = event.clientX; seekPointer(gesture); }
+        finishEditorSeek(gesture.resume);
+      }
+      for (const bar of bars) {
+        bar.addEventListener("pointerdown", event => {
+          if (!event.isPrimary || event.button !== 0 || editorSeekGesture) return;
+          event.preventDefault();
+          bar.focus({preventScroll:true});
+          const seek = beginEditorSeek();
+          editorSeekGesture = {...seek, id:event.pointerId, x:event.clientX, bar};
+          bar.dataset.dragging = "true";
+          bar.setPointerCapture(event.pointerId);
+          seekPointer(editorSeekGesture);
+          editorSeekFrame = requestAnimationFrame(followEdge);
+        });
+        bar.addEventListener("pointermove", event => {
+          if (editorSeekGesture?.id !== event.pointerId) return;
+          editorSeekGesture.x = event.clientX;
+          seekPointer(editorSeekGesture);
+        });
+        bar.addEventListener("pointerup", event => endSeek(event));
+        bar.addEventListener("pointercancel", event => endSeek(event, true));
+        bar.addEventListener("lostpointercapture", event => endSeek(event, true));
+        bar.addEventListener("keydown", event => {
+          const delta = editStepTicks / LOOP_TICKS;
+          const step = {ArrowLeft:-delta, ArrowRight:delta, ArrowDown:-delta, ArrowUp:delta, PageDown:-delta * 4, PageUp:delta * 4}[event.key];
+          if (step === undefined && event.key !== "Home" && event.key !== "End") return;
+          event.preventDefault();
+          const {resume, phase} = beginEditorSeek();
+          setEditorSeek(event.key === "Home" ? 0 : event.key === "End" ? 1 : phase + step);
+          revealEditorSeek();
+          finishEditorSeek(resume);
+        });
+      }
+      viewport.addEventListener("scroll", syncEditorSeekbars, {passive:true});
+      if (typeof ResizeObserver === "function") new ResizeObserver(syncEditorSeekbars).observe(viewport);
+      dialog.addEventListener("close", () => {
+        if (editorSeekGesture) editorSeekGesture.bar.dataset.dragging = "false";
+        editorSeekGesture = null;
+        cancelAnimationFrame(editorSeekFrame);
+        editorSeekFrame = null;
+      });
     }
 
     function editorHasEvents() {
@@ -2683,14 +2837,14 @@
       $("playLeadEditor").setAttribute("aria-label", $("playLeadEditor").title);
       $("playLeadEditor").disabled = !!editorPlayback || editorPlaybackPending || empty;
       $("pauseLeadEditor").disabled = !editorPlayback && !editorPlaybackPending;
-      $("rewindLeadEditor").disabled = empty && !editorPlayback && !editorPlaybackPending;
+      $("rewindLeadEditor").disabled = empty && !editorPlayback && !editorPlaybackPending && editorPlaybackPhase === 0;
       $("playLeadEditor").setAttribute("aria-busy", String(editorPlaybackPending));
     }
 
     function currentEditorPhase() {
       if (!editorPlayback) return editorPlaybackPhase;
-      const {duration, startedAt} = editorPlayback;
-      return Math.max(0, (state.audioCtx.currentTime - startedAt) % duration) / duration;
+      const {duration, scheduledAt, offset} = editorPlayback;
+      return ((offset + Math.max(0, state.audioCtx.currentTime - scheduledAt)) % duration) / duration;
     }
 
     function stopEditorPlayback(keepPosition = false) {
@@ -2712,7 +2866,7 @@
 
     function startEditorPlayback(channels, phase = currentEditorPhase()) {
       const duration = channels.lead.duration;
-      const offset = phase * duration;
+      const offset = clampEditorSeek(phase) * duration;
       stopEditorPlayback(true);
       const ctx = state.audioCtx;
       const sources = [], nodes = [], gains = {};
@@ -2741,7 +2895,7 @@
       // All channels start at exactly the same loop position; Solo only changes gains.
       const now = ctx.currentTime + 0.01;
       for (const source of sources) source.start(now, offset);
-      editorPlayback = {sources, nodes, gains, channels, duration, startedAt:now - offset};
+      editorPlayback = {sources, nodes, gains, channels, duration, scheduledAt:now, offset};
       updateEditorTransport();
       function animateEditor() {
         setPlayhead("leadEditHead", currentEditorPhase());
@@ -2970,6 +3124,7 @@
       const viewport = $("leadViewport");
       const help = $("leadEditorHelp");
       const rhythmSelect = $("leadRhythmSelect");
+      initEditorSeekbars();
       leadRhythms.forEach((rhythm, index) => {
         const count = rhythm.timing.length;
         const noteLabel = count === 1 ? "нота" : "ноты";
@@ -3014,6 +3169,7 @@
             ? "Коснись клетки, чтобы поставить или убрать удар. Удержи удар до щелчка и перетащи. Слева можно послушать каждый звук."
             : "Коснись клетки, чтобы поставить или убрать ноту. Потяни ноту вправо или влево, чтобы изменить длину. Для перемещения удержи ноту до щелчка и перетащи. Тяни за пустое поле, чтобы прокрутить сетку."
               + (key === "lead" ? " Меню «Ритм» применяет рисунок к тактам с подходящим числом нот." : "");
+          help.textContent += " Перетаскивай зелёные бегунки над или под сеткой, чтобы выбрать позицию воспроизведения.";
           showHelp(false);
           setEditorStatus();
           buildPitchLabels();
@@ -3022,6 +3178,7 @@
           if (!state.draft && editedChannels.size === 0) requestDraft("all");
           viewport.scrollLeft = 0;
           viewport.scrollTop = Math.max(0, (editorRange.max - lane) * editCellPx - viewport.clientHeight / 2);
+          setEditorSeek(0);
         });
       }
       $("soloLeadEditor").addEventListener("click", () => {
@@ -3045,8 +3202,7 @@
         if (editorPlayback) {
           startEditorPlayback(editorPlayback.channels, 0);
         } else {
-          editorPlaybackPhase = 0;
-          setPlayhead("leadEditHead", 0);
+          setEditorSeek(0);
         }
       });
       $("closeLeadEditor").addEventListener("click", () => dialog.close());
