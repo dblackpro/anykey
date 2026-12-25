@@ -357,7 +357,7 @@
       gap: 5px;
       width: 100%;
       min-height: 48px;
-      padding: 7px 3px;
+      padding: 7px 2px;
       border-radius: 7px;
       background: linear-gradient(180deg, #322d27 0%, #1d1a17 100%);
       border: 1px solid #4c4438;
@@ -391,15 +391,16 @@
 
     .inst-btn .inst-caption {
       font-family: var(--font-sans);
-      font-size: 0.68rem;
+      font-size: clamp(0.48rem, 2.4vw, 0.62rem);
       font-weight: 700;
       color: inherit;
       text-transform: uppercase;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.02em;
       text-align: center;
       line-height: 1.05;
       max-width: 100%;
-      word-break: break-word;
+      white-space: nowrap;
+      word-break: normal;
     }
 
     .inst-btn.active {
@@ -476,7 +477,8 @@
       cursor: pointer;
       touch-action: manipulation;
     }
-    .mode-side { font-size: .6rem; font-weight: 700; text-transform: uppercase; }
+    .mode-side { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .6rem; font-weight: 700; text-transform: uppercase; }
+    .mode-side svg { width: 24px; height: 15px; flex-shrink: 0; }
     .sound-mode:not(.active) .mode-pluck, .sound-mode.active .mode-tone { color: var(--amber-glow); }
     .toggle-hardware {
       position: relative;
@@ -682,7 +684,7 @@
         font-size: 0.84rem;
       }
       .inst-btn .inst-caption {
-        font-size: 0.59rem;
+        font-size: clamp(0.45rem, 2.35vw, 0.59rem);
       }
     }
   </style>
@@ -786,9 +788,9 @@
       <div class="synth-header">
         <div class="section-title">Генератор звука</div>
         <button type="button" class="sound-mode" id="soundModeBtn" aria-pressed="false" aria-label="Режим звука: щипок" title="Переключить щипок / ровный тон">
-          <span class="mode-side mode-pluck">Щипок</span>
+          <span class="mode-side mode-pluck"><svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 17h3L7 3l4 14 4-8 3 8 3-4 3 4h5"/></svg><span>Щипок</span></span>
           <span class="toggle-hardware" aria-hidden="true"><span class="toggle-lever"></span></span>
-          <span class="mode-side mode-tone">Тон</span>
+          <span class="mode-side mode-tone"><svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 10Q4-3 8 10T15 10T22 10T29 10"/></svg><span>Тон</span></span>
         </button>
         <button type="button" class="loop-toggle-btn" id="loopToggleBtn" aria-pressed="false" aria-label="Периодическое воспроизведение" title="Периодический щипок">
           <span class="loop-led"></span>
@@ -984,28 +986,43 @@
 
       // Short unpitched, low-level mechanical click; no audio asset needed.
       let clickBuffer = null;
-      function playUiClick() {
+      let switchClickBuffer = null;
+      function playUiClick(mechanical = false) {
         if (volumePct <= 0) return;
         try {
           const ctx = ensureAudioContext();
-          const len = Math.ceil(ctx.sampleRate * 0.036);
-          if (!clickBuffer) {
-            clickBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-            const data = clickBuffer.getChannelData(0);
+          const len = Math.ceil(ctx.sampleRate * (mechanical ? .036 : .030));
+          let buffer = mechanical ? switchClickBuffer : clickBuffer;
+          if (!buffer) {
+            buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
             let low = 0, softer = 0;
             for (let i = 0; i < len; i++) {
               const t = i / ctx.sampleRate;
               const noise = Math.random() * 2 - 1;
-              low += .24 * (noise - low);
-              softer += .035 * (noise - softer);
-              const attack = Math.min(1, t / .0008);
-              const decay = Math.exp(-t / .0038) + (t > .010 ? .33 * Math.exp(-(t-.010)/.004) : 0);
-              data[i] = (low - softer) * attack * decay;
+              if (mechanical) {
+                // Preserve the original, sharper metal switch click.
+                low += .24 * (noise - low);
+                softer += .035 * (noise - softer);
+                const attack = Math.min(1, t / .0008);
+                const decay = Math.exp(-t / .0038) + (t > .010 ? .33 * Math.exp(-(t-.010)/.004) : 0);
+                data[i] = (low - softer) * attack * decay;
+              } else {
+                // Damped keycap tap: darker spectrum, rounded attack, no metallic tail.
+                low += .09 * (noise - low);
+                softer += .018 * (noise - softer);
+                const attack = Math.min(1, t / .0016);
+                const decay = Math.exp(-t / .0055);
+                const body = Math.sin(2 * Math.PI * 380 * t) * Math.exp(-t / .0027);
+                data[i] = ((low - softer) * .75 + body * .20) * attack * decay;
+              }
             }
+            if (mechanical) switchClickBuffer = buffer;
+            else clickBuffer = buffer;
           }
           const src = ctx.createBufferSource(), gain = ctx.createGain();
-          src.buffer = clickBuffer;
-          gain.gain.value = .055 * Math.min(1, volumePct / 75);
+          src.buffer = buffer;
+          gain.gain.value = (mechanical ? .055 : .045) * Math.min(1, volumePct / 75);
           src.connect(gain);
           gain.connect(ctx.destination);
           src.onended = () => { src.disconnect(); gain.disconnect(); };
@@ -1706,6 +1723,7 @@
         const oldOutput = audioCtx;
         audioCtx = null;
         clickBuffer = null;
+        switchClickBuffer = null;
         const outputClosed = closeAudioContext(oldOutput);
         Promise.all([captureClosed, outputClosed]).then(() => {
           if (restoreId === micRequestId && !isMicOn && !micStarting) {
@@ -1729,7 +1747,7 @@
         }
       });
       soundModeBtn.addEventListener('click', () => {
-        playUiClick();
+        playUiClick(true);
         stopLoopPlayback();
         steadyMode = !steadyMode;
         soundModeBtn.classList.toggle('active', steadyMode);
