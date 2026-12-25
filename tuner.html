@@ -160,7 +160,13 @@
       width: 100%;
     }
 
+    .string-led-item[aria-pressed="true"] { outline: 2px solid var(--gold-brass); }
     .string-led-item {
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 1px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -830,6 +836,8 @@
       const instrumentsGrid = document.getElementById('instrumentsGrid');
       const stringsGrid = document.getElementById('stringsGrid');
       const loopToggleBtn = document.getElementById('loopToggleBtn');
+      const micToggleBtn = document.getElementById('micToggleBtn');
+      const micBtnText = document.getElementById('micBtnText');
       const ledMic = document.getElementById('ledMic');
 
       const errorModal = document.getElementById('errorModal');
@@ -911,9 +919,10 @@
       function setInstrument(key) {
         if (!INSTRUMENTS[key]) return;
         stopLoopPlayback();
+        locked = -1;
         currentInstrument = key;
         renderInstrumentButtons();
-        clearHighlights();
+        resetTracking();
         renderStrings();
       }
 
@@ -950,8 +959,12 @@
         dialInstrumentText.textContent = inst.dialText;
 
         stringLedsStrip.innerHTML = '';
-        inst.strings.forEach((s) => {
-          const item = document.createElement('div');
+        inst.strings.forEach((s, i) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.setAttribute('aria-pressed', String(i === locked));
+          item.setAttribute('aria-label', 'Зафиксировать струну ' + (inst.strings.length - i) + ', ' + s.note);
+          item.addEventListener('click', () => chooseString(i));
           item.className = 'string-led-item';
           item.innerHTML = `
             <span class="led-rgb"></span>
@@ -1261,68 +1274,76 @@
         requestAnimationFrame(animateNeedle);
       }
 
-      function autoCorrelate(buffer, sampleRate) {
-        let size = buffer.length;
-        let rms = 0;
-        for (let i = 0; i < size; i++) {
-          const val = buffer[i];
-          rms += val * val;
-        }
-        rms = Math.sqrt(rms / size);
-        if (rms < 0.012) return -1;
+      const yin = new Float32Array(4096);
+      let noiseFloor = 0.0004;
+      let lastGood = -Infinity, nextFrame = 0, pending = 0;
+      let locked = -1;
 
-        let r1 = 0;
-        let r2 = size - 1;
-        const threshold = 0.2;
-        for (let i = 0; i < size / 2; i++) {
-          if (Math.abs(buffer[i]) < threshold) { r1 = i; break; }
-        }
-        for (let i = 1; i < size / 2; i++) {
-          if (Math.abs(buffer[size - i]) < threshold) { r2 = size - i; break; }
-        }
-        const trimmed = buffer.slice(r1, r2);
-        size = trimmed.length;
-        if (size < 64) return -1;
+      function resetTracking() {
+        lastDetectedFreq = null;
+        pending = 0;
+        lastGood = -Infinity;
+        clearHighlights();
+      }
 
-        const c = new Float32Array(size);
-        for (let i = 0; i < size; i++) {
-          let sum = 0;
-          for (let j = 0; j < size - i; j++) {
-            sum += trimmed[j] * trimmed[j + i];
+      function chooseString(index) {
+        locked = locked === index ? -1 : index;
+        Array.from(stringLedsStrip.children).forEach((el, i) =>
+          el.setAttribute('aria-pressed', String(i === locked)));
+        resetTracking();
+      }
+
+      function detectPitch(x, rate) {
+        let sum = 0, power = 0;
+        for (const v of x) {
+          sum += v;
+          power += v * v;
+        }
+        const rms = Math.sqrt(Math.max(0, power / x.length - (sum / x.length) ** 2));
+        if (rms < noiseFloor) noiseFloor += 0.2 * (rms - noiseFloor);
+        if (rms < Math.max(0.0006, noiseFloor * 1.6)) return -1;
+
+        // YIN: equal comparison lengths for every lag, cumulative normalization.
+        const min = Math.floor(rate / 760);
+        const max = Math.min(Math.ceil(rate / 65), x.length - 512);
+        const count = x.length - max - 1;
+        let total = 0, first = 0;
+        for (let lag = 1; lag <= max + 1; lag++) {
+          let diff = 0;
+          for (let j = 0; j < count; j++) {
+            const delta = x[j] - x[j + lag];
+            diff += delta * delta;
           }
-          c[i] = sum;
-        }
-
-        let d = 0;
-        while (d < size - 1 && c[d] > c[d + 1]) d++;
-        let maxVal = -1;
-        let maxPos = -1;
-        for (let i = d; i < size; i++) {
-          if (c[i] > maxVal) {
-            maxVal = c[i];
-            maxPos = i;
+          total += diff;
+          yin[lag] = total ? diff * lag / total : 1;
+          const k = lag - 1;
+          if (k >= min && yin[k] < 0.19 && yin[k] <= yin[k-1] && yin[k] < yin[k+1]) {
+            if (!first) first = k;
+            // A dominant second harmonic can create a shallow half-period minimum.
+            else if (Math.abs(k - 2 * first) <= first * 0.035 &&
+                     yin[k] + 0.004 < yin[first] * 0.65) {
+              first = k;
+              break;
+            }
           }
+          if (first && k > first * 2.04) break;
         }
-
-        if (maxPos <= 0 || maxPos >= size - 1) return -1;
-
-        const x1 = c[maxPos - 1];
-        const x2 = c[maxPos];
-        const x3 = c[maxPos + 1];
-        const a = (x1 + x3 - 2 * x2) / 2;
-        const b = (x3 - x1) / 2;
-        let T0 = maxPos;
-        if (a !== 0) {
-          T0 = maxPos - b / (2 * a);
+        if (!first) {
+          noiseFloor += 0.05 * (Math.min(rms, 0.002) - noiseFloor);
+          return -1;
         }
-
-        const freq = sampleRate / T0;
-        if (freq < 65 || freq > 760) return -1;
-        return freq;
+        const a = yin[first-1], b = yin[first], c = yin[first+1];
+        const period = first + 0.5 * (a-c) / (a+c-2*b);
+        const hz = rate / period;
+        return hz >= 65 && hz <= 760 ? hz : -1;
       }
 
       function findClosestString(freq) {
         const strings = INSTRUMENTS[currentInstrument].strings;
+        if (locked >= 0) {
+          const string = strings[locked];
+          return { index: locked, string, cents: 1200 * Math.log2(freq / string.freq) };
+        }
         let bestIdx = 0;
         let bestCents = Infinity;
         let bestAbs = Infinity;
@@ -1342,28 +1363,33 @@
 
       function updateMicPitch() {
         if (!isMicOn || !micAnalyser) return;
-
-        micAnalyser.getFloatTimeDomainData(micBuffer);
-        const freq = autoCorrelate(micBuffer, audioCtx.sampleRate);
-
-        if (freq > 0) {
-          lastDetectedFreq = lastDetectedFreq ? lastDetectedFreq * 0.65 + freq * 0.35 : freq;
-          const match = findClosestString(lastDetectedFreq);
-          const clampedCents = Math.max(-50, Math.min(50, match.cents));
-
-          targetAngle = (clampedCents / 50) * 52;
-          updateStringLeds(match.index, match.cents);
-
-          document.querySelectorAll('.string-btn').forEach((btn, idx) => {
-            btn.classList.toggle('detected-highlight', idx === match.index);
-          });
-        } else {
-          lastDetectedFreq = null;
-          updateStringLeds(-1, null);
-          targetAngle = 0;
-        }
-
         micRafId = requestAnimationFrame(updateMicPitch);
+        const now = performance.now();
+        if (now < nextFrame) return;
+        nextFrame = now + 30;
+        micAnalyser.getFloatTimeDomainData(micBuffer);
+        const freq = detectPitch(micBuffer, audioCtx.sampleRate);
+        if (now - lastGood > 250 && lastDetectedFreq) resetTracking();
+        if (freq <= 0 || Math.abs(findClosestString(freq).cents) > 250) {
+          pending = 0;
+          return;
+        }
+        // Confirm large jumps twice. Never average two different strings.
+        if (!lastDetectedFreq || Math.abs(Math.log2(freq / lastDetectedFreq)) > 0.06) {
+          const confirmed = pending && Math.abs(Math.log2(freq / pending)) < 0.035;
+          pending = freq;
+          if (!confirmed) return;
+          lastDetectedFreq = freq;
+        } else {
+          lastDetectedFreq += 0.4 * (freq - lastDetectedFreq);
+        }
+        pending = 0;
+        lastGood = now;
+        const match = findClosestString(lastDetectedFreq);
+        targetAngle = Math.max(-50, Math.min(50, match.cents)) * 1.04;
+        updateStringLeds(match.index, match.cents);
+        document.querySelectorAll('.string-btn').forEach((btn, idx) =>
+          btn.classList.toggle('detected-highlight', idx === match.index));
       }
 
       async function toggleMicrophone() {
@@ -1389,12 +1415,14 @@
 
           const source = ctx.createMediaStreamSource(micStream);
           micAnalyser = ctx.createAnalyser();
-          micAnalyser.fftSize = 2048;
+          micAnalyser.fftSize = 4096;
           source.connect(micAnalyser);
 
           micBuffer = new Float32Array(micAnalyser.fftSize);
           isMicOn = true;
-          lastDetectedFreq = null;
+          noiseFloor = 0.0004;
+          nextFrame = 0;
+          resetTracking();
 
           micToggleBtn.classList.add('active');
           ledMic.classList.add('on');
