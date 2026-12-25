@@ -322,7 +322,14 @@
     .lead-editor { box-sizing:border-box; width:min(calc(100vw - 8px), 820px); max-width:none; padding:5px; color:#e6e9f2; background:#151b27; border:1px solid #36445c; border-radius:14px; max-height:calc(100dvh - 8px); }
     .lead-editor::backdrop { background:#06090dd9; }
     .lead-editor[open] { display:flex; flex-direction:column; overflow:hidden; }
-    .lead-editor-header { --editor-button-width:clamp(30px,10.8vw,44px); --editor-side-width:calc(3 * var(--editor-button-width) + 8px); display:grid; grid-template-columns:minmax(var(--editor-side-width),1fr) minmax(0,auto) minmax(var(--editor-side-width),1fr); align-items:center; gap:4px; padding-inline:4px; flex:none; }
+    .lead-editor-header { --editor-button-width:clamp(29px,9vw,44px); display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; padding:4px; flex:none; background:#151b27; }
+    .lead-editor-footer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; flex:none; padding:6px 4px 3px; border-top:1px solid #36445c; background:#151b27; }
+    .lead-editor-stat { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; gap:2px; padding:4px 2px; border:1px solid #33425a; border-radius:8px; background:#101723; }
+    .lead-editor-stat span { color:#abb6cc; font-size:var(--type-meta); line-height:1.15; text-align:center; }
+    .lead-editor-stat strong { color:var(--editor-accent,#67f2ff); font:700 var(--type-control)/1.2 ui-monospace,monospace; white-space:nowrap; }
+    #soloLeadEditor { font-size:var(--type-meta); font-weight:750; color:#abb6cc; }
+    #soloLeadEditor[aria-pressed="true"] { border-color:#69f0ae; color:#69f0ae; background:#172a23; }
+    @media(max-width:370px) { .lead-editor-header h2 { font-size:12px; } .lead-editor-stat strong { font-size:12px; } }
     .lead-editor-header h2 { margin:0; font-size:15px; font-weight:750; text-align:center; overflow-wrap:anywhere; }
     .lead-editor-transport { display:flex; gap:4px; }
     .lead-editor-header button { display:grid; place-items:center; width:var(--editor-button-width); height:44px; padding:0; }
@@ -340,7 +347,7 @@
     .lead-rhythm-picker select:disabled { opacity:.5; }
     #closeLeadEditor svg { width:29px; height:29px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
     .lead-editor-hint { color:#b6bfd1; font-size:var(--type-meta); line-height:1.45; margin:7px 0; }
-    .lead-viewport { min-height:0; max-height:min(calc(100dvh - 124px), 780px); overflow:auto; overscroll-behavior:contain; border:1px solid #36445c; border-radius:8px; background:#0b141f; }
+    .lead-viewport { flex:1 1 auto; min-height:0; max-height:780px; overflow:auto; overscroll-behavior:contain; border:1px solid #36445c; border-radius:8px; background:#0b141f; }
 
     .lead-editor-grid { display:grid; grid-template-columns:48px max-content; width:max-content; }
     .lead-pitches { position:sticky; left:0; z-index:2; display:grid; grid-auto-rows:var(--edit-cell); box-shadow:2px 0 0 #465563; }
@@ -581,6 +588,7 @@
   <dialog id="leadEditor" class="lead-editor" aria-labelledby="leadEditorTitle">
     <div class="lead-editor-header">
       <div class="lead-editor-transport">
+        <button id="soloLeadEditor" type="button" class="btn-secondary" aria-pressed="true" aria-label="Solo" title="Solo: только выбранный инструмент">Solo</button>
         <button id="playLeadEditor" type="button" class="btn-secondary" aria-label="Играть партию" title="Играть партию" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
         </button>
@@ -616,6 +624,11 @@
       </div>
     </div>
     <p class="lead-editor-hint" id="leadEditStatus" role="status" hidden></p>
+    <footer class="lead-editor-footer" aria-label="Статистика выбранного инструмента">
+      <div class="lead-editor-stat"><span id="editorCountLabel">Ноты</span><strong id="editorCount">0</strong></div>
+      <div class="lead-editor-stat"><span id="editorRangeLabel">Диапазон</span><strong id="editorRangeValue">—</strong></div>
+      <div class="lead-editor-stat" title="Доля времени паттерна, занятого нотами или ударами выбранного инструмента"><span>Заполнение</span><strong id="editorCoverage">0%</strong></div>
+    </footer>
   </dialog>
 
   <dialog id="channelMenu" class="channel-menu"></dialog>
@@ -2528,6 +2541,7 @@
     const blackPitchClasses = new Set([1, 3, 6, 8, 10]);
     const editorPitchNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
     let editorChannel = "lead";
+    let editorSolo = true;
     let editorRange = {min:48, max:95};
     let editCursor = {column:0, lane:69};
     let editGesture = null;
@@ -2632,26 +2646,61 @@
       if (ratio !== null) head.style.left = ratio * 100 + "%";
     }
 
+    function editorHasEvents() {
+      return editorSolo ? editorEvents().length > 0 : channelKeys.some(key => channelEvents(key).length > 0);
+    }
+
+    function updateEditorStatistics(events = editorEvents()) {
+      const drums = editorChannel === "percussion";
+      $("editorCountLabel").textContent = drums ? "Удары" : "Ноты";
+      $("editorCount").textContent = String(events.length);
+      $("editorRangeLabel").textContent = drums ? "Звуки" : "Диапазон";
+      const pitches = events.map(event => eventLane(editorChannel, event));
+      const pitchName = midi => editorPitchNames[midi % 12] + (Math.floor(midi / 12) - 1);
+      $("editorRangeValue").textContent = drums ? String(new Set(pitches).size) :
+        pitches.length ? pitchName(Math.min(...pitches)) + "–" + pitchName(Math.max(...pitches)) : "—";
+      let covered = 0, end = 0;
+      for (const event of events.slice().sort((a,b) => a.tick - b.tick)) {
+        const start = Math.max(0, event.tick);
+        const next = Math.min(LOOP_TICKS, event.tick + event.duration);
+        covered += Math.max(0, next - Math.max(start, end));
+        end = Math.max(end, next);
+      }
+      $("editorCoverage").textContent = Math.round(100 * covered / LOOP_TICKS) + "%";
+    }
+
+    function editorMixLevel(key) {
+      // The modal audition is independent of the main mixer's S/M buttons.
+      return editorSolo && key !== editorChannel ? 0 : state.mixer[key];
+    }
+
     function updateEditorTransport() {
-      const empty = editorEvents().length === 0;
+      const empty = !editorHasEvents();
+      const solo = $("soloLeadEditor");
+      solo.setAttribute("aria-pressed", String(editorSolo));
+      solo.title = editorSolo ? "Solo: только выбранный инструмент" : "Track: весь паттерн";
+      $("playLeadEditor").title = editorSolo ? "Играть партию" : "Играть весь паттерн";
+      $("playLeadEditor").setAttribute("aria-label", $("playLeadEditor").title);
       $("playLeadEditor").disabled = !!editorPlayback || editorPlaybackPending || empty;
       $("pauseLeadEditor").disabled = !editorPlayback && !editorPlaybackPending;
-      $("rewindLeadEditor").disabled = empty;
+      $("rewindLeadEditor").disabled = empty && !editorPlayback && !editorPlaybackPending;
       $("playLeadEditor").setAttribute("aria-busy", String(editorPlaybackPending));
     }
 
     function currentEditorPhase() {
       if (!editorPlayback) return editorPlaybackPhase;
-      const {buffer, startedAt} = editorPlayback;
-      return ((state.audioCtx.currentTime - startedAt) % buffer.duration) / buffer.duration;
+      const {duration, startedAt} = editorPlayback;
+      return Math.max(0, (state.audioCtx.currentTime - startedAt) % duration) / duration;
     }
 
     function stopEditorPlayback(keepPosition = false) {
       editorPlaybackPhase = keepPosition ? currentEditorPhase() : 0;
       if (editorPlayback) {
-        editorPlayback.source.stop();
-        editorPlayback.source.disconnect();
-        editorPlayback.gain.disconnect();
+        for (const source of editorPlayback.sources) {
+          source.stop();
+          source.disconnect();
+        }
+        for (const node of editorPlayback.nodes) node.disconnect();
         editorPlayback = null;
       }
       editorPlaybackPending = false;
@@ -2661,19 +2710,38 @@
       updateEditorTransport();
     }
 
-    function startEditorPlayback(buffer, phase = currentEditorPhase()) {
-      const offset = phase * buffer.duration;
+    function startEditorPlayback(channels, phase = currentEditorPhase()) {
+      const duration = channels.lead.duration;
+      const offset = phase * duration;
       stopEditorPlayback(true);
       const ctx = state.audioCtx;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      gain.gain.value = state.mixer[editorChannel];
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(gain).connect(ctx.destination);
-      const now = ctx.currentTime;
-      source.start(now, offset);
-      editorPlayback = {source, gain, buffer, startedAt:now - offset};
+      const sources = [], nodes = [], gains = {};
+      const merger = ctx.createChannelMerger(2);
+      merger.connect(ctx.destination);
+      nodes.push(merger);
+      for (const key of channelKeys) {
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        const splitter = ctx.createChannelSplitter(2);
+        source.buffer = channels[key];
+        source.loop = true;
+        gain.gain.value = editorMixLevel(key);
+        gains[key] = gain;
+        source.connect(gain).connect(splitter);
+        balanceLevels(state.balance[key]).forEach((value, side) => {
+          const balanceGain = ctx.createGain();
+          balanceGain.gain.value = value;
+          splitter.connect(balanceGain, side);
+          balanceGain.connect(merger, 0, side);
+          nodes.push(balanceGain);
+        });
+        sources.push(source);
+        nodes.push(gain, splitter);
+      }
+      // All channels start at exactly the same loop position; Solo only changes gains.
+      const now = ctx.currentTime + 0.01;
+      for (const source of sources) source.start(now, offset);
+      editorPlayback = {sources, nodes, gains, channels, duration, startedAt:now - offset};
       updateEditorTransport();
       function animateEditor() {
         setPlayhead("leadEditHead", currentEditorPhase());
@@ -2683,7 +2751,7 @@
     }
 
     function playEditorLead() {
-      if (editorPlayback || editorPlaybackPending || editorEvents().length === 0) return;
+      if (editorPlayback || editorPlaybackPending || !editorHasEvents()) return;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
       const ctx = state.audioCtx ??= new AudioContext();
@@ -2698,7 +2766,7 @@
       state.startDraft = false;
       if (state.playingTrackId !== null) stopPlayback();
       if (state.draft && !pendingChange) {
-        startEditorPlayback(state.draft.channels[editorChannel]);
+        startEditorPlayback(state.draft.channels);
       } else {
         editorPlaybackPending = true;
         updateEditorTransport();
@@ -2782,6 +2850,7 @@
 
     function drawEditor(events = editorEvents(), movedNote = null) {
       updateEditorTransport();
+      updateEditorStatistics(events);
       if (!editGesture) updateLeadRhythmPicker();
       const canvas = $("leadEditCanvas");
       const width = editColumnCount * editCellPx;
@@ -2932,6 +3001,8 @@
       for (const key of channelKeys) {
         rollViews[key].button.addEventListener("click", () => {
           editorChannel = key;
+          editorSolo = true;
+          dialog.style.setProperty("--editor-accent", rollSettings[key].color);
           editStepTicks = playbackPpq(state.draft?.score) / (state.draft?.score.catalog?.gridDivision ?? (state.draft?.score.timeSignature === "3/8" ? 4 : 2));
           editColumnCount = LOOP_TICKS / editStepTicks;
           const events = editorEvents();
@@ -2953,6 +3024,16 @@
           viewport.scrollTop = Math.max(0, (editorRange.max - lane) * editCellPx - viewport.clientHeight / 2);
         });
       }
+      $("soloLeadEditor").addEventListener("click", () => {
+        editorSolo = !editorSolo;
+        if (editorPlayback) {
+          const now = state.audioCtx.currentTime;
+          for (const key of channelKeys) {
+            editorPlayback.gains[key].gain.setTargetAtTime(editorMixLevel(key), now, 0.015);
+          }
+        }
+        updateEditorTransport();
+      });
       $("playLeadEditor").addEventListener("click", playEditorLead);
       $("pauseLeadEditor").addEventListener("click", () => {
         stopLeadPreview();
@@ -2962,7 +3043,7 @@
         stopLeadPreview();
         viewport.scrollLeft = 0;
         if (editorPlayback) {
-          startEditorPlayback(editorPlayback.buffer, 0);
+          startEditorPlayback(editorPlayback.channels, 0);
         } else {
           editorPlaybackPhase = 0;
           setPlayhead("leadEditHead", 0);
@@ -3327,8 +3408,8 @@
         drawChannelRolls();
         if ($("leadEditor").open) {
           if (editorPlayback || editorPlaybackPending) {
-            if (!editorEvents().length) stopEditorPlayback();
-            else if (editorPlayback?.buffer !== channels[editorChannel]) startEditorPlayback(channels[editorChannel]);
+            if (!editorHasEvents()) stopEditorPlayback();
+            else if (!editorPlayback || channelKeys.some(key => editorPlayback.channels[key] !== channels[key])) startEditorPlayback(channels);
           }
           drawEditor();
         }
