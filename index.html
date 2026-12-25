@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#10141d">
   <meta name="color-scheme" content="dark">
   <title>Any-Key.[click!]</title>
+  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -163,6 +164,21 @@
       </ul>
     </section>
   </main>
+<script>
+  (() => {
+    const app = window.Telegram?.WebApp;
+    if (!app || !app.platform || app.platform === 'unknown') return;
+    // Keep only non-sensitive client/platform information when opening the
+    // tuner, so its SDK can request native fullscreen after page navigation.
+    const link = document.querySelector('a[href="./tuner.html"]');
+    if (link) {
+      const url = new URL(link.getAttribute('href'), location.href);
+      url.hash = new URLSearchParams({tgWebAppVersion: app.version, tgWebAppPlatform: app.platform}).toString();
+      link.href = url.href;
+    }
+    if (typeof app.ready === 'function') app.ready();
+  })();
+</script>
 <!-- Yandex.Metrika counter -->
 <script>
 if (location.protocol === 'https:' || location.protocol === 'http:') {

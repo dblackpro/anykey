@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="text-scale" content="scale" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#101010" />
   <title>Any Key Tuner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
   <style>
+    @font-face { font-family: "AnyKey Display"; src: url("./fonts/tuner-oswald-bold.woff") format("woff"); font-weight: 600 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: "AnyKey UI"; src: url("./fonts/tuner-roboto-regular.woff") format("woff"); font-weight: 400 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "AnyKey UI"; src: url("./fonts/tuner-roboto-bold.woff") format("woff"); font-weight: 600 900; font-style: normal; font-display: swap; }
+
     :root {
       --gold-brass: #d4a359;
       --amber-glow: #ffb347;
@@ -17,13 +22,23 @@
       --led-green: #2ce86b;
       --led-amber: #ffae00;
       --led-red: #ff3b30;
-      --font-display: 'Oswald', Impact, 'Arial Narrow', sans-serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-display: "AnyKey Display", "Arial Narrow", sans-serif;
+      --font-sans: "AnyKey UI", Arial, sans-serif;
+      --ui-font-fix: 1;
+      --display-font-fix: 1;
+      --svg-ui-fix: 1;
+      --svg-display-fix: 1;
+      color-scheme: only dark;
+      font-size: 16px;
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
     }
 
     html, body {
@@ -35,6 +50,8 @@
       background: radial-gradient(circle at 50% 0%, #2a241d 0%, #12110f 65%, #0a0908 100%);
       color: var(--text-light);
       font-family: var(--font-sans);
+      font-size: calc(16px * var(--ui-font-fix));
+      color-scheme: only dark;
     }
 
     body {
@@ -61,6 +78,15 @@
       color: rgba(255,255,255,.66);
       cursor: pointer;
       touch-action: manipulation;
+    }
+    .fullscreen-notice {
+      position: fixed; z-index: 25;
+      top: calc(48px + var(--tuner-safe-top, env(safe-area-inset-top, 0px)));
+      left: 50%; transform: translateX(-50%);
+      width: max-content; max-width: 88vw;
+      padding: 8px 12px; border-radius: 6px;
+      background: #111e; color: #fff;
+      font-size: calc(12px * var(--ui-font-fix)); text-align: center;
     }
     .fullscreen-control svg { width: 22px; height: 22px; }
     .fullscreen-control .collapse-icon, .fullscreen-control[aria-pressed='true'] .expand-icon { display: none; }
@@ -96,6 +122,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14),
         inset 0 -2px 10px rgba(0, 0, 0, 0.9);
       overflow: hidden;
+      forced-color-adjust: none;
     }
 
     /* Декоративные винты по углам */
@@ -135,13 +162,13 @@
     .brand-title {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.65rem;
+      font-size: calc(26.4px * var(--display-font-fix));
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 3.7px;
       text-transform: uppercase;
       color: var(--gold-brass);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 14px rgba(255, 179, 71, 0.2);
-      line-height: 1.1;
+      line-height: 30px;
     }
 
     /* 2. Аналоговый VU-метр */
@@ -161,7 +188,7 @@
       width: 100%;
       border-radius: 7px;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 96%, #ffe2a6 0%, #f4c167 38%, #c78b33 78%, #6d4716 100%);
+      background: #e6b15b;
       border: 2px solid #2b231a;
       box-shadow:
         inset 0 8px 20px rgba(55, 32, 6, 0.48),
@@ -232,7 +259,7 @@
 
     .led-note-label {
       font-family: var(--font-sans);
-      font-size: 0.68rem;
+      font-size: calc(10.88px * var(--ui-font-fix));
       font-weight: 700;
       color: var(--text-muted);
       line-height: 1;
@@ -359,7 +386,7 @@
 
     .knob-label {
       font-family: var(--font-sans);
-      font-size: 0.62rem;
+      font-size: calc(9.92px * var(--ui-font-fix));
       font-weight: 700;
       letter-spacing: 0.05em;
       color: var(--text-muted);
@@ -420,7 +447,7 @@
 
     .inst-btn .inst-caption {
       font-family: var(--font-sans);
-      font-size: clamp(0.48rem, 2.4vw, 0.62rem);
+      font-size: calc(clamp(7.7px, 2.4vw, 9.92px) * var(--ui-font-fix));
       font-weight: 700;
       color: inherit;
       text-transform: uppercase;
@@ -462,7 +489,8 @@
 
     .section-title {
       font-family: var(--font-display);
-      font-size: 0.88rem;
+      font-size: calc(14.08px * var(--display-font-fix));
+      line-height: 17px;
       font-weight: 600;
       letter-spacing: 0.14em;
       color: var(--gold-brass);
@@ -481,7 +509,7 @@
       background: linear-gradient(180deg, #322d27 0%, #1c1916 100%);
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 0.92rem;
+      font-size: calc(14.72px * var(--ui-font-fix));
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
@@ -490,7 +518,7 @@
     }
 
     .synth-header { gap: 6px; }
-    .synth-header .section-title { flex: 1; letter-spacing: .06em; text-align: left; }
+    .synth-header .section-title { flex: 1; min-width: 0; letter-spacing: .84px; text-align: left; }
     .loop-toggle-btn { min-height: 38px; flex-shrink: 0; padding: 4px 7px; }
     .sound-mode {
       display: inline-flex;
@@ -506,7 +534,7 @@
       cursor: pointer;
       touch-action: manipulation;
     }
-    .mode-side { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .6rem; font-weight: 700; text-transform: uppercase; }
+    .mode-side { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: calc(9.6px * var(--ui-font-fix)); font-weight: 700; text-transform: uppercase; }
     .mode-side svg { width: 24px; height: 15px; flex-shrink: 0; }
     .sound-mode:not(.active) .mode-pluck, .sound-mode.active .mode-tone { color: var(--amber-glow); }
     .toggle-hardware {
@@ -553,10 +581,10 @@
     .app-footer {
       width: 100%; max-width: 420px; margin: 0 auto;
       text-align: center; color: var(--text-muted);
-      font-size: .72rem; line-height: 1.5;
+      font-size: calc(11.52px * var(--ui-font-fix)); line-height: 1.5;
     }
     .app-footer a { color: var(--gold-brass); text-decoration: none; }
-    .app-footer .anykey-home-link { display: inline-flex; min-height: 44px; align-items: center; padding: 0 10px; font-size: .86rem; font-weight: 600; }
+    .app-footer .anykey-home-link { display: inline-flex; min-height: 44px; align-items: center; padding: 0 10px; font-size: calc(13.76px * var(--ui-font-fix)); font-weight: 600; }
     .app-footer .site-address { overflow-wrap: anywhere; }
     .loop-toggle-btn .loop-led {
       width: 6px;
@@ -602,7 +630,7 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
       font-family: var(--font-display);
-      font-size: clamp(0.84rem, 3.2vw, 1.06rem);
+      font-size: calc(clamp(13.44px, 3.2vw, 16.96px) * var(--display-font-fix));
       font-weight: 700;
       letter-spacing: 0.02em;
       line-height: 1;
@@ -658,7 +686,7 @@
 
     .modal-title {
       font-family: var(--font-display);
-      font-size: 1.05rem;
+      font-size: calc(16.8px * var(--display-font-fix));
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--amber-glow);
@@ -667,7 +695,7 @@
 
     .modal-text {
       font-family: var(--font-sans);
-      font-size: 0.86rem;
+      font-size: calc(13.76px * var(--ui-font-fix));
       line-height: 1.45;
       color: var(--text-light);
       margin-bottom: 14px;
@@ -684,7 +712,7 @@
       background: linear-gradient(180deg, #4b3317 0%, #26190a 100%);
       color: #ffe3b0;
       font-family: var(--font-display);
-      font-size: 0.9rem;
+      font-size: calc(14.4px * var(--display-font-fix));
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -710,10 +738,10 @@
         height: 34px;
       }
       .string-btn {
-        font-size: 0.84rem;
+        font-size: calc(13.44px * var(--display-font-fix));
       }
       .inst-btn .inst-caption {
-        font-size: clamp(0.45rem, 2.35vw, 0.59rem);
+        font-size: calc(clamp(7.2px, 2.35vw, 9.44px) * var(--ui-font-fix));
       }
     }
   </style>
@@ -723,6 +751,7 @@
     <svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/></svg>
     <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h6V3M21 9h-6V3M15 21v-6h6M9 21v-6H3"/></svg>
   </button>
+  <div class="fullscreen-notice" id="fullscreenNotice" role="status" hidden></div>
   <main class="amp-chassis" aria-label="Any Key Tuner">
     <span class="screw tl"></span>
     <span class="screw tr"></span>
@@ -739,6 +768,12 @@
       <div class="vu-window">
         <svg class="vu-svg" viewBox="0 0 400 226" xmlns="http://www.w3.org/2000/svg">
           <defs>
+            <radialGradient id="dialFace" cx="50%" cy="62%" r="74%">
+              <stop offset="0%" stop-color="#ffe2a6" />
+              <stop offset="55%" stop-color="#f4c167" />
+              <stop offset="86%" stop-color="#c78b33" />
+              <stop offset="100%" stop-color="#8e5c1c" />
+            </radialGradient>
             <linearGradient id="needleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#2b1710" />
               <stop offset="50%" stop-color="#c92e20" />
@@ -751,6 +786,7 @@
             </radialGradient>
           </defs>
 
+          <rect x="0" y="0" width="400" height="226" fill="url(#dialFace)" />
           <!-- Дуги точности -->
           <path d="M 55 142 A 162 162 0 0 1 134 52" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" opacity="0.72" />
           <path d="M 139 49 A 162 162 0 0 1 178 39" fill="none" stroke="#d48806" stroke-width="6" stroke-linecap="round" opacity="0.82" />
@@ -762,9 +798,9 @@
           <g id="vuTicks"></g>
 
           <!-- Подписи на шкале -->
-          <text x="64" y="158" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#5b331d" text-anchor="middle">♭ НИЖЕ</text>
-          <text x="200" y="88" font-family="Oswald, sans-serif" font-size="12" font-weight="700" fill="#4e3820" text-anchor="middle" letter-spacing="1.5" id="dialInstrumentText">ГИТАРА</text>
-          <text x="336" y="158" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#5b331d" text-anchor="middle">ВЫШЕ ♯</text>
+          <text x="64" y="158" font-family="AnyKey UI, Arial, sans-serif" font-size="11" style="font-size:calc(11px * var(--svg-ui-fix))" font-weight="700" fill="#5b331d" text-anchor="middle">♭ НИЖЕ</text>
+          <text x="200" y="88" font-family="AnyKey Display, Arial, sans-serif" font-size="12" style="font-size:calc(12px * var(--svg-display-fix))" font-weight="700" fill="#4e3820" text-anchor="middle" letter-spacing="1.5" id="dialInstrumentText">ГИТАРА</text>
+          <text x="336" y="158" font-family="AnyKey UI, Arial, sans-serif" font-size="11" style="font-size:calc(11px * var(--svg-ui-fix))" font-weight="700" fill="#5b331d" text-anchor="middle">ВЫШЕ ♯</text>
 
           <!-- Стрелка -->
           <g id="vuNeedle" transform="rotate(0 200 170)">
@@ -774,13 +810,13 @@
 
           <circle cx="200" cy="170" r="14" fill="url(#pivotGrad)" stroke="#120f0c" stroke-width="2" />
           <circle cx="200" cy="170" r="5" fill="#d4a359" />
-          <g font-family="Arial, sans-serif" text-anchor="middle" fill="#4e3820">
+          <g font-family="AnyKey UI, Arial, sans-serif" text-anchor="middle" fill="#4e3820">
             <rect x="34" y="185" width="332" height="35" rx="5" fill="#f3ce88" fill-opacity="0.76" stroke="#996725" stroke-width="1"/>
             <path d="M200 190v25" stroke="#996725" stroke-opacity=".5"/>
-            <text x="117" y="196" font-size="9" font-weight="700" letter-spacing="1">МИКРОФОН</text>
-            <text x="283" y="196" font-size="9" font-weight="700" letter-spacing="1">ЭТАЛОН</text>
-            <text id="heardFrequency" x="117" y="213" font-size="16" font-weight="700">— Гц</text>
-            <text id="referenceFrequency" x="283" y="213" font-size="16" font-weight="700">— Гц</text>
+            <text x="117" y="196" font-size="9" style="font-size:calc(9px * var(--svg-ui-fix))" font-weight="700" letter-spacing="1">МИКРОФОН</text>
+            <text x="283" y="196" font-size="9" style="font-size:calc(9px * var(--svg-ui-fix))" font-weight="700" letter-spacing="1">ЭТАЛОН</text>
+            <text id="heardFrequency" x="117" y="213" font-size="16" style="font-size:calc(16px * var(--svg-ui-fix))" font-weight="700">— Гц</text>
+            <text id="referenceFrequency" x="283" y="213" font-size="16" style="font-size:calc(16px * var(--svg-ui-fix))" font-weight="700">— Гц</text>
           </g>
         </svg>
       </div>
@@ -1833,16 +1869,19 @@
     (() => {
       const root = document.documentElement;
       const btn = document.getElementById('fullscreenBtn');
-      let fallback = false, busy = false, host = null, hostPending = null;
-
+      const notice = document.getElementById('fullscreenNotice');
+      let host = null, pending = null, noticeTimer = null, busy = false;
       function nativeFullscreen() {
         return !!(document.fullscreenElement || document.webkitFullscreenElement);
       }
-      function active() {
-        return nativeFullscreen() || !!host?.isFullscreen || fallback;
+      function notify(message) {
+        clearTimeout(noticeTimer);
+        notice.textContent = message;
+        notice.hidden = false;
+        noticeTimer = setTimeout(() => { notice.hidden = true; }, 3500);
       }
       function sync() {
-        const full = active();
+        const full = nativeFullscreen() || !!host?.isFullscreen;
         root.classList.toggle('tuner-expanded', full);
         btn.setAttribute('aria-pressed', String(full));
         const label = full ? 'Свернуть полноэкранный режим' : 'Развернуть на весь экран';
@@ -1853,82 +1892,42 @@
           root.style.setProperty('--tuner-safe-top', top + 'px');
         } else root.style.removeProperty('--tuner-safe-top');
       }
-      function onNativeChange() {
-        if (nativeFullscreen()) fallback = false;
-        sync();
-      }
-      document.addEventListener('fullscreenchange', onNativeChange);
-      document.addEventListener('webkitfullscreenchange', onNativeChange);
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && fallback) {
-          fallback = false;
-          sync();
-        }
-      });
-
-      // Use the official Telegram Mini App bridge where the host exposes it.
-      function attachHost() {
-        const app = window.Telegram?.WebApp;
-        if (!app || app === host || typeof app.requestFullscreen !== 'function' ||
-            !app.isVersionAtLeast?.('8.0') || (!app.initData && (!app.platform || app.platform === 'unknown'))) return;
+      document.addEventListener('fullscreenchange', sync);
+      document.addEventListener('webkitfullscreenchange', sync);
+      const app = window.Telegram?.WebApp;
+      if (app && (app.initData || (app.platform && app.platform !== 'unknown'))) {
         host = app;
+        try { host.setHeaderColor('#101010'); host.setBackgroundColor('#101010'); } catch (_) {}
         host.onEvent('fullscreenChanged', () => {
-          if (hostPending !== null) clearTimeout(hostPending);
-          hostPending = null;
-          busy = false;
-          fallback = false;
-          sync();
+          clearTimeout(pending); pending = null; busy = false;
+          notice.hidden = true; sync();
         });
         host.onEvent('fullscreenFailed', () => {
-          if (hostPending !== null) clearTimeout(hostPending);
-          hostPending = null;
-          busy = false;
-          if (!host.isFullscreen) fallback = true;
-          sync();
+          clearTimeout(pending); pending = null; busy = false; sync();
+          if (!host.isFullscreen) notify('Telegram не разрешил полноэкранный режим.');
         });
         host.onEvent('safeAreaChanged', sync);
         host.onEvent('contentSafeAreaChanged', sync);
-        sync();
       }
-      attachHost();
-      if (!host && (window.TelegramWebviewProxy || /tgWebApp(?:Platform|Version|Data)=/.test(location.hash + location.search) ||
-          /Telegram/i.test(navigator.userAgent || ''))) {
-        const sdk = document.createElement('script');
-        sdk.src = 'https://telegram.org/js/telegram-web-app.js';
-        sdk.async = true;
-        sdk.onload = attachHost;
-        document.head.append(sdk);
-      }
-
       btn.addEventListener('click', async () => {
         if (busy) return;
-        if (fallback) {
-          fallback = false;
-          sync();
-          return;
-        }
         if (host) {
-          busy = true;
-          const entering = !host.isFullscreen;
-          hostPending = setTimeout(() => {
-            hostPending = null;
-            busy = false;
-            if (entering && !host.isFullscreen) fallback = true;
-            sync();
-          }, 1200);
-          try {
-            if (entering) host.requestFullscreen();
-            else host.exitFullscreen();
-            return;
-          } catch (_) {
-            clearTimeout(hostPending);
-            hostPending = null;
-            busy = false;
-            if (!entering) return;
-            fallback = true;
-            sync();
-            return;
+          if (!host.isVersionAtLeast?.('8.0') || typeof host.requestFullscreen !== 'function') {
+            notify('Обновите Telegram для полноэкранного режима.'); return;
           }
+          busy = true;
+          pending = setTimeout(() => {
+            pending = null; busy = false; sync();
+            if (!host.isFullscreen) notify('Telegram не подтвердил полноэкранный режим.');
+          }, 3500);
+          try {
+            if (host.isFullscreen) host.exitFullscreen();
+            else host.requestFullscreen();
+          } catch (_) {
+            clearTimeout(pending); pending = null; busy = false;
+            notify('Telegram не разрешил полноэкранный режим.');
+          }
+          return;
         }
         busy = true;
         try {
@@ -1937,19 +1936,59 @@
             if (exit) await exit.call(document);
           } else {
             const request = root.requestFullscreen || root.webkitRequestFullscreen;
-            if (request && (document.fullscreenEnabled !== false || root.webkitRequestFullscreen)) {
-              await request.call(root);
-              if (!nativeFullscreen()) fallback = true;
-            } else fallback = true;
+            if (request && (document.fullscreenEnabled !== false || root.webkitRequestFullscreen)) await request.call(root);
+            else notify('Браузер не поддерживает полноэкранный режим.');
           }
-        } catch (_) {
-          if (!nativeFullscreen()) fallback = true;
-        } finally {
-          busy = false;
-          sync();
-        }
+        } catch (_) { notify('Браузер не разрешил полноэкранный режим.'); }
+        finally { busy = false; sync(); }
       });
       sync();
+    })();
+  </script>
+  <script>
+    (() => {
+      // Legacy Android WebViews may override even explicit CSS pixels using
+      // host setTextZoom. Measure real rendering against bundled font metrics.
+      // Modern WebViews with meta text-scale, and iOS, normally need no correction.
+      const root = document.documentElement;
+      if (!document.fonts || !document.body) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const specs = [
+        ['AnyKey UI', .87548828125, '--ui-font-fix', '--svg-ui-fix', 10],
+        ['AnyKey Display', .704, '--display-font-fix', '--svg-display-fix', 26]
+      ];
+      function correction(actual, expected) {
+        const ratio = actual / expected;
+        if (!Number.isFinite(ratio) || ratio < .4 || ratio > 4) return 1;
+        return Math.abs(ratio - 1) < .035 ? 1 : 1 / ratio;
+      }
+      function calibrate() {
+        const str = 'MMMMMMMMMMMMMMMM';
+        for (const [family, advance, htmlVar, svgVar, size] of specs) {
+          if (!document.fonts.check('700 40px "' + family + '"')) continue;
+          const expected = str.length * size * advance;
+          const span = document.createElement('span');
+          span.textContent = str;
+          span.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;display:inline-block;width:max-content;white-space:nowrap;letter-spacing:0;font:700 ' + size + 'px "' + family + '";font-kerning:none;text-size-adjust:none;-webkit-text-size-adjust:none;';
+          document.body.append(span);
+          root.style.setProperty(htmlVar, correction(span.getBoundingClientRect().width, expected));
+          span.remove();
+          const svg = document.createElementNS(NS,'svg');
+          svg.setAttribute('viewBox','0 0 1000 100');
+          svg.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;width:1000px;height:100px;';
+          const label = document.createElementNS(NS,'text');
+          label.textContent = str;
+          label.setAttribute('x','0'); label.setAttribute('y','60');
+          label.style.cssText = 'font:700 12px "' + family + '";font-kerning:none;letter-spacing:0;';
+          svg.append(label); document.body.append(svg);
+          root.style.setProperty(svgVar, correction(label.getComputedTextLength(), str.length * 12 * advance));
+          svg.remove();
+        }
+      }
+      Promise.allSettled(specs.map(([family]) => document.fonts.load('700 40px "' + family + '"'))).then(calibrate);
+      document.fonts.ready.then(calibrate);
+      window.addEventListener('resize', calibrate);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) calibrate(); });
     })();
   </script>
 <!-- Yandex.Metrika counter -->
