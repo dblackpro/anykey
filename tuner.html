@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Any Key Tuner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold-brass: #d4a359;
+      --amber-glow: #ffb347;
+      --amber-hot: #ff8c1a;
+      --text-light: #f2eadc;
+      --text-muted: #9e9382;
+      --led-green: #2ce86b;
+      --led-amber: #ffae00;
+      --led-red: #ff3b30;
+      --font-display: 'Oswald', Impact, 'Arial Narrow', sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 0%, #2a241d 0%, #12110f 65%, #0a0908 100%);
+      color: var(--text-light);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 10px 28px;
+    }
+
+    /* Главный корпус усилителя */
+    .amp-chassis {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      margin: 16px auto;
+      padding: 18px 16px 26px;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(165deg, #2b2621 0%, #181614 55%, #0f0e0c 100%);
+      border: 2px solid #453e34;
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    /* Декоративные винты по углам */
+    .screw {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8f8474, #3b352d 65%, #161411);
+      border: 1px solid #0d0c0a;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+    .screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 1px;
+      right: 1px;
+      height: 1.5px;
+      background: #141210;
+      transform: translateY(-50%) rotate(-32deg);
+    }
+    .screw.tl { top: 10px; left: 10px; }
+    .screw.tr { top: 10px; right: 10px; }
+    .screw.bl { bottom: 10px; left: 10px; }
+    .screw.br { bottom: 10px; right: 10px; }
+
+    /* 1. Шапка */
+    .amp-header {
+      text-align: center;
+      padding: 0 16px 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 163, 89, 0.3);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-brass);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 14px rgba(255, 179, 71, 0.2);
+      line-height: 1.1;
+    }
+
+    /* 2. Аналоговый VU-метр */
+    .vu-housing {
+      width: 100%;
+      background: #100e0c;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid #3f382e;
+      box-shadow:
+        inset 0 4px 12px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .vu-window {
+      width: 100%;
+      border-radius: 7px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 96%, #ffe2a6 0%, #f4c167 38%, #c78b33 78%, #6d4716 100%);
+      border: 2px solid #2b231a;
+      box-shadow:
+        inset 0 8px 20px rgba(55, 32, 6, 0.48),
+        inset 0 -4px 12px rgba(255, 224, 150, 0.35);
+    }
+
+    .vu-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 3. Ряд RGB-светодиодов под циферблатом */
+    .string-leds-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 8px 6px;
+      background: #171513;
+      border-radius: 7px;
+      border: 1px solid #35312b;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+      width: 100%;
+    }
+
+    .string-led-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 28px;
+    }
+
+    .led-rgb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #282421;
+      border: 1px solid #0e0d0c;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+      transition: background 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .led-rgb.green {
+      background: var(--led-green);
+      box-shadow: 0 0 9px var(--led-green), 0 0 16px rgba(44, 232, 107, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .led-rgb.amber {
+      background: var(--led-amber);
+      box-shadow: 0 0 9px var(--led-amber), 0 0 15px rgba(255, 174, 0, 0.68), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .led-rgb.red {
+      background: var(--led-red);
+      box-shadow: 0 0 9px var(--led-red), 0 0 15px rgba(255, 59, 48, 0.68), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .led-note-label {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1;
+      white-space: nowrap;
+      transition: color 0.1s ease;
+    }
+
+    .string-led-item.active .led-note-label {
+      color: var(--text-light);
+    }
+
+    /* 4. Кнопка микрофона */
+    .mic-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .mic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      max-width: 230px;
+      padding: 10px 16px;
+      border-radius: 7px;
+      border: 1px solid #6b532c;
+      background: linear-gradient(180deg, #3c362e 0%, #24201b 100%);
+      color: var(--text-light);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+    }
+
+    .mic-btn:hover {
+      border-color: var(--gold-brass);
+      background: linear-gradient(180deg, #474036 0%, #2b2620 100%);
+    }
+
+    .mic-btn:active {
+      transform: translateY(1px);
+    }
+
+    .mic-btn.active {
+      border-color: var(--amber-hot);
+      background: linear-gradient(180deg, #543716 0%, #2e1d0b 100%);
+      color: #ffe3b0;
+      box-shadow: 0 0 14px rgba(255, 140, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .led-mic {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2b2522;
+      border: 1px solid #0e0d0c;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .led-mic.on {
+      background: var(--led-amber);
+      box-shadow: 0 0 10px var(--led-amber), 0 0 18px rgba(255, 174, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    /* 5. Строгая 3-колоночная секция управления */
+    .controls-section {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) 76px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 10px;
+      background: #141210;
+      border-radius: 10px;
+      border: 1px solid #353028;
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85);
+      margin-bottom: 14px;
+    }
+
+    /* Крутилки */
+    .knob-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .knob-interactive {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #544f48, #1c1a17 65%, #0c0b0a 100%);
+      border: 2px solid #6b604f;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.85),
+        inset 0 2px 3px rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .knob-interactive:active,
+    .knob-interactive:focus-visible {
+      outline: none;
+      border-color: var(--amber-glow);
+    }
+
+    .knob-cap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #dfb772, #8a642c 75%, #4a3515);
+      border: 1px solid #2b200f;
+      transform: rotate(0deg);
+      pointer-events: none;
+    }
+
+    .knob-cap::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 3px;
+      height: 11px;
+      background: #17130d;
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
+    .knob-label {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Центральная сетка 2x3 квадратных кнопок инструментов */
+    .instruments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .inst-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 4px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #322d27 0%, #1d1a17 100%);
+      border: 1px solid #4c4438;
+      color: var(--text-muted);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.08s ease;
+      overflow: hidden;
+    }
+
+    .inst-btn:hover {
+      border-color: var(--gold-brass);
+      color: var(--text-light);
+    }
+
+    .inst-btn:active {
+      transform: translateY(1px);
+    }
+
+    .inst-btn .inst-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #27221d;
+      border: 1px solid #0e0c0a;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .inst-btn .inst-caption {
+      font-family: var(--font-sans);
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      text-align: center;
+      line-height: 1.05;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .inst-btn.active {
+      border-color: var(--amber-glow);
+      background: linear-gradient(180deg, #4b3317 0%, #26190a 100%);
+      color: #ffe3b0;
+      box-shadow: 0 0 10px rgba(255, 179, 71, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .inst-btn.active .inst-led {
+      background: var(--led-amber);
+      box-shadow: 0 0 7px var(--led-amber), 0 0 12px rgba(255, 174, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    /* 6. Блок Генератор звука */
+    .synth-section {
+      border-top: 1px solid rgba(212, 163, 89, 0.25);
+      padding-top: 12px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .synth-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold-brass);
+      text-transform: uppercase;
+      text-align: center;
+      margin: 0;
+    }
+
+    .loop-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #594e3f;
+      background: linear-gradient(180deg, #322d27 0%, #1c1916 100%);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+
+    .loop-toggle-btn .loop-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #28231e;
+      border: 1px solid #0e0c0a;
+    }
+
+    .loop-toggle-btn.active {
+      border-color: var(--amber-glow);
+      color: #ffe3b0;
+      background: linear-gradient(180deg, #4b3317 0%, #26190a 100%);
+      box-shadow: 0 0 10px rgba(255, 179, 71, 0.28);
+    }
+
+    .loop-toggle-btn.active .loop-led {
+      background: var(--led-amber);
+      box-shadow: 0 0 7px var(--led-amber);
+    }
+
+    .strings-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .string-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      min-width: 0;
+      aspect-ratio: 1 / 1;
+      max-width: 58px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #2e2924 0%, #1b1815 100%);
+      border: 1px solid #4c4439;
+      color: var(--text-light);
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+      font-family: var(--font-display);
+      font-size: clamp(0.84rem, 3.2vw, 1.06rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .string-btn:hover {
+      border-color: var(--gold-brass);
+      background: linear-gradient(180deg, #3a342c 0%, #231f1b 100%);
+    }
+
+    .string-btn:active,
+    .string-btn.plucked {
+      transform: translateY(1px);
+      border-color: var(--amber-glow);
+      background: linear-gradient(180deg, #543716 0%, #291a0a 100%);
+      color: var(--amber-glow);
+      box-shadow: 0 0 12px rgba(255, 179, 71, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.22);
+    }
+
+    .string-btn.detected-highlight {
+      outline: 2px solid var(--led-green);
+      outline-offset: -2px;
+    }
+
+    /* Модальное окно для ошибок */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 7, 6, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #2b2621 0%, #171512 100%);
+      border: 1px solid var(--gold-brass);
+      border-radius: 10px;
+      padding: 18px 16px 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber-glow);
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--text-light);
+      margin-bottom: 14px;
+    }
+
+    .modal-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--gold-brass);
+      background: linear-gradient(180deg, #4b3317 0%, #26190a 100%);
+      color: #ffe3b0;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    @media (max-width: 380px) {
+      .amp-chassis {
+        padding: 16px 12px 24px;
+      }
+      .controls-section {
+        grid-template-columns: 64px minmax(0, 1fr) 64px;
+        gap: 6px;
+        padding: 10px 6px;
+      }
+      .knob-interactive {
+        width: 48px;
+        height: 48px;
+      }
+      .knob-cap {
+        width: 34px;
+        height: 34px;
+      }
+      .string-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 0.98rem;
+      }
+      .inst-btn .inst-caption {
+        font-size: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="amp-chassis" aria-label="Any Key Tuner">
+    <span class="screw tl"></span>
+    <span class="screw tr"></span>
+    <span class="screw bl"></span>
+    <span class="screw br"></span>
+
+    <!-- 1. Шапка -->
+    <header class="amp-header">
+      <h1 class="brand-title">Any Key Tuner</h1>
+    </header>
+
+    <!-- 2. Аналоговый VU-метр + 3. RGB-светодиоды струн -->
+    <section class="vu-housing" aria-label="Индикатор высоты тона">
+      <div class="vu-window">
+        <svg class="vu-svg" viewBox="0 0 400 182" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="needleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2b1710" />
+              <stop offset="50%" stop-color="#c92e20" />
+              <stop offset="100%" stop-color="#3b1a14" />
+            </linearGradient>
+            <radialGradient id="pivotGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#6b6459" />
+              <stop offset="55%" stop-color="#26231f" />
+              <stop offset="100%" stop-color="#0d0c0b" />
+            </radialGradient>
+          </defs>
+
+          <!-- Дуги точности -->
+          <path d="M 55 142 A 162 162 0 0 1 134 52" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" opacity="0.72" />
+          <path d="M 139 49 A 162 162 0 0 1 178 39" fill="none" stroke="#d48806" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+          <path d="M 183 38 A 162 162 0 0 1 217 38" fill="none" stroke="#1e9e4a" stroke-width="8" stroke-linecap="round" />
+          <path d="M 222 39 A 162 162 0 0 1 261 49" fill="none" stroke="#d48806" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+          <path d="M 266 52 A 162 162 0 0 1 345 142" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" opacity="0.72" />
+
+          <!-- Деления шкалы -->
+          <g id="vuTicks"></g>
+
+          <!-- Подписи на шкале -->
+          <text x="64" y="158" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#5b331d" text-anchor="middle">♭ НИЖЕ</text>
+          <text x="200" y="88" font-family="Oswald, sans-serif" font-size="12" font-weight="700" fill="#4e3820" text-anchor="middle" letter-spacing="1.5" id="dialInstrumentText">ГИТАРА</text>
+          <text x="336" y="158" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#5b331d" text-anchor="middle">ВЫШЕ ♯</text>
+
+          <!-- Стрелка -->
+          <g id="vuNeedle" transform="rotate(0 200 170)">
+            <polygon points="198,170 200,24 202,170" fill="url(#needleGrad)" />
+            <line x1="200" y1="170" x2="200" y2="26" stroke="#ff5745" stroke-width="1" opacity="0.65" />
+          </g>
+
+          <circle cx="200" cy="170" r="14" fill="url(#pivotGrad)" stroke="#120f0c" stroke-width="2" />
+          <circle cx="200" cy="170" r="5" fill="#d4a359" />
+        </svg>
+      </div>
+
+      <div class="string-leds-strip" id="stringLedsStrip" aria-label="Светодиодные индикаторы струн"></div>
+    </section>
+
+    <!-- 4. Кнопка микрофона -->
+    <div class="mic-row">
+      <button type="button" class="mic-btn" id="micToggleBtn">
+        <span class="led-mic" id="ledMic"></span>
+        <span id="micBtnText">Микрофон</span>
+      </button>
+    </div>
+
+    <!-- 5. Панель управления: Громкость | 2x3 Инструменты | Тембр -->
+    <section class="controls-section" aria-label="Управление">
+      <div class="knob-group">
+        <div class="knob-interactive" id="volKnob" role="slider" tabindex="0" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+          <div class="knob-cap" id="volKnobCap"></div>
+        </div>
+        <div class="knob-label">ГРОМКОСТЬ</div>
+      </div>
+
+      <div class="instruments-grid" id="instrumentsGrid" aria-label="Выбор инструмента"></div>
+
+      <div class="knob-group">
+        <div class="knob-interactive" id="toneKnob" role="slider" tabindex="0" aria-label="Тембр" aria-valuemin="350" aria-valuemax="4500" aria-valuenow="1800">
+          <div class="knob-cap" id="toneKnobCap"></div>
+        </div>
+        <div class="knob-label">ТЕМБР</div>
+      </div>
+    </section>
+
+    <!-- 6. Генератор звука -->
+    <section class="synth-section">
+      <div class="synth-header">
+        <div class="section-title">Генератор звука</div>
+        <button type="button" class="loop-toggle-btn" id="loopToggleBtn" aria-pressed="false" aria-label="Периодическое воспроизведение" title="Периодический щипок">
+          <span class="loop-led"></span>
+          <span>∞</span>
+        </button>
+      </div>
+      <div class="strings-grid" id="stringsGrid"></div>
+    </section>
+    <footer style="margin-top:16px;text-align:center;"><a href="./index.html" class="anykey-home-link" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">← Все приложения</a></footer>
+  </main>
+
+  <!-- Модальное окно для ошибок -->
+  <div class="modal-overlay" id="errorModal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+    <div class="modal-box">
+      <div class="modal-title" id="errorModalTitle">Внимание</div>
+      <div class="modal-text" id="errorModalText"></div>
+      <button type="button" class="modal-close-btn" id="errorModalClose">Понятно</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const INSTRUMENTS = {
+        guitar: {
+          label: 'Гитара',
+          dialText: 'ГИТАРА',
+          strings: [
+            { note: 'E2', freq: 82.41 },
+            { note: 'A2', freq: 110.00 },
+            { note: 'D3', freq: 146.83 },
+            { note: 'G3', freq: 196.00 },
+            { note: 'B3', freq: 246.94 },
+            { note: 'E4', freq: 329.63 }
+          ]
+        },
+        ukulele: {
+          label: 'Укулеле',
+          dialText: 'УКУЛЕЛЕ',
+          strings: [
+            { note: 'G4', freq: 392.00 },
+            { note: 'C4', freq: 261.63 },
+            { note: 'E4', freq: 329.63 },
+            { note: 'A4', freq: 440.00 }
+          ]
+        },
+        mandolin: {
+          label: 'Мандолина',
+          dialText: 'МАНДОЛИНА',
+          strings: [
+            { note: 'G3', freq: 196.00 },
+            { note: 'D4', freq: 293.66 },
+            { note: 'A4', freq: 440.00 },
+            { note: 'E5', freq: 659.25 }
+          ]
+        },
+        banjo4: {
+          label: 'Банджо 4',
+          dialText: 'БАНДЖО 4',
+          strings: [
+            { note: 'C3', freq: 130.81 },
+            { note: 'G3', freq: 196.00 },
+            { note: 'D4', freq: 293.66 },
+            { note: 'A4', freq: 440.00 }
+          ]
+        },
+        banjo6: {
+          label: 'Банджо 6',
+          dialText: 'БАНДЖО 6',
+          strings: [
+            { note: 'E2', freq: 82.41 },
+            { note: 'A2', freq: 110.00 },
+            { note: 'D3', freq: 146.83 },
+            { note: 'G3', freq: 196.00 },
+            { note: 'B3', freq: 246.94 },
+            { note: 'E4', freq: 329.63 }
+          ]
+        },
+        balalaika: {
+          label: 'Балалайка',
+          dialText: 'БАЛАЛАЙКА',
+          strings: [
+            { note: 'E4', freq: 329.63 },
+            { note: 'E4', freq: 329.63 },
+            { note: 'A4', freq: 440.00 }
+          ]
+        }
+      };
+
+      const INST_KEYS = ['guitar', 'ukulele', 'mandolin', 'banjo4', 'banjo6', 'balalaika'];
+
+      let currentInstrument = 'guitar';
+      let audioCtx = null;
+
+      let volumePct = 75;
+      let toneHz = 1800;
+
+      let micStream = null;
+      let micAnalyser = null;
+      let micBuffer = null;
+      let micRafId = null;
+      let isMicOn = false;
+
+      let smoothedAngle = 0;
+      let targetAngle = 0;
+      let lastDetectedFreq = null;
+
+      let loopEnabled = false;
+      let loopTimerId = null;
+      let loopActiveFreq = null;
+      let loopActiveInst = null;
+
+      const dialInstrumentText = document.getElementById('dialInstrumentText');
+      const stringLedsStrip = document.getElementById('stringLedsStrip');
+      const instrumentsGrid = document.getElementById('instrumentsGrid');
+      const stringsGrid = document.getElementById('stringsGrid');
+      const loopToggleBtn = document.getElementById('loopToggleBtn');
+      const ledMic = document.getElementById('ledMic');
+
+      const errorModal = document.getElementById('errorModal');
+      const errorModalText = document.getElementById('errorModalText');
+      const errorModalClose = document.getElementById('errorModalClose');
+
+      const volKnob = document.getElementById('volKnob');
+      const volKnobCap = document.getElementById('volKnobCap');
+      const toneKnob = document.getElementById('toneKnob');
+      const toneKnobCap = document.getElementById('toneKnobCap');
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function showErrorModal(message) {
+        errorModalText.textContent = message;
+        errorModal.classList.add('show');
+      }
+
+      function hideErrorModal() {
+        errorModal.classList.remove('show');
+      }
+
+      function drawDialTicks() {
+        const cx = 200;
+        const cy = 170;
+        const rOuter = 148;
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        for (let c = -50; c <= 50; c += 5) {
+          const deg = (c / 50) * 52;
+          const rad = (deg - 90) * (Math.PI / 180);
+          const isMajor = c % 10 === 0;
+          const rInner = isMajor ? rOuter - 14 : rOuter - 8;
+
+          const x1 = cx + rOuter * Math.cos(rad);
+          const y1 = cy + rOuter * Math.sin(rad);
+          const x2 = cx + rInner * Math.cos(rad);
+          const y2 = cy + rInner * Math.sin(rad);
+
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', x1.toFixed(1));
+          line.setAttribute('y1', y1.toFixed(1));
+          line.setAttribute('x2', x2.toFixed(1));
+          line.setAttribute('y2', y2.toFixed(1));
+          line.setAttribute('stroke', c === 0 ? '#1e9e4a' : '#2d2116');
+          line.setAttribute('stroke-width', c === 0 ? '2.8' : isMajor ? '1.8' : '1');
+          vuTicks.appendChild(line);
+        }
+      }
+
+      function renderInstrumentButtons() {
+        instrumentsGrid.innerHTML = '';
+        INST_KEYS.forEach((key) => {
+          const inst = INSTRUMENTS[key];
+          const isActive = key === currentInstrument;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `inst-btn${isActive ? ' active' : ''}`;
+          btn.setAttribute('aria-label', inst.label);
+          btn.innerHTML = `
+            <span class="inst-led"></span>
+            <span class="inst-caption">${inst.label}</span>
+          `;
+          btn.addEventListener('click', () => setInstrument(key));
+          instrumentsGrid.appendChild(btn);
+        });
+      }
+
+      function setInstrument(key) {
+        if (!INSTRUMENTS[key]) return;
+        stopLoopPlayback();
+        currentInstrument = key;
+        renderInstrumentButtons();
+        clearHighlights();
+        renderStrings();
+      }
+
+      function stopLoopPlayback() {
+        if (loopTimerId) {
+          clearInterval(loopTimerId);
+          loopTimerId = null;
+        }
+        loopActiveFreq = null;
+        loopActiveInst = null;
+        document.querySelectorAll('.string-btn').forEach(b => b.classList.remove('plucked'));
+      }
+
+      function startLoopPlayback(freq, instKey, btnEl) {
+        stopLoopPlayback();
+        loopActiveFreq = freq;
+        loopActiveInst = instKey;
+
+        const triggerPluck = () => {
+          pluckString(loopActiveFreq, loopActiveInst);
+          if (btnEl && btnEl.isConnected) {
+            btnEl.classList.add('plucked');
+            setTimeout(() => btnEl.classList.remove('plucked'), 260);
+          }
+        };
+
+        triggerPluck();
+        // Неспешный цикл: атака, затухание и пауза перед следующим щипком
+        loopTimerId = setInterval(triggerPluck, 1950);
+      }
+
+      function renderStrings() {
+        const inst = INSTRUMENTS[currentInstrument];
+        dialInstrumentText.textContent = inst.dialText;
+
+        stringLedsStrip.innerHTML = '';
+        inst.strings.forEach((s) => {
+          const item = document.createElement('div');
+          item.className = 'string-led-item';
+          item.innerHTML = `
+            <span class="led-rgb"></span>
+            <span class="led-note-label">${s.note}</span>
+          `;
+          stringLedsStrip.appendChild(item);
+        });
+
+        stringsGrid.innerHTML = '';
+        inst.strings.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'string-btn';
+          btn.textContent = s.note;
+          btn.addEventListener('click', () => {
+            if (loopEnabled) {
+              if (loopActiveFreq === s.freq && loopActiveInst === currentInstrument && loopTimerId) {
+                stopLoopPlayback();
+              } else {
+                startLoopPlayback(s.freq, currentInstrument, btn);
+              }
+              return;
+            }
+            pluckString(s.freq, currentInstrument);
+            btn.classList.add('plucked');
+            setTimeout(() => btn.classList.remove('plucked'), 180);
+          });
+          stringsGrid.appendChild(btn);
+        });
+      }
+
+      function pluckString(freq, instKey) {
+        const ctx = ensureAudioContext();
+        const now = ctx.currentTime;
+        const masterVol = Math.max(0.001, (volumePct / 100) * 0.65);
+
+        const outGain = ctx.createGain();
+        outGain.gain.setValueAtTime(0.0001, now);
+        outGain.connect(ctx.destination);
+
+        const filter = ctx.createBiquadFilter();
+        filter.connect(outGain);
+
+        const playPickTransient = (duration, filterFreq, gainLevel) => {
+          const bufLen = Math.floor(ctx.sampleRate * duration);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const pFilter = ctx.createBiquadFilter();
+          pFilter.type = 'bandpass';
+          pFilter.frequency.setValueAtTime(filterFreq, now);
+          pFilter.Q.setValueAtTime(1.4, now);
+
+          const pGain = ctx.createGain();
+          pGain.gain.setValueAtTime(gainLevel * masterVol, now);
+          pGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          src.connect(pFilter);
+          pFilter.connect(pGain);
+          pGain.connect(ctx.destination);
+          src.start(now);
+        };
+
+        if (instKey === 'guitar') {
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(1.1, now);
+          const cutoff = Math.min(toneHz * 1.1, 4200);
+          filter.frequency.setValueAtTime(cutoff * 1.6, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(220, cutoff * 0.45), now + 1.1);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.18, now);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+
+          outGain.gain.linearRampToValueAtTime(masterVol, now + 0.008);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.9);
+          osc2.stop(now + 1.9);
+          playPickTransient(0.025, 1600, 0.14);
+
+        } else if (instKey === 'ukulele') {
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(0.9, now);
+          const cutoff = Math.min(toneHz * 1.25, 4800);
+          filter.frequency.setValueAtTime(cutoff * 1.5, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(320, cutoff * 0.5), now + 0.65);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.28, now);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+
+          outGain.gain.linearRampToValueAtTime(masterVol, now + 0.006);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.1);
+          osc2.stop(now + 1.1);
+          playPickTransient(0.02, 2400, 0.16);
+
+        } else if (instKey === 'mandolin') {
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(2.6, now);
+          const cutoff = Math.min(toneHz * 1.5, 5800);
+          filter.frequency.setValueAtTime(cutoff * 1.8, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(400, cutoff * 0.55), now + 0.8);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq, now);
+          osc1.detune.setValueAtTime(-5, now);
+          osc2.detune.setValueAtTime(5, now);
+
+          const gMix = ctx.createGain();
+          gMix.gain.setValueAtTime(0.45, now);
+
+          osc1.connect(gMix);
+          osc2.connect(gMix);
+          gMix.connect(filter);
+
+          outGain.gain.linearRampToValueAtTime(masterVol * 0.85, now + 0.004);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.3);
+          osc2.stop(now + 1.3);
+          playPickTransient(0.03, 3400, 0.25);
+
+        } else if (instKey === 'banjo4' || instKey === 'banjo6') {
+          filter.type = 'bandpass';
+          const centerFreq = Math.max(650, Math.min(toneHz * 1.2, 3400));
+          filter.frequency.setValueAtTime(centerFreq * 1.3, now);
+          filter.frequency.exponentialRampToValueAtTime(centerFreq * 0.75, now + 0.55);
+          filter.Q.setValueAtTime(3.8, now);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.35, now);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+
+          const bodyGain = ctx.createGain();
+          bodyGain.gain.setValueAtTime(0.28, now);
+          osc1.connect(bodyGain);
+          bodyGain.connect(outGain);
+
+          outGain.gain.linearRampToValueAtTime(masterVol * 1.15, now + 0.003);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.82);
+          osc2.stop(now + 0.82);
+          playPickTransient(0.025, 2900, 0.3);
+
+        } else if (instKey === 'balalaika') {
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(2.0, now);
+          const cutoff = Math.min(toneHz * 1.4, 5200);
+          filter.frequency.setValueAtTime(cutoff * 1.7, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(380, cutoff * 0.5), now + 0.45);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq, now);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.22, now);
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+
+          outGain.gain.linearRampToValueAtTime(masterVol, now + 0.004);
+          outGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.75);
+          osc2.stop(now + 0.75);
+          playPickTransient(0.022, 3100, 0.24);
+        }
+      }
+
+      function updateKnobsUI() {
+        const volAngle = -135 + (volumePct / 100) * 270;
+        const toneAngle = -135 + ((toneHz - 350) / (4500 - 350)) * 270;
+
+        volKnobCap.style.transform = `rotate(${volAngle}deg)`;
+        toneKnobCap.style.transform = `rotate(${toneAngle}deg)`;
+        volKnob.setAttribute('aria-valuenow', String(Math.round(volumePct)));
+        toneKnob.setAttribute('aria-valuenow', String(Math.round(toneHz)));
+      }
+
+      function bindRotaryKnob(element, getValue, setValue, min, max, sensitivity = 0.85) {
+        let dragging = false;
+        let startX = 0;
+        let startVal = 0;
+
+        const onMove = (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const range = max - min;
+          const next = Math.max(min, Math.min(max, startVal + (dx * range * sensitivity) / 110));
+          setValue(next);
+        };
+
+        const onUp = () => {
+          dragging = false;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        };
+
+        element.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          dragging = true;
+          startX = e.clientX;
+          startVal = getValue();
+          element.setPointerCapture && element.setPointerCapture(e.pointerId);
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+
+        element.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const step = (max - min) * 0.04;
+          const next = Math.max(min, Math.min(max, getValue() + (e.deltaY < 0 ? step : -step)));
+          setValue(next);
+        }, { passive: false });
+      }
+
+      function updateStringLeds(activeIdx, cents) {
+        const items = stringLedsStrip.querySelectorAll('.string-led-item');
+        items.forEach((item, idx) => {
+          const led = item.querySelector('.led-rgb');
+          led.classList.remove('green', 'amber', 'red');
+          item.classList.remove('active');
+
+          if (idx === activeIdx && cents !== null && !Number.isNaN(cents)) {
+            item.classList.add('active');
+            const absCents = Math.abs(cents);
+            if (absCents <= 5) {
+              led.classList.add('green');
+            } else if (absCents <= 18) {
+              led.classList.add('amber');
+            } else {
+              led.classList.add('red');
+            }
+          }
+        });
+      }
+
+      function clearHighlights() {
+        document.querySelectorAll('.string-btn').forEach(b => b.classList.remove('detected-highlight'));
+        updateStringLeds(-1, null);
+        targetAngle = 0;
+      }
+
+      function animateNeedle() {
+        smoothedAngle += (targetAngle - smoothedAngle) * 0.16;
+        vuNeedle.setAttribute('transform', `rotate(${smoothedAngle.toFixed(2)} 200 170)`);
+        requestAnimationFrame(animateNeedle);
+      }
+
+      function autoCorrelate(buffer, sampleRate) {
+        let size = buffer.length;
+        let rms = 0;
+        for (let i = 0; i < size; i++) {
+          const val = buffer[i];
+          rms += val * val;
+        }
+        rms = Math.sqrt(rms / size);
+        if (rms < 0.012) return -1;
+
+        let r1 = 0;
+        let r2 = size - 1;
+        const threshold = 0.2;
+        for (let i = 0; i < size / 2; i++) {
+          if (Math.abs(buffer[i]) < threshold) { r1 = i; break; }
+        }
+        for (let i = 1; i < size / 2; i++) {
+          if (Math.abs(buffer[size - i]) < threshold) { r2 = size - i; break; }
+        }
+        const trimmed = buffer.slice(r1, r2);
+        size = trimmed.length;
+        if (size < 64) return -1;
+
+        const c = new Float32Array(size);
+        for (let i = 0; i < size; i++) {
+          let sum = 0;
+          for (let j = 0; j < size - i; j++) {
+            sum += trimmed[j] * trimmed[j + i];
+          }
+          c[i] = sum;
+        }
+
+        let d = 0;
+        while (d < size - 1 && c[d] > c[d + 1]) d++;
+        let maxVal = -1;
+        let maxPos = -1;
+        for (let i = d; i < size; i++) {
+          if (c[i] > maxVal) {
+            maxVal = c[i];
+            maxPos = i;
+          }
+        }
+
+        if (maxPos <= 0 || maxPos >= size - 1) return -1;
+
+        const x1 = c[maxPos - 1];
+        const x2 = c[maxPos];
+        const x3 = c[maxPos + 1];
+        const a = (x1 + x3 - 2 * x2) / 2;
+        const b = (x3 - x1) / 2;
+        let T0 = maxPos;
+        if (a !== 0) {
+          T0 = maxPos - b / (2 * a);
+        }
+
+        const freq = sampleRate / T0;
+        if (freq < 65 || freq > 760) return -1;
+        return freq;
+      }
+
+      function findClosestString(freq) {
+        const strings = INSTRUMENTS[currentInstrument].strings;
+        let bestIdx = 0;
+        let bestCents = Infinity;
+        let bestAbs = Infinity;
+
+        strings.forEach((s, idx) => {
+          const cents = 1200 * Math.log2(freq / s.freq);
+          const absCents = Math.abs(cents);
+          if (absCents < bestAbs) {
+            bestAbs = absCents;
+            bestCents = cents;
+            bestIdx = idx;
+          }
+        });
+
+        return { index: bestIdx, string: strings[bestIdx], cents: bestCents };
+      }
+
+      function updateMicPitch() {
+        if (!isMicOn || !micAnalyser) return;
+
+        micAnalyser.getFloatTimeDomainData(micBuffer);
+        const freq = autoCorrelate(micBuffer, audioCtx.sampleRate);
+
+        if (freq > 0) {
+          lastDetectedFreq = lastDetectedFreq ? lastDetectedFreq * 0.65 + freq * 0.35 : freq;
+          const match = findClosestString(lastDetectedFreq);
+          const clampedCents = Math.max(-50, Math.min(50, match.cents));
+
+          targetAngle = (clampedCents / 50) * 52;
+          updateStringLeds(match.index, match.cents);
+
+          document.querySelectorAll('.string-btn').forEach((btn, idx) => {
+            btn.classList.toggle('detected-highlight', idx === match.index);
+          });
+        } else {
+          lastDetectedFreq = null;
+          updateStringLeds(-1, null);
+          targetAngle = 0;
+        }
+
+        micRafId = requestAnimationFrame(updateMicPitch);
+      }
+
+      async function toggleMicrophone() {
+        if (isMicOn) {
+          stopMicrophone();
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showErrorModal('Браузер не поддерживает доступ к микрофону (требуется HTTPS или localhost).');
+          return;
+        }
+
+        try {
+          const ctx = ensureAudioContext();
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+
+          const source = ctx.createMediaStreamSource(micStream);
+          micAnalyser = ctx.createAnalyser();
+          micAnalyser.fftSize = 2048;
+          source.connect(micAnalyser);
+
+          micBuffer = new Float32Array(micAnalyser.fftSize);
+          isMicOn = true;
+          lastDetectedFreq = null;
+
+          micToggleBtn.classList.add('active');
+          ledMic.classList.add('on');
+          micBtnText.textContent = 'Микрофон вкл';
+
+          updateMicPitch();
+        } catch (err) {
+          showErrorModal('Не удалось получить доступ к микрофону. Разрешите доступ в настройках браузера.');
+          stopMicrophone();
+        }
+      }
+
+      function stopMicrophone() {
+        isMicOn = false;
+        if (micRafId) {
+          cancelAnimationFrame(micRafId);
+          micRafId = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        micAnalyser = null;
+        lastDetectedFreq = null;
+
+        micToggleBtn.classList.remove('active');
+        ledMic.classList.remove('on');
+        micBtnText.textContent = 'Микрофон';
+
+        clearHighlights();
+      }
+
+      micToggleBtn.addEventListener('click', toggleMicrophone);
+      loopToggleBtn.addEventListener('click', () => {
+        loopEnabled = !loopEnabled;
+        loopToggleBtn.classList.toggle('active', loopEnabled);
+        loopToggleBtn.setAttribute('aria-pressed', String(loopEnabled));
+        if (!loopEnabled) {
+          stopLoopPlayback();
+        }
+      });
+      errorModalClose.addEventListener('click', hideErrorModal);
+      errorModal.addEventListener('click', (e) => {
+        if (e.target === errorModal) hideErrorModal();
+      });
+
+      bindRotaryKnob(volKnob, () => volumePct, (val) => {
+        volumePct = val;
+        updateKnobsUI();
+      }, 0, 100, 0.85);
+
+      bindRotaryKnob(toneKnob, () => toneHz, (val) => {
+        toneHz = Math.round(val / 25) * 25;
+        updateKnobsUI();
+      }, 350, 4500, 0.8);
+
+      drawDialTicks();
+      renderInstrumentButtons();
+      renderStrings();
+      updateKnobsUI();
+      animateNeedle();
+    })();
+  </script>
+<!-- Yandex.Metrika counter -->
+<script>
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  (function (window, document, source) {
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = Date.now();
+    if (Array.from(document.scripts).some(script => script.src === source)) return;
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = source;
+    document.head.append(tag);
+  })(window, document, 'https://mc.yandex.ru/metrika/tag.js?id=114366607');
+  ym(114366607, 'init', {
+    ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer',
+    referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true
+  });
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114366607" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
