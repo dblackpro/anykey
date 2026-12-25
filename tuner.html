@@ -39,8 +39,8 @@
 
     body {
       display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
       padding: 12px 10px 28px;
     }
 
@@ -223,58 +223,40 @@
     }
 
     .mic-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      width: 100%;
-      max-width: 230px;
-      padding: 12px 4px;
-      min-width: 0;
-      border-radius: 7px;
-      border: 1px solid #6b532c;
-      background: linear-gradient(180deg, #3c362e 0%, #24201b 100%);
-      color: var(--text-light);
-      font-family: var(--font-display);
-      font-size: clamp(0.7rem, 3.2vw, 1rem);
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border-radius: 50%;
+      color: #e2bd82;
+      background: radial-gradient(circle at 35% 30%, #544f48, #1c1a17 65%, #0c0b0a 100%);
+      border: 2px solid #6b604f;
+      box-shadow: 0 6px 12px #000d, inset 0 2px 3px #ffffff38;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+      touch-action: manipulation;
+      transition: border-color .14s, box-shadow .14s;
     }
-
-    .mic-btn:hover {
-      border-color: var(--gold-brass);
-      background: linear-gradient(180deg, #474036 0%, #2b2620 100%);
-    }
-
-    .mic-btn:active {
-      transform: translateY(1px);
-    }
-
+    .mic-btn svg { width: 24px; height: 24px; }
+    .mic-btn:active { transform: translateY(1px); }
+    .mic-btn:focus-visible { outline: 2px solid var(--amber-glow); outline-offset: 3px; }
     .mic-btn.active {
-      border-color: var(--amber-hot);
-      background: linear-gradient(180deg, #543716 0%, #2e1d0b 100%);
+      border-color: var(--amber-glow);
       color: #ffe3b0;
-      box-shadow: 0 0 14px rgba(255, 140, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 12px #ffae0050, inset 0 2px 3px #ffffff38;
     }
-
     .led-mic {
-      width: 9px;
-      height: 9px;
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px; height: 6px;
       border-radius: 50%;
       background: #2b2522;
       border: 1px solid #0e0d0c;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
-      flex-shrink: 0;
     }
-
-    .led-mic.on {
-      background: var(--led-amber);
-      box-shadow: 0 0 10px var(--led-amber), 0 0 18px rgba(255, 174, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.6);
-    }
+    .led-mic.on { background: var(--led-amber); box-shadow: 0 0 9px var(--led-amber); }
 
     /* 5. Строгая 3-колоночная секция управления */
     .controls-section {
@@ -480,12 +462,71 @@
     .synth-header { gap: 6px; }
     .synth-header .section-title { flex: 1; letter-spacing: .06em; text-align: left; }
     .loop-toggle-btn { min-height: 38px; flex-shrink: 0; padding: 4px 7px; }
-    .sound-mode svg { width: 28px; height: 20px; }
-    .sound-mode .steady-icon { display: none; }
-    .sound-mode.active .steady-icon { display: block; }
-    .sound-mode.active .pluck-icon { display: none; }
-    .sound-mode span { font-size: .64rem; letter-spacing: 0; }
+    .sound-mode {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 3px 4px;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mode-side { font-size: .6rem; font-weight: 700; text-transform: uppercase; }
+    .sound-mode:not(.active) .mode-pluck, .sound-mode.active .mode-tone { color: var(--amber-glow); }
+    .toggle-hardware {
+      position: relative;
+      display: inline-block;
+      width: 46px; height: 25px;
+      border-radius: 20px;
+      border: 1px solid #776d5f;
+      background: linear-gradient(180deg,#8c867c,#24211e 36%,#12110f 65%,#aaa195);
+      box-shadow: inset 0 1px 2px #000e, 0 2px 5px #0009;
+    }
+    .toggle-hardware::before {
+      content: '';
+      position: absolute;
+      width: 21px; height: 21px;
+      border-radius: 50%;
+      top: 1px; left: 12px;
+      background: conic-gradient(from 25deg,#484746,#e1ddd1,#736f69,#eeeae0,#77736b,#484746);
+      border: 1px solid #211e1a;
+      box-shadow: 0 1px 2px #000d;
+    }
+    .toggle-lever {
+      position: absolute;
+      top: 7px; left: 20px;
+      width: 18px; height: 9px;
+      transform-origin: 3px 50%;
+      transform: rotate(180deg);
+      border-radius: 5px;
+      background: linear-gradient(180deg,#fff9e9 0%,#9f9e96 35%,#55534f 64%,#bab8ad 90%);
+      box-shadow: 0 2px 3px #000c;
+      transition: transform .12s ease;
+    }
+    .toggle-lever::after {
+      content: '';
+      position: absolute; right: -2px; top: -2px;
+      width: 9px; height: 13px;
+      border-radius: 3px 5px 5px 3px;
+      background: linear-gradient(180deg,#eee9df,#a4a19a 35%,#595853 75%,#9d9a8f);
+      border: 1px solid #77736a;
+    }
+    .sound-mode.active .toggle-lever { transform: rotate(0deg); }
+    .sound-mode:focus-visible { outline: 2px solid var(--amber-glow); outline-offset: 2px; border-radius: 4px; }
 
+    .app-footer {
+      width: 100%; max-width: 420px; margin: 0 auto;
+      text-align: center; color: var(--text-muted);
+      font-size: .72rem; line-height: 1.5;
+    }
+    .app-footer a { color: var(--gold-brass); text-decoration: none; }
+    .app-footer .anykey-home-link { display: inline-flex; min-height: 44px; align-items: center; padding: 0 10px; font-size: .86rem; font-weight: 600; }
+    .app-footer .site-address { overflow-wrap: anywhere; }
     .loop-toggle-btn .loop-led {
       width: 6px;
       height: 6px;
@@ -628,10 +669,11 @@
         gap: 6px;
         padding: 10px 6px;
       }
-      .knob-interactive {
+      .knob-interactive, .mic-btn {
         width: 48px;
         height: 48px;
       }
+      .mic-btn svg { width: 21px; height: 21px; }
       .knob-cap {
         width: 34px;
         height: 34px;
@@ -720,10 +762,13 @@
         <div class="knob-label">ГРОМКОСТЬ</div>
       </div>
 
-      <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
-        <span class="led-mic" id="ledMic"></span>
-        <span id="micBtnText">Микрофон</span>
-      </button>
+      <div class="knob-group">
+        <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false" aria-label="Микрофон">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+          <span class="led-mic" id="ledMic"></span>
+        </button>
+        <div class="knob-label" id="micBtnText">МИКРОФОН</div>
+      </div>
 
       <div class="knob-group">
         <div class="knob-interactive" id="toneKnob" role="slider" tabindex="0" aria-label="Тембр" aria-valuemin="350" aria-valuemax="4500" aria-valuenow="1800">
@@ -740,10 +785,10 @@
     <section class="synth-section">
       <div class="synth-header">
         <div class="section-title">Генератор звука</div>
-        <button type="button" class="loop-toggle-btn sound-mode" id="soundModeBtn" aria-pressed="false" aria-label="Режим звука: щипок" title="Переключить щипок / ровный тон">
-          <svg class="pluck-icon" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 17h3L7 3l4 14 4-8 3 8 3-4 3 4h5"/></svg>
-          <svg class="steady-icon" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 10Q4-3 8 10T15 10T22 10T29 10"/></svg>
-          <span id="soundModeText">Щипок</span>
+        <button type="button" class="sound-mode" id="soundModeBtn" aria-pressed="false" aria-label="Режим звука: щипок" title="Переключить щипок / ровный тон">
+          <span class="mode-side mode-pluck">Щипок</span>
+          <span class="toggle-hardware" aria-hidden="true"><span class="toggle-lever"></span></span>
+          <span class="mode-side mode-tone">Тон</span>
         </button>
         <button type="button" class="loop-toggle-btn" id="loopToggleBtn" aria-pressed="false" aria-label="Периодическое воспроизведение" title="Периодический щипок">
           <span class="loop-led"></span>
@@ -752,8 +797,12 @@
       </div>
       <div class="strings-grid" id="stringsGrid"></div>
     </section>
-    <footer style="margin-top:16px;text-align:center;"><a href="./index.html" class="anykey-home-link" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">← Все приложения</a></footer>
   </main>
+  <footer class="app-footer">
+    <a href="./index.html" class="anykey-home-link">← Все приложения</a>
+    <div>© 2026 AnyKey Click</div>
+    <a href="./index.html" class="site-address" id="siteAddress">dblackpro.github.io/anykey/</a>
+  </footer>
 
   <!-- Модальное окно для ошибок -->
   <div class="modal-overlay" id="errorModal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
@@ -835,6 +884,17 @@
             { note: 'E4', freq: 329.63 }
           ]
         },
+        // Fictional three-string mandolin in S.N.U.F.F.; the novel's
+        // description does not specify tuning. Use upper three mandolin notes.
+        mandalayka: {
+          label: 'Мандалайка',
+          dialText: 'МАНДАЛАЙКА',
+          strings: [
+            { note: 'D4', freq: 293.6648 },
+            { note: 'A4', freq: 440.00 },
+            { note: 'E5', freq: 659.2551 }
+          ]
+        },
         balalaika: {
           label: 'Балалайка',
           dialText: 'БАЛАЛАЙКА',
@@ -846,7 +906,7 @@
         }
       };
 
-      const INST_KEYS = ['guitar', 'guitar7', 'ukulele', 'balalaika', 'banjo4', 'banjo6', 'mandolin', null];
+      const INST_KEYS = ['guitar', 'guitar7', 'ukulele', 'balalaika', 'banjo4', 'banjo6', 'mandolin', 'mandalayka'];
 
       let currentInstrument = 'guitar';
       let audioCtx = null;
@@ -875,14 +935,12 @@
       const heardFrequency = document.getElementById('heardFrequency');
       const referenceFrequency = document.getElementById('referenceFrequency');
       const soundModeBtn = document.getElementById('soundModeBtn');
-      const soundModeText = document.getElementById('soundModeText');
       const dialInstrumentText = document.getElementById('dialInstrumentText');
       const stringLedsStrip = document.getElementById('stringLedsStrip');
       const instrumentsGrid = document.getElementById('instrumentsGrid');
       const stringsGrid = document.getElementById('stringsGrid');
       const loopToggleBtn = document.getElementById('loopToggleBtn');
       const micToggleBtn = document.getElementById('micToggleBtn');
-      const micBtnText = document.getElementById('micBtnText');
       const ledMic = document.getElementById('ledMic');
 
       const errorModal = document.getElementById('errorModal');
@@ -903,6 +961,37 @@
           audioCtx.resume();
         }
         return audioCtx;
+      }
+
+      // Short unpitched, low-level mechanical click; no audio asset needed.
+      let clickBuffer = null;
+      function playUiClick() {
+        if (volumePct <= 0) return;
+        try {
+          const ctx = ensureAudioContext();
+          const len = Math.ceil(ctx.sampleRate * 0.036);
+          if (!clickBuffer) {
+            clickBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = clickBuffer.getChannelData(0);
+            let low = 0, softer = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / ctx.sampleRate;
+              const noise = Math.random() * 2 - 1;
+              low += .24 * (noise - low);
+              softer += .035 * (noise - softer);
+              const attack = Math.min(1, t / .0008);
+              const decay = Math.exp(-t / .0038) + (t > .010 ? .33 * Math.exp(-(t-.010)/.004) : 0);
+              data[i] = (low - softer) * attack * decay;
+            }
+          }
+          const src = ctx.createBufferSource(), gain = ctx.createGain();
+          src.buffer = clickBuffer;
+          gain.gain.value = .055 * Math.min(1, volumePct / 75);
+          src.connect(gain);
+          gain.connect(ctx.destination);
+          src.onended = () => { src.disconnect(); gain.disconnect(); };
+          src.start();
+        } catch (_) { /* A UI sound must never block the control itself. */ }
       }
 
       function showErrorModal(message) {
@@ -964,7 +1053,7 @@
             <span class="inst-led"></span>
             <span class="inst-caption">${inst.label}</span>
           `;
-          btn.addEventListener('click', () => setInstrument(key));
+          btn.addEventListener('click', () => { playUiClick(); setInstrument(key); });
           instrumentsGrid.appendChild(btn);
         });
       }
@@ -1060,7 +1149,7 @@
           item.type = 'button';
           item.setAttribute('aria-pressed', String(i === locked));
           item.setAttribute('aria-label', 'Зафиксировать струну ' + (inst.strings.length - i) + ', ' + s.note);
-          item.addEventListener('click', () => chooseString(i));
+          item.addEventListener('click', () => { playUiClick(); chooseString(i); });
           item.className = 'string-led-item';
           item.innerHTML = `
             <span class="led-rgb"></span>
@@ -1193,7 +1282,8 @@
           osc2.stop(now + 1.1);
           playPickTransient(0.02, 2400, 0.16);
 
-        } else if (instKey === 'mandolin') {
+        } else if (instKey === 'mandolin' || instKey === 'mandalayka') {
+          const singleStrings = instKey === 'mandalayka';
           filter.type = 'lowpass';
           filter.Q.setValueAtTime(2.6, now);
           const cutoff = Math.min(toneHz * 1.5, 5800);
@@ -1202,12 +1292,12 @@
 
           const osc1 = ctx.createOscillator();
           const osc2 = ctx.createOscillator();
-          osc1.type = 'sawtooth';
-          osc2.type = 'sawtooth';
+          osc1.type = singleStrings ? 'triangle' : 'sawtooth';
+          osc2.type = singleStrings ? 'sine' : 'sawtooth';
           osc1.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq, now);
-          osc1.detune.setValueAtTime(-5, now);
-          osc2.detune.setValueAtTime(5, now);
+          osc2.frequency.setValueAtTime(singleStrings ? freq * 2 : freq, now);
+          osc1.detune.setValueAtTime(singleStrings ? 0 : -5, now);
+          osc2.detune.setValueAtTime(singleStrings ? 0 : 5, now);
 
           const gMix = ctx.createGain();
           gMix.gain.setValueAtTime(0.45, now);
@@ -1569,14 +1659,14 @@
         clearHighlights();
       }
 
-      micToggleBtn.addEventListener('click', toggleMicrophone);
+      micToggleBtn.addEventListener('click', () => { playUiClick(); toggleMicrophone(); });
       soundModeBtn.addEventListener('click', () => {
+        playUiClick();
         stopLoopPlayback();
         steadyMode = !steadyMode;
         soundModeBtn.classList.toggle('active', steadyMode);
         soundModeBtn.setAttribute('aria-pressed', String(steadyMode));
         soundModeBtn.setAttribute('aria-label', steadyMode ? 'Режим звука: ровный тон' : 'Режим звука: щипок');
-        soundModeText.textContent = steadyMode ? 'Тон' : 'Щипок';
         loopToggleBtn.title = steadyMode ? 'Непрерывный тон до остановки' : 'Периодический щипок';
       });
       window.addEventListener('pagehide', stopLoopPlayback);
@@ -1584,6 +1674,7 @@
         if (document.hidden) stopLoopPlayback();
       });
       loopToggleBtn.addEventListener('click', () => {
+        playUiClick();
         loopEnabled = !loopEnabled;
         loopToggleBtn.classList.toggle('active', loopEnabled);
         loopToggleBtn.setAttribute('aria-pressed', String(loopEnabled));
@@ -1609,6 +1700,11 @@
         updateKnobsUI();
       }, 350, 4500, 0.8);
 
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        const site = new URL('./', location.href);
+        const siteAddress = document.getElementById('siteAddress');
+        siteAddress.textContent = site.host + site.pathname;
+      }
       drawDialTicks();
       renderInstrumentButtons();
       renderStrings();
