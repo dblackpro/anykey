@@ -150,7 +150,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 10px;
+      gap: clamp(3px, 1.5vw, 8px);
       margin-top: 8px;
       padding: 8px 8px 6px;
       background: #171513;
@@ -171,7 +171,9 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      min-width: 28px;
+      min-width: 23px;
+      flex: 1 1 0;
+      max-width: 40px;
     }
 
     .led-rgb {
@@ -227,15 +229,16 @@
       gap: 9px;
       width: 100%;
       max-width: 230px;
-      padding: 10px 16px;
+      padding: 12px 4px;
+      min-width: 0;
       border-radius: 7px;
       border: 1px solid #6b532c;
       background: linear-gradient(180deg, #3c362e 0%, #24201b 100%);
       color: var(--text-light);
       font-family: var(--font-display);
-      font-size: 1rem;
+      font-size: clamp(0.7rem, 3.2vw, 1rem);
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -355,12 +358,13 @@
       white-space: nowrap;
     }
 
-    /* Центральная сетка 2x3 квадратных кнопок инструментов */
+    /* Сетка инструментов 2x4 */
     .instruments-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
+      margin-bottom: 14px;
     }
 
     .inst-btn {
@@ -370,8 +374,8 @@
       justify-content: center;
       gap: 5px;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      padding: 4px;
+      min-height: 48px;
+      padding: 7px 3px;
       border-radius: 7px;
       background: linear-gradient(180deg, #322d27 0%, #1d1a17 100%);
       border: 1px solid #4c4438;
@@ -381,6 +385,8 @@
       transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.08s ease;
       overflow: hidden;
     }
+
+    .inst-btn:disabled { opacity: .48; cursor: default; pointer-events: none; }
 
     .inst-btn:hover {
       border-color: var(--gold-brass);
@@ -403,7 +409,7 @@
 
     .inst-btn .inst-caption {
       font-family: var(--font-sans);
-      font-size: 0.56rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: inherit;
       text-transform: uppercase;
@@ -470,6 +476,15 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
     }
+
+    .synth-header { gap: 6px; }
+    .synth-header .section-title { flex: 1; letter-spacing: .06em; text-align: left; }
+    .loop-toggle-btn { min-height: 38px; flex-shrink: 0; padding: 4px 7px; }
+    .sound-mode svg { width: 28px; height: 20px; }
+    .sound-mode .steady-icon { display: none; }
+    .sound-mode.active .steady-icon { display: block; }
+    .sound-mode.active .pluck-icon { display: none; }
+    .sound-mode span { font-size: .64rem; letter-spacing: 0; }
 
     .loop-toggle-btn .loop-led {
       width: 6px;
@@ -622,12 +637,10 @@
         height: 34px;
       }
       .string-btn {
-        width: 46px;
-        height: 46px;
-        font-size: 0.98rem;
+        font-size: 0.84rem;
       }
       .inst-btn .inst-caption {
-        font-size: 0.5rem;
+        font-size: 0.59rem;
       }
     }
   </style>
@@ -647,7 +660,7 @@
     <!-- 2. Аналоговый VU-метр + 3. RGB-светодиоды струн -->
     <section class="vu-housing" aria-label="Индикатор высоты тона">
       <div class="vu-window">
-        <svg class="vu-svg" viewBox="0 0 400 182" xmlns="http://www.w3.org/2000/svg">
+        <svg class="vu-svg" viewBox="0 0 400 226" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="needleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#2b1710" />
@@ -684,21 +697,21 @@
 
           <circle cx="200" cy="170" r="14" fill="url(#pivotGrad)" stroke="#120f0c" stroke-width="2" />
           <circle cx="200" cy="170" r="5" fill="#d4a359" />
+          <g font-family="Arial, sans-serif" text-anchor="middle" fill="#4e3820">
+            <rect x="34" y="185" width="332" height="35" rx="5" fill="#f3ce88" fill-opacity="0.76" stroke="#996725" stroke-width="1"/>
+            <path d="M200 190v25" stroke="#996725" stroke-opacity=".5"/>
+            <text x="117" y="196" font-size="9" font-weight="700" letter-spacing="1">МИКРОФОН</text>
+            <text x="283" y="196" font-size="9" font-weight="700" letter-spacing="1">ЭТАЛОН</text>
+            <text id="heardFrequency" x="117" y="213" font-size="16" font-weight="700">— Гц</text>
+            <text id="referenceFrequency" x="283" y="213" font-size="16" font-weight="700">— Гц</text>
+          </g>
         </svg>
       </div>
 
       <div class="string-leds-strip" id="stringLedsStrip" aria-label="Светодиодные индикаторы струн"></div>
     </section>
 
-    <!-- 4. Кнопка микрофона -->
-    <div class="mic-row">
-      <button type="button" class="mic-btn" id="micToggleBtn">
-        <span class="led-mic" id="ledMic"></span>
-        <span id="micBtnText">Микрофон</span>
-      </button>
-    </div>
-
-    <!-- 5. Панель управления: Громкость | 2x3 Инструменты | Тембр -->
+    <!-- 4. Громкость, микрофон, тембр -->
     <section class="controls-section" aria-label="Управление">
       <div class="knob-group">
         <div class="knob-interactive" id="volKnob" role="slider" tabindex="0" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
@@ -707,7 +720,10 @@
         <div class="knob-label">ГРОМКОСТЬ</div>
       </div>
 
-      <div class="instruments-grid" id="instrumentsGrid" aria-label="Выбор инструмента"></div>
+      <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
+        <span class="led-mic" id="ledMic"></span>
+        <span id="micBtnText">Микрофон</span>
+      </button>
 
       <div class="knob-group">
         <div class="knob-interactive" id="toneKnob" role="slider" tabindex="0" aria-label="Тембр" aria-valuemin="350" aria-valuemax="4500" aria-valuenow="1800">
@@ -717,10 +733,18 @@
       </div>
     </section>
 
+    <!-- 5. Инструменты -->
+    <div class="instruments-grid" id="instrumentsGrid" aria-label="Выбор инструмента"></div>
+
     <!-- 6. Генератор звука -->
     <section class="synth-section">
       <div class="synth-header">
         <div class="section-title">Генератор звука</div>
+        <button type="button" class="loop-toggle-btn sound-mode" id="soundModeBtn" aria-pressed="false" aria-label="Режим звука: щипок" title="Переключить щипок / ровный тон">
+          <svg class="pluck-icon" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 17h3L7 3l4 14 4-8 3 8 3-4 3 4h5"/></svg>
+          <svg class="steady-icon" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 10Q4-3 8 10T15 10T22 10T29 10"/></svg>
+          <span id="soundModeText">Щипок</span>
+        </button>
         <button type="button" class="loop-toggle-btn" id="loopToggleBtn" aria-pressed="false" aria-label="Периодическое воспроизведение" title="Периодический щипок">
           <span class="loop-led"></span>
           <span>∞</span>
@@ -744,8 +768,8 @@
     (() => {
       const INSTRUMENTS = {
         guitar: {
-          label: 'Гитара',
-          dialText: 'ГИТАРА',
+          label: 'Гитара 6',
+          dialText: 'ГИТАРА 6',
           strings: [
             { note: 'E2', freq: 82.41 },
             { note: 'A2', freq: 110.00 },
@@ -753,6 +777,20 @@
             { note: 'G3', freq: 196.00 },
             { note: 'B3', freq: 246.94 },
             { note: 'E4', freq: 329.63 }
+          ]
+        },
+        guitar7: {
+          label: 'Гитара 7',
+          dialText: 'ГИТАРА 7',
+          // Русская семиструнная гитара: открытый соль-мажор.
+          strings: [
+            { note: 'D2', freq: 73.4162 },
+            { note: 'G2', freq: 97.9989 },
+            { note: 'B2', freq: 123.4708 },
+            { note: 'D3', freq: 146.8324 },
+            { note: 'G3', freq: 195.9977 },
+            { note: 'B3', freq: 246.9417 },
+            { note: 'D4', freq: 293.6648 }
           ]
         },
         ukulele: {
@@ -808,7 +846,7 @@
         }
       };
 
-      const INST_KEYS = ['guitar', 'ukulele', 'mandolin', 'banjo4', 'banjo6', 'balalaika'];
+      const INST_KEYS = ['guitar', 'guitar7', 'ukulele', 'balalaika', 'banjo4', 'banjo6', 'mandolin', null];
 
       let currentInstrument = 'guitar';
       let audioCtx = null;
@@ -830,7 +868,14 @@
       let loopTimerId = null;
       let loopActiveFreq = null;
       let loopActiveInst = null;
+      let steadyMode = false;
+      let steadyVoice = null;
+      let steadyTimer = null;
 
+      const heardFrequency = document.getElementById('heardFrequency');
+      const referenceFrequency = document.getElementById('referenceFrequency');
+      const soundModeBtn = document.getElementById('soundModeBtn');
+      const soundModeText = document.getElementById('soundModeText');
       const dialInstrumentText = document.getElementById('dialInstrumentText');
       const stringLedsStrip = document.getElementById('stringLedsStrip');
       const instrumentsGrid = document.getElementById('instrumentsGrid');
@@ -905,6 +950,14 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
+          if (!inst) {
+            btn.className = 'inst-btn';
+            btn.disabled = true;
+            btn.setAttribute('aria-label', 'Свободное место');
+            instrumentsGrid.appendChild(btn);
+            return;
+          }
+          btn.setAttribute('aria-pressed', String(isActive));
           btn.className = `inst-btn${isActive ? ' active' : ''}`;
           btn.setAttribute('aria-label', inst.label);
           btn.innerHTML = `
@@ -927,6 +980,7 @@
       }
 
       function stopLoopPlayback() {
+        stopSteadyTone();
         if (loopTimerId) {
           clearInterval(loopTimerId);
           loopTimerId = null;
@@ -952,6 +1006,48 @@
         triggerPluck();
         // Неспешный цикл: атака, затухание и пауза перед следующим щипком
         loopTimerId = setInterval(triggerPluck, 1950);
+      }
+
+      function stopSteadyTone() {
+        clearTimeout(steadyTimer);
+        steadyTimer = null;
+        if (!steadyVoice) return;
+        const { osc, gain, filter, btn } = steadyVoice;
+        steadyVoice = null;
+        const now = audioCtx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.012);
+        osc.stop(now + 0.075);
+        osc.onended = () => { osc.disconnect(); filter.disconnect(); gain.disconnect(); };
+        btn.classList.remove('plucked');
+      }
+
+      function updateSteadyTone() {
+        if (!steadyVoice) return;
+        const now = audioCtx.currentTime;
+        steadyVoice.gain.gain.setTargetAtTime(volumePct / 100 * 0.38, now, 0.015);
+        steadyVoice.filter.frequency.setTargetAtTime(Math.max(steadyVoice.freq * 1.2, toneHz), now, 0.025);
+      }
+
+      function playSteadyTone(freq, btn) {
+        const wasSame = steadyVoice && steadyVoice.btn === btn;
+        stopLoopPlayback();
+        if (wasSame) return;
+        const ctx = ensureAudioContext();
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        filter.type = 'lowpass';
+        filter.Q.value = 0.15;
+        gain.gain.value = 0;
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        steadyVoice = { osc, gain, filter, btn, freq };
+        updateSteadyTone();
+        osc.start();
+        btn.classList.add('plucked');
+        if (!loopEnabled) steadyTimer = setTimeout(stopSteadyTone, 1950);
       }
 
       function renderStrings() {
@@ -980,6 +1076,10 @@
           btn.className = 'string-btn';
           btn.textContent = s.note;
           btn.addEventListener('click', () => {
+            if (steadyMode) {
+              playSteadyTone(s.freq, btn);
+              return;
+            }
             if (loopEnabled) {
               if (loopActiveFreq === s.freq && loopActiveInst === currentInstrument && loopTimerId) {
                 stopLoopPlayback();
@@ -1033,7 +1133,7 @@
           src.start(now);
         };
 
-        if (instKey === 'guitar') {
+        if (instKey === 'guitar' || instKey === 'guitar7') {
           filter.type = 'lowpass';
           filter.Q.setValueAtTime(1.1, now);
           const cutoff = Math.min(toneHz * 1.1, 4200);
@@ -1193,6 +1293,7 @@
       }
 
       function updateKnobsUI() {
+        updateSteadyTone();
         const volAngle = -135 + (volumePct / 100) * 270;
         const toneAngle = -135 + ((toneHz - 350) / (4500 - 350)) * 270;
 
@@ -1262,7 +1363,14 @@
         });
       }
 
+      function displayFrequencies(freq, reference) {
+        const format = value => Number.isFinite(value) ? value.toFixed(2).replace('.', ',') + ' Гц' : '— Гц';
+        heardFrequency.textContent = format(freq);
+        referenceFrequency.textContent = format(reference);
+      }
+
       function clearHighlights() {
+        displayFrequencies(null, locked >= 0 ? INSTRUMENTS[currentInstrument].strings[locked].freq : null);
         document.querySelectorAll('.string-btn').forEach(b => b.classList.remove('detected-highlight'));
         updateStringLeds(-1, null);
         targetAngle = 0;
@@ -1276,13 +1384,14 @@
 
       const yin = new Float32Array(4096);
       let noiseFloor = 0.0004;
-      let lastGood = -Infinity, nextFrame = 0, pending = 0;
+      let lastGood = -Infinity, nextFrame = 0, pending = 0, lastHeard = -Infinity;
       let locked = -1;
 
       function resetTracking() {
         lastDetectedFreq = null;
         pending = 0;
         lastGood = -Infinity;
+        lastHeard = -Infinity;
         clearHighlights();
       }
 
@@ -1370,6 +1479,11 @@
         micAnalyser.getFloatTimeDomainData(micBuffer);
         const freq = detectPitch(micBuffer, audioCtx.sampleRate);
         if (now - lastGood > 250 && lastDetectedFreq) resetTracking();
+        if (freq > 0) lastHeard = now;
+        else if (now - lastHeard > 250) {
+          displayFrequencies(null, locked >= 0 ? INSTRUMENTS[currentInstrument].strings[locked].freq : null);
+        }
+        if (freq > 0) displayFrequencies(freq, findClosestString(freq).string.freq);
         if (freq <= 0 || Math.abs(findClosestString(freq).cents) > 250) {
           pending = 0;
           return;
@@ -1426,7 +1540,7 @@
 
           micToggleBtn.classList.add('active');
           ledMic.classList.add('on');
-          micBtnText.textContent = 'Микрофон вкл';
+          micToggleBtn.setAttribute('aria-pressed', 'true');
 
           updateMicPitch();
         } catch (err) {
@@ -1450,18 +1564,34 @@
 
         micToggleBtn.classList.remove('active');
         ledMic.classList.remove('on');
-        micBtnText.textContent = 'Микрофон';
+        micToggleBtn.setAttribute('aria-pressed', 'false');
 
         clearHighlights();
       }
 
       micToggleBtn.addEventListener('click', toggleMicrophone);
+      soundModeBtn.addEventListener('click', () => {
+        stopLoopPlayback();
+        steadyMode = !steadyMode;
+        soundModeBtn.classList.toggle('active', steadyMode);
+        soundModeBtn.setAttribute('aria-pressed', String(steadyMode));
+        soundModeBtn.setAttribute('aria-label', steadyMode ? 'Режим звука: ровный тон' : 'Режим звука: щипок');
+        soundModeText.textContent = steadyMode ? 'Тон' : 'Щипок';
+        loopToggleBtn.title = steadyMode ? 'Непрерывный тон до остановки' : 'Периодический щипок';
+      });
+      window.addEventListener('pagehide', stopLoopPlayback);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopLoopPlayback();
+      });
       loopToggleBtn.addEventListener('click', () => {
         loopEnabled = !loopEnabled;
         loopToggleBtn.classList.toggle('active', loopEnabled);
         loopToggleBtn.setAttribute('aria-pressed', String(loopEnabled));
         if (!loopEnabled) {
           stopLoopPlayback();
+        } else if (steadyVoice && steadyTimer !== null) {
+          clearTimeout(steadyTimer);
+          steadyTimer = null;
         }
       });
       errorModalClose.addEventListener('click', hideErrorModal);
