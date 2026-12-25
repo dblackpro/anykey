@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="text-scale" content="scale">
 <title>Генератор штампов клеймо для глины — Any-Key.[click!]</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1120;--panel:#182337;--edge:#35445b;--blue:#38bdf8;--muted:#a8bad0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fafc;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 12px;min-height:100dvh}header,footer{text-align:center}header a{color:inherit;text-decoration:none}.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.03em;font-size:22px}.brand b{background:var(--blue);color:#07131e;padding:3px 9px;border-radius:5px;font-size:13px}h1{font-size:clamp(19px,4vw,25px);margin:13px 0 5px}header p,.hint,footer{color:var(--muted);font-size:13px}main{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:15px;justify-content:center;max-width:1120px;margin:19px auto}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:17px;padding:15px;min-width:0}h2{font-size:17px;margin:0 0 12px}.switch,.tools{display:flex;gap:7px;justify-content:center;margin-bottom:12px}.switch button,.tools button,.small{background:#0e1728;color:#e2e8f0;border:1px solid var(--edge);border-radius:9px;padding:10px 12px;min-height:43px;font:inherit;cursor:pointer}.switch button{flex:1}.tools button{flex:1;min-width:0;font-size:11px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:8px 3px}.tools button svg{width:22px;height:22px;stroke-width:2}.tools button span{white-space:nowrap}.switch button.active,.tools button.active{background:#0369a1;border-color:var(--blue);color:white}.tools{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px;background:#111b2b;border-radius:10px;padding:12px 6px}.drawing{width:100%;aspect-ratio:1;background:#fff;border-radius:9px;overflow:hidden;position:relative}.drawing.circle{border-radius:50%}#draw{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#viewer{width:100%;aspect-ratio:1;background:#080f1c;border-radius:9px;overflow:hidden;touch-action:none}#viewer canvas{display:block;width:100%;height:100%}.cursor-eraser{position:absolute;pointer-events:none;border-radius:50%;background:rgba(255,220,0,.35);border:1px solid #eab308;transform:translate(-50%,-50%);display:none;z-index:3}.note{font-size:12px;color:var(--muted);line-height:1.5}.modal{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center;padding:12px}.modal.open{display:flex}.dialog{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;width:min(100%,540px);max-height:94dvh;overflow:auto}.dialog h2{margin:0 0 12px}.dialog ol{padding-left:22px;font-size:14px;line-height:1.65}.dialog p{line-height:1.5}.dialog .actions{margin-top:15px}.stamp-photo{display:block;max-width:100%;object-fit:contain;margin:12px auto;border-radius:10px}.dialog a{color:var(--blue)}.dialog .price{font-size:18px}.dialog li{margin-bottom:5px}.cursor-bucket{cursor:crosshair!important}.hint{text-align:center;line-height:1.5;margin:9px 0 12px}.actions{display:flex;flex-direction:column;gap:9px}.primary{background:#0284c7;border:0;border-radius:10px;color:white;font-size:16px;font-weight:750;padding:14px;min-height:49px;cursor:pointer}.primary:disabled{opacity:.5;cursor:wait}.small{font-size:14px}#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}footer{margin:19px auto}footer a{color:var(--blue)}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}@media(max-width:640px){main{grid-template-columns:minmax(0,420px);margin:13px auto}.panel{padding:12px}body{padding:12px 10px}.brand{font-size:20px}}
@@ -36,6 +37,122 @@ header p{max-width:690px;margin:8px auto 0;line-height:1.45}.switch button{displ
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/TeapotGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
+<style id="anykey-typography">
+  /* Calibration-only subset of the bundled Roboto Bold (OFL; see fonts/OFL-tuner.txt). */
+  @font-face { font-family: "AnyKey Text Probe"; src: url("data:font/woff;base64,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") format("woff"); font-style: normal; font-weight: 700; font-display: block; }
+  :root { --anykey-font-correction: 1; }
+  html, body, *, *::before, *::after { -webkit-text-size-adjust: none !important; text-size-adjust: none !important; }
+  :where(body) { font-size: calc(16px * var(--anykey-font-correction)); }
+</style>
+<script id="anykey-typography-script">
+(() => {
+  // Modern WebViews obey text-size-adjust. Older Android hosts may still apply
+  // a text zoom. Measure a known glyph without touching the actual app font.
+  const root = document.documentElement;
+  const marker = '--anykey-font-correction';
+  const face = '700 40px "AnyKey Text Probe"';
+  const expected = 16 * 40 * .87548828125;
+  let active = false;
+  let scheduled = 0;
+  let observe = null;
+  let fontReady = false;
+  const relative = /(?:^|[^a-z])(?:-?\d*\.?\d+)(?:em|ex|ch|lh|%)\b/i;
+  function correctSize(style) {
+    if (!style) return;
+    const value = style.getPropertyValue('font-size').trim();
+    if (!value || value.includes(marker) || relative.test(value)) return;
+    if (!(/(?:\d|\))\s*(?:px|rem|vw|vh|vmin|vmax|dvw|dvh)\b/i.test(value) || /var\(/.test(value))) return;
+    style.setProperty('font-size', 'calc(' + value + ' * var(' + marker + '))',
+      style.getPropertyPriority('font-size'));
+  }
+  function visitRules(rules) {
+    for (const rule of rules || []) {
+      if (rule.selectorText && rule.style) {
+        const selectors = rule.selectorText.split(',').map(s => s.trim());
+        // Root font size also determines layout spacing in rem, so leave it intact.
+        if (!selectors.some(s => s === 'html' || s === ':root' || s === ':host') &&
+            !selectors.every(s => /^svg(?:\b|[.#:[\s])/.test(s))) correctSize(rule.style);
+      }
+      if (rule.cssRules) visitRules(rule.cssRules);
+    }
+  }
+  function patchSheets() {
+    if (!active) return;
+    for (const sheet of document.styleSheets) {
+      if (sheet.href || sheet.ownerNode?.id === 'anykey-typography') continue;
+      try { visitRules(sheet.cssRules); } catch (_) {}
+    }
+  }
+  function patchInline(el) {
+    if (active && el instanceof HTMLElement && !el.hasAttribute('data-anykey-probe')) correctSize(el.style);
+  }
+  function patchAdded(el) {
+    if (!(el instanceof HTMLElement)) return;
+    if (el.hasAttribute('style')) patchInline(el);
+    for (const child of el.querySelectorAll('[style]')) patchInline(child);
+  }
+  function watch() {
+    if (observe || !window.MutationObserver) return;
+    observe = new MutationObserver(records => {
+      let stylesChanged = false;
+      for (const record of records) {
+        if (record.type === 'attributes') patchInline(record.target);
+        else {
+          if (record.target.nodeType === 1 && record.target.tagName === 'STYLE') stylesChanged = true;
+          if (record.target.parentElement?.tagName === 'STYLE') stylesChanged = true;
+          for (const n of record.addedNodes) {
+            if (n.nodeType === 1 && (n.tagName === 'STYLE' || n.querySelector?.('style'))) stylesChanged = true;
+            patchAdded(n);
+          }
+        }
+      }
+      // Tailwind/other utility engines can add inline stylesheets later.
+      if (stylesChanged) patchSheets();
+    });
+    observe.observe(document.documentElement, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['style']});
+  }
+  function measure() {
+    scheduled = 0;
+    if (!fontReady || !document.body) return;
+    const span = document.createElement('span');
+    span.setAttribute('data-anykey-probe','');
+    span.textContent = 'MMMMMMMMMMMMMMMM';
+    span.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;display:inline-block;width:max-content;white-space:nowrap;letter-spacing:0;font:700 40px "AnyKey Text Probe";font-kerning:none;text-size-adjust:none;-webkit-text-size-adjust:none;';
+    document.body.append(span);
+    const ratio = span.getBoundingClientRect().width / expected;
+    span.remove();
+    if (!Number.isFinite(ratio) || ratio < .4 || ratio > 4) return;
+    const factor = Math.abs(ratio - 1) < .035 ? 1 : 1 / ratio;
+    if (factor !== 1 && !active) {
+      active = true;
+      patchSheets();
+      for (const el of document.body.querySelectorAll('[style]')) patchInline(el);
+      patchInline(document.body);
+      watch();
+    }
+    const value = String(factor);
+    if (root.style.getPropertyValue(marker) !== value) root.style.setProperty(marker, value);
+  }
+  function schedule() {
+    if (!scheduled) scheduled = requestAnimationFrame(measure);
+  }
+  function start() {
+    if (!document.fonts || !document.body) return;
+    document.fonts.load(face, 'M').then(faces => {
+      if (!faces.length) return;
+      fontReady = true;
+      measure();
+      window.addEventListener('resize', schedule, {passive:true});
+      window.addEventListener('pageshow', schedule);
+      window.visualViewport?.addEventListener('resize', schedule, {passive:true});
+    }).catch(() => {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
+</script>
+<!-- /AnyKey typography normalization v1 -->
 </head>
 <body>
 <header><h1>Создайте свой уникальный штамп!</h1><p>Индивидуальное рельефное клеймо мастера для художественных изделий из глины</p></header>
