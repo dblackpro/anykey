@@ -497,10 +497,10 @@
       <h1 class="wordmark">MINI <span>∞</span> LOOP</h1>
       <div class="header-tools">
         <label class="tempo-control">BPM <input id="bpmInput" type="number" min="60" max="220" inputmode="numeric" value="142" aria-label="Темп в ударах в минуту" /></label>
-        <button id="loadJson" class="btn-secondary" type="button" aria-label="Загрузить JSON" title="Загрузить JSON">
+        <button id="loadJson" class="btn-secondary" type="button" aria-label="Загрузить MIDI или JSON" title="Загрузить MIDI или JSON">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M3 13v6a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6M12 9v8m-4-4 4 4 4-4"/></svg>
         </button>
-        <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+        <input type="file" id="jsonFile" accept=".json,.mid,.midi,application/json,audio/midi,audio/x-midi" hidden>
         <button id="resetDraft" class="btn-secondary" type="button" aria-label="Сбросить настройки" title="Сбросить настройки" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.6 8.6 0 1 1 .8 6"/></svg>
         </button>
@@ -644,22 +644,6 @@
 
   <dialog id="channelMenu" class="channel-menu"></dialog>
 
-  <!-- JSON export fallback -->
-  <div id="jsonModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
-    <div class="panel w-full max-w-md p-4">
-      <div class="flex items-center justify-between mb-2">
-        <div id="jsonModalTitle" class="text-xs font-bold text-white uppercase tracking-wider">Партитура JSON</div>
-        <button type="button" id="jsonModalClose" class="text-[#8b93a7] hover:text-white text-lg leading-none px-1">&times;</button>
-      </div>
-      <div id="jsonModalHint" class="text-[10px] text-[#8b93a7] mb-2"></div>
-      <textarea id="jsonTextarea" class="w-full h-56 bg-[#0d1018] border border-[#2a3045] rounded-lg p-2.5 text-[11px] text-[#d9e2ff] font-mono outline-none focus:border-[#00e5ff]" spellcheck="false"></textarea>
-      <div class="flex justify-end gap-2 mt-3">
-        <button type="button" id="jsonModalCancel" class="btn-secondary">Закрыть</button>
-        <button type="button" id="jsonModalAction" class="btn-primary !py-2 !px-4 !text-[12px]">Копировать</button>
-      </div>
-    </div>
-  </div>
-
   <dialog id="resetDialog" class="panel draft-dialog" aria-labelledby="resetTitle">
     <strong id="resetTitle">Сбросить настройки?</strong>
     <p>Текущий черновик очистится. Сохранённые треки останутся в плейлисте.</p>
@@ -667,8 +651,9 @@
   </dialog>
   <dialog id="loadDialog" class="panel draft-dialog" aria-labelledby="loadTitle">
     <strong id="loadTitle">Открыть в редакторе</strong>
-    <p>Выбранный трек заменит текущий черновик. Плейлист сохранится.</p>
-    <select id="loadChoice" class="chord-select" aria-label="Трек из JSON"></select>
+    <p>Несохранённые изменения текущего черновика будут потеряны. Сохранённые треки останутся в плейлисте.</p>
+    <select id="loadChoice" class="chord-select" aria-label="Выбранный трек"></select>
+    <p id="loadInfo" hidden></p>
     <p id="loadError" role="alert" hidden></p>
     <footer><button class="btn-secondary" id="loadCancel">Отмена</button><button class="btn-primary" id="loadConfirm">Открыть</button></footer>
   </dialog>
@@ -686,7 +671,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#1c2233] border border-[#00e5ff]/60 text-white text-[11px] px-4 py-2 rounded-full shadow-xl hidden z-50 whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#1c2233] border border-[#00e5ff]/60 text-white text-[11px] px-4 py-2 rounded-full shadow-xl hidden z-50 text-center" style="max-width:calc(100vw - 24px);width:max-content;white-space:normal;overflow-wrap:anywhere"></div>
 
   <script>
     // =========================================================================
@@ -1733,6 +1718,10 @@
       return score?.catalog?.ticksPerQuarter ?? ((score?.ppq ?? PPQ) * (score?.timeSignature === "3/8" ? 4 / 3 : score?.timeSignature === "2/4" ? 2 : 1));
     }
 
+    function scoreLoopTicks(score = state.draft?.score) {
+      return score?.loopLengthTicks ?? LOOP_TICKS;
+    }
+
     function scoreMeter(score) {
       const [numerator, denominator] = (score?.timeSignature ?? "4/4").split("/").map(Number);
       const beatTicks = playbackPpq(score) * 4 / denominator;
@@ -2101,7 +2090,7 @@
         if (state.playingTrackId !== id) return;
         const elapsed = (state.audioCtx.currentTime - state.playStartTime) % state.playLoopDuration;
         const ratio = elapsed / state.playLoopDuration;
-        const curTick = Math.floor(ratio * LOOP_TICKS);
+        const curTick = Math.floor(ratio * scoreLoopTicks((id === 0 ? state.draft : track).score));
         if (id === 0) updateLeadPlayhead(ratio);
 
           const mix = id === 0 ? draftMix(true) : track.score.mixer || state.mixer;
@@ -2194,7 +2183,8 @@
         triggerDownload(buildMidiBlob(score), `${safe}.mid`);
         showToast("MIDI сохранён");
       });
-      card.querySelector(".js-json").addEventListener("click", () => copyScoreJson(getExportScore(track)));
+      card.querySelector(".js-json").title = "Скачать партитуру JSON";
+      card.querySelector(".js-json").addEventListener("click", () => downloadScoreJson(getExportScore(track)));
       card.querySelector(".js-del").addEventListener("click", () => {
         state.pendingDeleteId = id;
         $("deleteModalTitle").textContent = score.title;
@@ -2214,31 +2204,10 @@
       showToast("Дорожка удалена");
     }
 
-    function copyScoreJson(score) {
-      const text = JSON.stringify(score);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast("JSON скопирован в буфер");
-        }).catch(() => openJsonModal(text));
-      } else {
-        openJsonModal(text);
-      }
-    }
-
-    function openJsonModal(text) {
-      const modal = $("jsonModal");
-      const ta = $("jsonTextarea");
-      const action = $("jsonModalAction");
-      $("jsonModalTitle").textContent = "Партитура JSON";
-      $("jsonModalHint").textContent = "Скопируйте текст партитуры.";
-      ta.value = text;
-      ta.readOnly = true;
-      action.onclick = () => {
-        ta.select();
-        if (document.execCommand("copy")) showToast("Скопировано");
-      };
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+    function downloadScoreJson(score) {
+      const safe = String(score.title || "MINI LOOP").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").trim().slice(0,120) || "MINI LOOP";
+      triggerDownload(new Blob([JSON.stringify(score,null,2)], {type:"application/json"}), safe + ".json");
+      showToast("JSON сохранён");
     }
 
     // =========================================================================
@@ -2528,14 +2497,15 @@
         ctx.fillRect(0, Math.round(row * rowHeight), width, 1);
       }
       const {beatTicks, measureTicks, pickupTicks} = scoreMeter(state.draft?.score);
-      for (let tick = beatTicks; tick < LOOP_TICKS; tick += beatTicks) {
+      const loopTicks = scoreLoopTicks();
+      for (let tick = beatTicks; tick < loopTicks; tick += beatTicks) {
         ctx.fillStyle = (tick - pickupTicks) % measureTicks === 0 ? "#35516b" : "#1b2b3c";
-        ctx.fillRect(Math.floor(tick / LOOP_TICKS * width), 0, 1, height);
+        ctx.fillRect(Math.floor(tick / loopTicks * width), 0, 1, height);
       }
       ctx.fillStyle = rollSettings[key].color;
       for (const event of events) {
-        const x = Math.floor(event.tick / LOOP_TICKS * width);
-        const right = Math.min(width, Math.ceil((event.tick + event.duration) / LOOP_TICKS * width));
+        const x = Math.floor(event.tick / loopTicks * width);
+        const right = Math.min(width, Math.ceil((event.tick + event.duration) / loopTicks * width));
         const y = (range.max - eventLane(key, event)) * rowHeight;
         if (y >= 0 && y < height && right > x) {
           ctx.fillRect(x, Math.floor(y + (key === "percussion" ? rowHeight * .3 : 0)), right - x, key === "percussion" ? 5 : 2);
@@ -2693,7 +2663,8 @@
 
     function clampEditorSeek(phase) {
       // The final sample is inside the loop; exactly 100% would wrap to zero.
-      return Math.max(0, Math.min((LOOP_TICKS - 1) / LOOP_TICKS, phase));
+      const ticks = scoreLoopTicks();
+      return Math.max(0, Math.min((ticks - 1) / ticks, phase));
     }
 
     function setEditorSeek(phase) {
@@ -2780,7 +2751,7 @@
         bar.addEventListener("pointercancel", event => endSeek(event, true));
         bar.addEventListener("lostpointercapture", event => endSeek(event, true));
         bar.addEventListener("keydown", event => {
-          const delta = editStepTicks / LOOP_TICKS;
+          const delta = editStepTicks / scoreLoopTicks();
           const step = {ArrowLeft:-delta, ArrowRight:delta, ArrowDown:-delta, ArrowUp:delta, PageDown:-delta * 4, PageUp:delta * 4}[event.key];
           if (step === undefined && event.key !== "Home" && event.key !== "End") return;
           event.preventDefault();
@@ -2816,11 +2787,11 @@
       let covered = 0, end = 0;
       for (const event of events.slice().sort((a,b) => a.tick - b.tick)) {
         const start = Math.max(0, event.tick);
-        const next = Math.min(LOOP_TICKS, event.tick + event.duration);
+        const next = Math.min(scoreLoopTicks(), event.tick + event.duration);
         covered += Math.max(0, next - Math.max(start, end));
         end = Math.max(end, next);
       }
-      $("editorCoverage").textContent = Math.round(100 * covered / LOOP_TICKS) + "%";
+      $("editorCoverage").textContent = Math.round(100 * covered / scoreLoopTicks()) + "%";
     }
 
     function editorMixLevel(key) {
@@ -3007,7 +2978,7 @@
       updateEditorStatistics(events);
       if (!editGesture) updateLeadRhythmPicker();
       const canvas = $("leadEditCanvas");
-      const width = editColumnCount * editCellPx;
+      const width = Math.max(1,scoreLoopTicks() / editStepTicks * editCellPx);
       const rows = editorRange.max - editorRange.min + 1;
       const height = rows * editCellPx;
       const scale = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(10000000 / (width * height)));
@@ -3050,7 +3021,7 @@
         ctx.fillStyle = event === movedNote ? "#e5f4ec" : rollSettings[editorChannel].color;
         const x = event.tick / editStepTicks * editCellPx;
         const y = (editorRange.max - eventLane(editorChannel, event)) * editCellPx;
-        const duration = Math.min(event.duration, LOOP_TICKS - event.tick);
+        const duration = Math.min(event.duration, scoreLoopTicks() - event.tick);
         const length = duration / editStepTicks * editCellPx;
         ctx.fillRect(x + 1, y + 3, Math.max(2, length - 2), editCellPx - 6);
       }
@@ -3065,9 +3036,9 @@
 
     function editableDuration(note, desired, events, original = null) {
       const lane = eventLane(editorChannel, note);
-      const last = Math.min(LOOP_TICKS, note.tick + desired);
+      const last = Math.min(scoreLoopTicks(), note.tick + desired);
       let end = last;
-      if (editorChannel !== "percussion") {
+      if (editorChannel !== "percussion" && !state.draft?.score.catalog?.midiImport) {
         const chords = getSelectedChords();
         for (let bar = Math.floor(note.tick / BAR_TICKS); bar * BAR_TICKS < last; bar++) {
           if (!chords[bar] || getChordPitchClasses(parseChord(chords[bar])).includes(lane % 12)) continue;
@@ -3159,7 +3130,7 @@
           editorSolo = true;
           dialog.style.setProperty("--editor-accent", rollSettings[key].color);
           editStepTicks = playbackPpq(state.draft?.score) / (state.draft?.score.catalog?.gridDivision ?? (state.draft?.score.timeSignature === "3/8" ? 4 : 2));
-          editColumnCount = LOOP_TICKS / editStepTicks;
+          editColumnCount = Math.ceil(scoreLoopTicks() / editStepTicks);
           const events = editorEvents();
           editorRange = channelRange(key, events);
           const lane = events.length ? eventLane(key, events[0]) : Math.floor((editorRange.min + editorRange.max) / 2);
@@ -3225,7 +3196,7 @@
       }
 
       function movedLeadNote(gesture, dx, dy) {
-        const maxTick = LOOP_TICKS - editStepTicks;
+        const maxTick = Math.max(0, (editColumnCount - 1) * editStepTicks);
         const tick = Math.max(0, Math.min(maxTick, gesture.note.tick + Math.round(dx / editCellPx) * editStepTicks));
         const lane = Math.max(editorRange.min, Math.min(editorRange.max, eventLane(editorChannel, gesture.note) - Math.round(dy / editCellPx)));
         const candidate = {...gesture.note, tick};
@@ -3454,7 +3425,8 @@
 
     function draftTempo() {
       const rawBpm = Number($("bpmInput").value);
-      return rawBpm > 0 ? Math.max(60, Math.min(220, Math.round(rawBpm))) : STYLE_CONFIG[state.selectedStyle].bpm;
+      const minBpm=state.draft?.score.catalog?.midiImport ? Math.max(60,Math.ceil(scoreLoopTicks()/PPQ)) : 60;
+      return Math.max(minBpm,Math.min(220,rawBpm>0?Math.round(rawBpm):STYLE_CONFIG[state.selectedStyle].bpm));
     }
 
     function channelSynth(key, base) {
@@ -3478,6 +3450,7 @@
       const bassPattern = $("bassSelect").value || canon.bass[0];
       const bpm = draftTempo();
       const prior = state.draft;
+      if(prior?.score.catalog?.midiImport && Number($("bpmInput").value)!==bpm) $("bpmInput").value=String(bpm);
       setStatus("Обновление…");
       try {
         const previousBase = prior?.baseScore;
@@ -3594,23 +3567,174 @@
       }
     }
 
+    // Standard MIDI File import. Only local, user-selected bytes are read.
+    // MINI LOOP has four NES voices and a single tempo; do not silently discard notes.
+    function importMidiFile(buffer, filename) {
+      const bytes = new Uint8Array(buffer);
+      const view = new DataView(buffer);
+      const fail = message => { throw Error(message); };
+      const requireMidi = condition => { if (!condition) fail("Повреждённый или неподдерживаемый MIDI-файл."); };
+      const tag = p => String.fromCharCode(...bytes.subarray(p,p+4));
+      requireMidi(bytes.length >= 14 && tag(0) === "MThd");
+      const headerSize = view.getUint32(4), format = view.getUint16(8), count = view.getUint16(10), division = view.getUint16(12);
+      requireMidi(headerSize >= 6 && 8 + headerSize <= bytes.length && count > 0 && count <= 64);
+      if (format > 1 || (format === 0 && count !== 1) || !division || division & 0x8000) fail("Поддерживаются MIDI типов 0 и 1 с обычной PPQ-разметкой.");
+      let p = 8 + headerSize, totalEnd = 0, eventCount = 0;
+      const notes = [], tempos = [], meters = [], channelRecords = [];
+      let anyProgram = false;
+      for (let track = 0; track < count; track++) {
+        requireMidi(p + 8 <= bytes.length && tag(p) === "MTrk");
+        const end = p + 8 + view.getUint32(p+4);
+        requireMidi(end <= bytes.length);
+        p += 8;
+        let tick = 0, running = 0;
+        const program = Array(16).fill(0), pan = Array(16).fill(64);
+        const active = new Map(), sustained = new Map(), pedal = Array(16).fill(false);
+        const read = () => { requireMidi(p < end); return bytes[p++]; };
+        const vlq = () => {
+          let result = 0;
+          for (let i=0;i<4;i++) { const b=read(); result = result * 128 + (b & 127); if (!(b & 128)) return result; }
+          fail("Повреждённая длина MIDI-события.");
+        };
+        function closeNote(n, at) {
+          if (at <= n.tick) at = n.tick + 1;
+          notes.push({...n, duration:at - n.tick});
+          if (notes.length > 2048) fail("Слишком много нот для MINI LOOP (максимум 2048).");
+          totalEnd = Math.max(totalEnd, at);
+        }
+        while (p < end) {
+          if (++eventCount > 100000) fail("MIDI-файл содержит слишком много событий.");
+          tick += vlq();
+          requireMidi(Number.isSafeInteger(tick));
+          const first = read();
+          if (first === 0xFF) {
+            running = 0;
+            const type = read(), len=vlq(), start=p;
+            requireMidi(p+len <= end);
+            if (type === 0x51) { requireMidi(len === 3); const us=bytes[p]*65536+bytes[p+1]*256+bytes[p+2]; requireMidi(us>0); tempos.push({tick,value:us}); }
+            if (type === 0x58) { requireMidi(len === 4 && bytes[p]>=1 && bytes[p]<=16 && bytes[p+1]>=1 && bytes[p+1]<=4); meters.push({tick,value:bytes[p]+"/"+(2**bytes[p+1])}); }
+            p = start+len;
+            if (type === 0x2F) { requireMidi(len === 0); break; }
+            continue;
+          }
+          if (first === 0xF0 || first === 0xF7) { running = 0; const len=vlq(); requireMidi(p+len<=end); p+=len; continue; }
+          let status = first, d1;
+          if (first < 0x80) { requireMidi(running>=0x80 && running<0xF0); status=running; d1=first; }
+          else { requireMidi(first<0xF0); running=first; d1=read(); }
+          const type=status & 0xF0, ch=status & 15;
+          const d2=(type===0xC0 || type===0xD0)?0:read();
+          requireMidi(d1<128 && d2<128);
+          channelRecords.push({track,ch});
+          if (type===0xC0) { program[ch]=d1; anyProgram=true; }
+          else if (type===0xB0 && d1===10) pan[ch]=d2;
+          else if (type===0xB0 && d1===64 && ch!==9) {
+            if (pedal[ch] && d2<64) { for(const n of sustained.get(ch)||[]) closeNote(n,tick); sustained.delete(ch); }
+            pedal[ch]=d2>=64;
+          } else if (type===0x90 && d2>0) {
+            const key=ch*128+d1, queue=active.get(key)||[];
+            queue.push({track,ch,tick,midi:d1,velocity:d2,program:program[ch],pan:pan[ch]}); active.set(key,queue);
+          } else if (type===0x80 || (type===0x90 && d2===0)) {
+            const key=ch*128+d1, queue=active.get(key);
+            if (!queue?.length) continue;
+            const n=queue.shift(); if(!queue.length) active.delete(key);
+            if (pedal[ch] && ch!==9) { const released=sustained.get(ch)||[]; released.push(n); sustained.set(ch,released); }
+            else closeNote(n,tick);
+          }
+        }
+        for(const queue of active.values()) for(const n of queue) closeNote(n,tick);
+        for(const queue of sustained.values()) for(const n of queue) closeNote(n,tick);
+        totalEnd=Math.max(totalEnd,tick); p=end;
+      }
+      if (!notes.length) fail("В MIDI нет нот для воспроизведения.");
+      function constantMeta(entries, fallback, message) {
+        const first=entries.filter(e=>e.tick===0);
+        const value=first.length?first[0].value:fallback;
+        if(entries.some(e=>e.value!==value)) fail(message);
+        return value;
+      }
+      const tempoUs=constantMeta(tempos,500000,"MIDI со сменой темпа пока не поддерживается. Нужен фрагмент с одним BPM.");
+      const meter=constantMeta(meters,"4/4","MIDI со сменой размера пока не поддерживается.");
+      const bpm=Math.round(60000000/tempoUs);
+      if(bpm<60 || bpm>220) fail("Темп MIDI должен быть от 60 до 220 BPM.");
+      const convert=tick=>Math.round(tick*PPQ/division);
+      let loopLengthTicks=Math.max(1,convert(totalEnd));
+      if(loopLengthTicks>57600 || loopLengthTicks*60/(bpm*PPQ)>60) fail("Выберите MIDI-фрагмент длиной до 60 секунд.");
+      const title=String(filename||"MIDI").replace(/\.(mid|midi)$/i,"").slice(0,120)||"MIDI";
+      const score={formatVersion:FORMAT_VERSION,title,bpm,timeSignature:meter,ppq:PPQ,loopLengthTicks,
+        style:"Chiptune",chords:[null,null,null,null],mixer:{percussion:1,bass:1,accompaniment:1,lead:1},
+        catalog:{id:"local-midi",title,midiImport:true,ticksPerQuarter:PPQ,gridDivision:4},
+        tracks:{
+          bass:{instrument:"NES Triangle Bass",volume:.34,synth:{wave:"triangle",attack:.005,decay:.06,sustain:.85,release:.06},events:[]},
+          accompaniment:{instrument:"NES Pulse Accompaniment",volume:.14,synth:{wave:"pulse25",attack:.006,decay:.07,sustain:.5,release:.05},events:[]},
+          lead:{instrument:"NES Pulse Lead",volume:.24,synth:{wave:"pulse50",attack:.008,decay:.09,sustain:.65,release:.08},events:[]},
+          percussion:{instrument:"NES Noise Drum",volume:.28,synth:{wave:"noise",kickFreq:145,snareTone:1800,hatTone:7200},events:[]}
+        }};
+      const groups=new Map();
+      for(const n of notes) {
+        const key=n.track+":"+n.ch;
+        if(!groups.has(key)) groups.set(key,{track:n.track,ch:n.ch,notes:[]});
+        groups.get(key).notes.push(n);
+      }
+      const melodic=[...groups.values()].filter(g=>g.ch!==9);
+      const ownLayout=format===1 && count===5 && !anyProgram && channelRecords.every(r=>r.track===1&&r.ch===0||r.track===2&&r.ch===1||r.track===3&&r.ch===2||r.track===4&&r.ch===9);
+      const assignments=new Map();
+      function analyze(g) {
+        const ordered=g.notes.slice().sort((a,b)=>a.tick-b.tick), pitches=g.notes.map(n=>n.midi).sort((a,b)=>a-b);
+        let last=0, overlap=false;
+        for(const n of ordered) { if(n.tick<last) overlap=true; last=Math.max(last,n.tick+n.duration); }
+        return {g,pitch:pitches[Math.floor(pitches.length/2)],overlap,bass:g.notes.some(n=>n.program>=32&&n.program<=39)};
+      }
+      if(ownLayout) for(const g of melodic) assignments.set(g,["bass","accompaniment","lead"][g.ch]);
+      else {
+        const analyzed=melodic.map(analyze);
+        const bass=analyzed.filter(a=>a.bass).sort((a,b)=>a.pitch-b.pitch)[0] ??
+          (analyzed.length>1 ? analyzed.filter(a=>!a.overlap&&a.pitch<60).sort((a,b)=>a.pitch-b.pitch)[0] : null);
+        const lead=analyzed.filter(a=>a!==bass&&!a.overlap).sort((a,b)=>b.pitch-a.pitch)[0];
+        for(const a of analyzed) assignments.set(a.g,a===bass?"bass":a===lead?"lead":"accompaniment");
+      }
+      for(const g of groups.values()) {
+        const key=g.ch===9?"percussion":assignments.get(g);
+        for(const n of g.notes) {
+          const tick=convert(n.tick), duration=Math.max(1,convert(n.tick+n.duration)-tick);
+          loopLengthTicks=Math.max(loopLengthTicks,tick+duration);
+          const base={tick,duration,velocity:n.velocity};
+          const drum=[35,36].includes(n.midi)?"kick":[37,38,39,40,41,43,45,47,48,50].includes(n.midi)?"snare":"hat";
+          score.tracks[key].events.push(key==="percussion"?{...base,drum,volume:n.velocity/127}:{...base,midi:n.midi});
+        }
+      }
+      score.loopLengthTicks=loopLengthTicks;
+      score.balance={};
+      for(const key of channelKeys) {
+        const track=score.tracks[key];
+        track.events.sort((a,b)=>a.tick-b.tick);
+        if(track.events.length>512) fail("Один канал содержит больше 512 нот. Загрузите более короткий MIDI-фрагмент.");
+        const assigned=[...groups.values()].filter(g=>key==="percussion"?g.ch===9:assignments.get(g)===key);
+        if(assigned.length===1) { const pan=assigned[0].notes[0].pan; score.balance[key]=(pan-64)/(pan<64?64:63); }
+      }
+      return score;
+    }
+
     function checkImport(score) {
       const inRange = (x, min, max) => Number.isFinite(x) && x >= min && x <= max;
       function check(valid) {
         if (!valid) throw new Error("Проверьте формат трека MINI ∞ LOOP.");
       }
       const catalog = score?.catalog;
+      const isMidi = catalog?.midiImport === true;
       if (catalog) {
         check(typeof catalog.id === "string" && typeof catalog.title === "string" && catalog.title.length <= 160);
         if (catalog.ticksPerQuarter != null) {
           const ppq = catalog.ticksPerQuarter, division = catalog.gridDivision ?? 4;
           check(Number.isInteger(ppq) && ppq >= 120 && ppq <= 1920 && [2,4,8].includes(division)
-            && Number.isInteger(ppq / division) && Number.isInteger(LOOP_TICKS / (ppq / division)));
+            && Number.isInteger(ppq / division) && (isMidi || Number.isInteger(LOOP_TICKS / (ppq / division))));
         }
       }
-      check(score && typeof score.style === "string" && Object.hasOwn(STYLE_CANONS,score.style)
-        && (score.timeSignature === "4/4" || (catalog && ["2/4","3/4","3/8"].includes(score.timeSignature)))
-        && score.ppq === PPQ && score.loopLengthTicks === LOOP_TICKS
+      if (score && typeof score === "object" && score.title == null) score.title = catalog?.title ?? "Импортированный трек";
+      check(score && typeof score.title === "string" && score.title.length <= 512 && typeof score.style === "string" && Object.hasOwn(STYLE_CANONS,score.style)
+        && (score.timeSignature === "4/4" || (catalog && ["2/4","3/4","3/8"].includes(score.timeSignature)) || (isMidi && /^(?:[1-9]|1[0-6])\/(?:2|4|8|16)$/.test(score.timeSignature)))
+        && score.ppq === PPQ && (isMidi ? Number.isInteger(score.loopLengthTicks) && score.loopLengthTicks > 0
+          && score.loopLengthTicks <= 57600 && catalog.ticksPerQuarter === PPQ
+          && score.loopLengthTicks * 60 / (score.bpm * PPQ) <= 60 : score.loopLengthTicks === LOOP_TICKS)
         && inRange(score.bpm,60,220) && Array.isArray(score.chords) && score.chords.length === BARS
         && score.chords.every(name => (catalog && name === null)
           || (typeof name === "string" && NOTES.includes(name.replace(/(m|7)$/,"")))));
@@ -3637,7 +3761,7 @@
         }
         for (const e of track.events) {
           check(e && Number.isInteger(e.tick) && Number.isInteger(e.duration)
-            && e.tick >= 0 && e.duration > 0 && e.tick + e.duration <= LOOP_TICKS);
+            && e.tick >= 0 && e.duration > 0 && e.tick + e.duration <= score.loopLengthTicks);
           if (key === "percussion") check(["kick","snare","hat"].includes(e.drum) && inRange(e.volume,0,1));
           else check(Number.isInteger(e.midi) && inRange(e.midi,0,127) && inRange(e.velocity ?? 96,0,127));
         }
@@ -3661,6 +3785,7 @@
       state.selectedStyle = score?.style ?? "Chiptune";
       $("styleSelect").value = state.selectedStyle;
       $("bpmInput").value = score?.bpm ?? STYLE_CONFIG[state.selectedStyle].bpm;
+      $("bpmInput").min = String(score?.catalog?.midiImport ? Math.max(60,Math.ceil(score.loopLengthTicks/PPQ)) : 60);
       syncAccompaniment();
       const baseScore = structuredClone(score);
       if (score) {
@@ -3735,12 +3860,11 @@
         try {
           const score = await readTrackFolderJson(file);
           checkImport(score);
-          const channels = await renderScoreChannels(score);
-          if (revision !== draftRevision) {
+          if (revision !== draftRevision || $("loadDialog").open) {
             setNotice("Черновик изменился. Нажмите «Загрузить» ещё раз.");
             return;
           }
-          restoreDraft(score, channels);
+          showLoadDialog([score]);
         } catch {
           setNotice("Не удалось открыть выбранный трек.");
         } finally {
@@ -3782,6 +3906,18 @@
     };
 
     let importList = null;
+    function showLoadDialog(list, details = "") {
+      if ($("loadDialog").open) return;
+      $("loadChoice").replaceChildren(...list.map((track,i) => new Option(
+        typeof track?.title === "string" ? track.title.slice(0,120) : "Трек " + (i+1), i)));
+      importList = list;
+      $("loadError").hidden = true;
+      $("loadInfo").textContent = details;
+      $("loadInfo").hidden = !details;
+      $("loadConfirm").textContent = "Открыть";
+      $("loadConfirm").disabled = $("loadChoice").disabled = false;
+      $("loadDialog").showModal();
+    }
     $("loadJson").onclick = () => $("jsonFile").click();
     $("jsonFile").onchange = async event => {
       const file = event.target.files[0];
@@ -3789,23 +3925,30 @@
       if (!file) return;
       if (file.size > 12*1024*1024) return showToast("Файл больше 12 МБ");
       try {
-        const data = JSON.parse((await file.text()).replace(/^\uFEFF/,""));
-        const list = Array.isArray(data) ? data : [data];
-        if (!list.length || list.length > 1000 || !list.some(item => item?.tracks)) throw Error();
-        $("loadChoice").replaceChildren(...list.map((track,i) => new Option(
-          typeof track?.title === "string" ? track.title.slice(0,120) : "Трек " + (i+1), i)));
-        importList = list;
-        $("loadError").hidden = true;
-        $("loadDialog").showModal();
-      } catch {
-        showToast("Нужен JSON из MINI ∞ LOOP");
+        const buffer = await file.arrayBuffer();
+        const header = new Uint8Array(buffer,0,Math.min(4,buffer.byteLength));
+        const midi = String.fromCharCode(...header)==="MThd" || /\.(mid|midi)$/i.test(file.name);
+        if(midi) {
+          const score=importMidiFile(buffer,file.name);
+          checkImport(score);
+          showLoadDialog([score],"MIDI: "+score.bpm+" BPM · "+score.timeSignature+". Ноты распределены по четырём NES-каналам; оригинальные тембры и эффекты не переносятся.");
+        } else {
+          const data = JSON.parse(new TextDecoder().decode(buffer).replace(/^\uFEFF/,""));
+          const list = Array.isArray(data) ? data : [data];
+          if (!list.length || list.length > 1000 || !list.some(item => item?.tracks)) throw Error("Нужен JSON из MINI ∞ LOOP.");
+          showLoadDialog(list);
+        }
+      } catch(error) {
+        showToast(error instanceof SyntaxError ? "Неверный JSON-файл." : (error.message || "Не удалось открыть MIDI/JSON."));
       }
     };
     $("loadCancel").onclick = () => $("loadDialog").close();
     $("loadDialog").onclose = () => { importList = null; };
     $("loadConfirm").onclick = async () => {
       const list = importList;
-      const score = list[$("loadChoice").selectedIndex];
+      const score = list?.[Number($("loadChoice").value)];
+      if(!score) return;
+      const revision=draftRevision;
       $("loadConfirm").disabled = $("loadChoice").disabled = true;
       $("loadConfirm").textContent = "Загрузка…";
       $("loadError").hidden = true;
@@ -3813,14 +3956,18 @@
         checkImport(score);
         const channels = await renderScoreChannels(score);
         if (!$("loadDialog").open || importList !== list) return;
+        if(revision !== draftRevision) throw Error("Черновик изменился. Подтвердите загрузку ещё раз.");
         restoreDraft(score, channels);
         $("loadDialog").close();
-      } catch {
-        $("loadError").textContent = "Не удалось открыть трек. Проверьте формат партитуры.";
+      } catch(error) {
+        if(importList !== list || !$("loadDialog").open) return;
+        $("loadError").textContent = error.message || "Не удалось открыть трек. Проверьте формат партитуры.";
         $("loadError").hidden = false;
       } finally {
-        $("loadConfirm").textContent = "Открыть";
-        $("loadConfirm").disabled = $("loadChoice").disabled = false;
+        if(importList===list) {
+          $("loadConfirm").textContent = "Открыть";
+          $("loadConfirm").disabled = $("loadChoice").disabled = false;
+        }
       }
     };
 
@@ -3887,10 +4034,6 @@
       showToast("Дорожка сохранена");
     });
 
-    for (const id of ["jsonModalClose", "jsonModalCancel"]) {
-      $(id).addEventListener("click", () => $("jsonModal").classList.remove("flex"));
-      $(id).addEventListener("click", () => $("jsonModal").classList.add("hidden"));
-    }
 
   </script>
 <!-- Yandex.Metrika counter -->
