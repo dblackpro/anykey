@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Any Key Tuner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,8 +41,37 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 10px 28px;
+      padding: calc(44px + var(--tuner-safe-top, env(safe-area-inset-top, 0px))) max(10px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
     }
+
+    /* Page-level controls, deliberately outside the instrument chassis. */
+    .fullscreen-control {
+      position: fixed;
+      z-index: 20;
+      top: calc(4px + var(--tuner-safe-top, env(safe-area-inset-top, 0px)));
+      right: max(8px, env(safe-area-inset-right, 0px));
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(0,0,0,.32);
+      color: rgba(255,255,255,.66);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .fullscreen-control svg { width: 22px; height: 22px; }
+    .fullscreen-control .collapse-icon, .fullscreen-control[aria-pressed='true'] .expand-icon { display: none; }
+    .fullscreen-control[aria-pressed='true'] .collapse-icon { display: block; }
+    .fullscreen-control:hover, .fullscreen-control:focus-visible { color: #fff; background: rgba(0,0,0,.55); }
+    .fullscreen-control:focus-visible { outline: 1px solid #fff9; }
+    html.tuner-expanded body { min-height: 100vh; min-height: 100dvh; }
+    html.tuner-expanded .amp-chassis { margin-top: 4px; max-width: 500px; }
+    html.tuner-expanded .app-footer { display: none; }
+    html.tuner-expanded { overflow-y: auto; }
+    @media (max-width: 380px) { .fullscreen-control { right: max(5px, env(safe-area-inset-right, 0px)); } }
 
     /* Главный корпус усилителя */
     .amp-chassis {
@@ -690,6 +719,10 @@
   </style>
 </head>
 <body>
+  <button type="button" class="fullscreen-control" id="fullscreenBtn" aria-label="Развернуть на весь экран" title="Развернуть на весь экран" aria-pressed="false">
+    <svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/></svg>
+    <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h6V3M21 9h-6V3M15 21v-6h6M9 21v-6H3"/></svg>
+  </button>
   <main class="amp-chassis" aria-label="Any Key Tuner">
     <span class="screw tl"></span>
     <span class="screw tr"></span>
@@ -1794,6 +1827,129 @@
       renderStrings();
       updateKnobsUI();
       animateNeedle();
+    })();
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const btn = document.getElementById('fullscreenBtn');
+      let fallback = false, busy = false, host = null, hostPending = null;
+
+      function nativeFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function active() {
+        return nativeFullscreen() || !!host?.isFullscreen || fallback;
+      }
+      function sync() {
+        const full = active();
+        root.classList.toggle('tuner-expanded', full);
+        btn.setAttribute('aria-pressed', String(full));
+        const label = full ? 'Свернуть полноэкранный режим' : 'Развернуть на весь экран';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+        if (host?.isFullscreen) {
+          const top = Math.max(0, host.safeAreaInset?.top || 0) + Math.max(0, host.contentSafeAreaInset?.top || 0);
+          root.style.setProperty('--tuner-safe-top', top + 'px');
+        } else root.style.removeProperty('--tuner-safe-top');
+      }
+      function onNativeChange() {
+        if (nativeFullscreen()) fallback = false;
+        sync();
+      }
+      document.addEventListener('fullscreenchange', onNativeChange);
+      document.addEventListener('webkitfullscreenchange', onNativeChange);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && fallback) {
+          fallback = false;
+          sync();
+        }
+      });
+
+      // Use the official Telegram Mini App bridge where the host exposes it.
+      function attachHost() {
+        const app = window.Telegram?.WebApp;
+        if (!app || app === host || typeof app.requestFullscreen !== 'function' ||
+            !app.isVersionAtLeast?.('8.0') || (!app.initData && (!app.platform || app.platform === 'unknown'))) return;
+        host = app;
+        host.onEvent('fullscreenChanged', () => {
+          if (hostPending !== null) clearTimeout(hostPending);
+          hostPending = null;
+          busy = false;
+          fallback = false;
+          sync();
+        });
+        host.onEvent('fullscreenFailed', () => {
+          if (hostPending !== null) clearTimeout(hostPending);
+          hostPending = null;
+          busy = false;
+          if (!host.isFullscreen) fallback = true;
+          sync();
+        });
+        host.onEvent('safeAreaChanged', sync);
+        host.onEvent('contentSafeAreaChanged', sync);
+        sync();
+      }
+      attachHost();
+      if (!host && (window.TelegramWebviewProxy || /tgWebApp(?:Platform|Version|Data)=/.test(location.hash + location.search) ||
+          /Telegram/i.test(navigator.userAgent || ''))) {
+        const sdk = document.createElement('script');
+        sdk.src = 'https://telegram.org/js/telegram-web-app.js';
+        sdk.async = true;
+        sdk.onload = attachHost;
+        document.head.append(sdk);
+      }
+
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        if (fallback) {
+          fallback = false;
+          sync();
+          return;
+        }
+        if (host) {
+          busy = true;
+          const entering = !host.isFullscreen;
+          hostPending = setTimeout(() => {
+            hostPending = null;
+            busy = false;
+            if (entering && !host.isFullscreen) fallback = true;
+            sync();
+          }, 1200);
+          try {
+            if (entering) host.requestFullscreen();
+            else host.exitFullscreen();
+            return;
+          } catch (_) {
+            clearTimeout(hostPending);
+            hostPending = null;
+            busy = false;
+            if (!entering) return;
+            fallback = true;
+            sync();
+            return;
+          }
+        }
+        busy = true;
+        try {
+          if (nativeFullscreen()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) await exit.call(document);
+          } else {
+            const request = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (request && (document.fullscreenEnabled !== false || root.webkitRequestFullscreen)) {
+              await request.call(root);
+              if (!nativeFullscreen()) fallback = true;
+            } else fallback = true;
+          }
+        } catch (_) {
+          if (!nativeFullscreen()) fallback = true;
+        } finally {
+          busy = false;
+          sync();
+        }
+      });
+      sync();
     })();
   </script>
 <!-- Yandex.Metrika counter -->
