@@ -37,7 +37,7 @@ main{padding:0;min-height:100vh;min-height:100dvh;overflow:hidden}
 #stage{container-type:inline-size}
 #stage #controller-switches{left:50%;right:auto;top:auto;bottom:2%;transform:translateX(-50%);width:24%;height:6.4%;gap:5%}
 #stage #controller-switches button{flex:1;min-width:0;min-height:0;height:100%;padding:0 3px;font-size:clamp(7px,1.45cqw,15px)}
-#stage:not([data-fight=true]) #overlay-pause{display:block;opacity:.5;pointer-events:none}
+#stage:not([data-fight=true]) #overlay-pause{display:none;pointer-events:none}
 
 /* Fit the game to the actual visual viewport, with no document margins,
    outer toolbar, fixed pixel-size cap, or portrait-only height calculation. */
@@ -104,7 +104,7 @@ html,body,#shell,#stage,canvas,button{-webkit-user-select:none;user-select:none;
 /* Keep the title fade clean: no controllers before the normal title is ready. */
 #stage[data-title-animating=true] #controller-switches{visibility:hidden}
 
-/* During the film: quiet instruction at the bottom, skip in upper right. */
+/* Keep the skip action at bottom center. */
 #game-utility[data-intro="true"]{inset:0;display:block}
 #game-utility[data-intro="true"] #cinematic-skip{position:absolute;top:auto;right:auto;left:50%;bottom:3%;transform:translateX(-50%);min-width:0;height:auto;padding:5px 8px;border:1px solid rgba(255,255,255,.55);background:transparent;text-shadow:1px 1px 1px #000}
 
@@ -113,3 +113,5 @@ html,body,#shell,#stage,canvas,button{-webkit-user-select:none;user-select:none;
 /* Lift the combat controller row by exactly one button height; retain menu clearance. */
 #stage[data-fight=true] #controller-switches{bottom:8.4%}
 
+
+#technical-panel,#overlay-select{display:none!important}

@@ -9,9 +9,13 @@ const AMBIENT={0:'ambience.wind.loop',4:'ambience.wind.loop',7:'ambience.rain.lo
 const USED_SFX=['ui.cursor','ui.confirm','ui.back','ui.denied','ui.toggle','ui.slider','round.ready','round.fight','round.countdown','round.time_up','round.victory','round.defeat','round.pause','round.resume','attack.punch.light.whiff','attack.punch.heavy.whiff','attack.kick.whiff'];
 const USED_VOICE=['announcer.round_one','announcer.round_two','announcer.round_three','announcer.ready','announcer.fight','announcer.time_out','announcer.champion','announcer.game_over'];
 function catalog(arena,ui,sfx,voice,matchups={entries:[]},cues={entries:[]}){const m={};for(const [folder,items,bus] of [['audio/music/',arena.entries,'music'],['audio/music/ui/',ui.entries,'music'],['audio/sfx/',sfx.effects,'sfx'],['audio/voice/',voice.entries,'voice']])for(const x of items){m[x.id]={...x,url:folder+(x.path||x.file),bus:x.category==='ambience'?'ambience':bus,loop:x.loop??(folder==='audio/music/')};}
+for(const actor of Object.keys(m).filter(id=>/^name[.]0[1-9]-/.test(id)))for(const prefix of ['mad.','special.en.']){
+ const id=prefix+actor.slice(5);
+ m[id]={id,url:'audio/voice/'+id+'.mp3',bus:'voice',loop:false,gain_db:-4};
+}
 for(const x of matchups.entries)m['matchup.'+x.id]={...x,id:'matchup.'+x.id,url:'audio/matchups/'+x.file,bus:'voice',loop:false};
 m[STARTUP]={id:STARTUP,url:STARTUP_PATH,bus:'voice',loop:false,duration_seconds:3.244979};m[TITLE_CONTINUOUS]={id:TITLE_CONTINUOUS,url:'audio/startup/startup-with-title.wav',bus:'voice',loop:false};for(const x of cues.entries)m[x.id]={...x,url:'audio/matchups/'+x.file};return m}
-function usedPaths(m){return Object.values(m).filter(x=>x.bus==='music'||x.id===STARTUP||USED_SFX.includes(x.id)||/^(attack\.|block\.|hit\.|move\.|super\.|round\.ko$)/.test(x.id)||USED_VOICE.includes(x.id)||x.id.startsWith('name.')||x.id.startsWith('winner.')||x.id.startsWith('matchup.')||['match.versus.rise','announcer.round_two','announcer.round_three'].includes(x.id)).map(x=>x.url)}
+function usedPaths(m){return Object.values(m).filter(x=>x.bus==='music'||x.id===STARTUP||USED_SFX.includes(x.id)||/^(attack\.|block\.|hit\.|move\.|super\.|round\.ko$)/.test(x.id)||USED_VOICE.includes(x.id)||x.id.startsWith('mad.')||x.id.startsWith('special.')||x.id.startsWith('name.')||x.id.startsWith('winner.')||x.id.startsWith('matchup.')||['match.versus.rise','announcer.round_two','announcer.round_three'].includes(x.id)).map(x=>x.url)}
 function duration(x){return x.duration_seconds??(x.duration_ms||0)/1000}
 function create(meta,loadBytes,options={}){
  const C=options.AudioContext||global.AudioContext||global.webkitAudioContext, trace=[],buffers=new Map();let ctx=null,master,buses={},unlocked=false,unlockTask=null,paused=false,hidden=false;
@@ -86,4 +90,3 @@ function create(meta,loadBytes,options={}){
 }
 global.DAO_AUDIO={create,catalog,usedPaths,manifests,UI,AMBIENT,USED_SFX,USED_VOICE,STARTUP,STARTUP_PATH,TITLE_CONTINUOUS};
 })(typeof window==='undefined'?globalThis:window);
-

@@ -2437,7 +2437,8 @@
       "loop": true
     },
     "super_digital_double": {
-      "display_name_ru": "Цифровой двойник",
+      "display_name_ru": "Цифровой клон",
+      "display_name_en": "Digital Clone",
       "frames": [
         {
           "pose": "idle_base",

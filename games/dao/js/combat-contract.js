@@ -70,7 +70,7 @@ function jumpSample(profile,m,{clipName,time_ms,facing='right',startX=0,impactX=
   return {x,y,pose,grounded,hit:impact!==null&&t>=impact&&t<impact+140&&(!rear||grounded),facing,mirrorBasis,rotation:0,land_ms:land,impact_ms:impact};
 }
 function createThrowPlan({attacker,defender,attackerX,defenderX,groundY=0,arenaMin=0,arenaMax=320,knockout=false,pairedManifest}){
-  if(attacker.id===defender.id)throw new Error('Roles cannot share the same fighter');
+  if(attacker===defender)throw new Error('Roles cannot share the same fighter');
   const side=attackerX<=defenderX?'left':'right',sign=side==='left'?1:-1,facing=sign===1?'right':'left';
   const pair=pairedManifest?.pairs?.find(p=>p.attacker_id===attacker.id&&p.defender_id===defender.id)||null;
   // A pair anchor stays fixed. Clamp the shared center, not individual actors, to preserve relative positions.

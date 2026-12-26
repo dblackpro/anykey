@@ -1,4 +1,4 @@
-/* Manifest-driven scenery renderer. Entire game field is 320×180 (railway 2× native art). */
+/* Manifest-driven scenery renderer. Entire game field is 320×180. */
 (function(global){
 'use strict';
 const W=320,H=180,TAU=Math.PI*2,mod=(a,b)=>((a%b)+b)%b,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -35,26 +35,43 @@ function glints(q,l,t,seed){const [x,y,w,h]=l.region;for(let i=0;i<l.max_particl
 function masked(q,fx,mask,fn){const z=fx.getContext('2d');z.clearRect(0,0,W,H);z.globalCompositeOperation='source-over';z.imageSmoothingEnabled=false;fn(z);z.globalCompositeOperation='destination-in';z.drawImage(mask,0,0);z.globalCompositeOperation='source-over';q.drawImage(fx,0,0)}
 function waterRipples(q,l,t,fx,mask){const m=l.motion,white='rgb('+m.highlight_rgb.join(',')+')',dark='rgb('+m.shadow_rgb.join(',')+')';masked(q,fx,mask,z=>{for(let i=0;i<m.active_streaks;i++){let p=mod(t/m.fade_period_seconds+rand(i+5000),1),x=mod(rand(i+88)*W+t*m.travel_px_per_sec,W),y=77+rand(i+123)*62,len=lerp(m.min_length_px,m.max_length_px,rand(i+6)),opacity=mix(m.opacity_range,i+404)*Math.sin(Math.PI*p);fill(z,x,y,len,1,white,opacity);fill(z,x+2,y+1,len*.8,1,dark,opacity*.55)}})}
 function boat(q,l,t,im,fx,mask){const [x,y]=l.position,[px,py]=l.pivot,a=l.motion.degrees*Math.PI/180*Math.sin(TAU*t/l.motion.period_seconds);if(mask)masked(q,fx,mask,z=>{z.save();z.globalAlpha=.24;z.translate(x+px,y+py);z.scale(1,-1);z.rotate(a);z.drawImage(im,-px,-py);z.restore();z.save();z.globalCompositeOperation='source-atop';z.globalAlpha=.35;z.fillStyle='#476d9e';z.fillRect(0,0,W,H);z.restore()});q.save();q.translate(x+px,y+py);q.rotate(a);q.drawImage(im,-px,-py);q.restore()}
+// One logical sample per arena pixel. Apply a small luminance-only edge lift once,
+// never to the alpha fringe, hard edges or the rotating/swaying sprite layers.
+function logicalArt(source){
+ const c=makeCanvas(),q=c.getContext('2d');q.drawImage(source,0,0,W,H);
+ const frame=q.getImageData(0,0,W,H),v=frame.data,luma=new Uint8Array(W*H);
+ for(let i=0;i<luma.length;i++)luma[i]=(v[i*4]*3+v[i*4+1]*6+v[i*4+2])/10;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+  const i=y*W+x,j=i*4;
+  if(v[j+3]!==255||v[j-1]!==255||v[j+7]!==255||v[j+3-4*W]!==255||v[j+3+4*W]!==255)continue;
+  const delta=luma[i]-(luma[i-1]+luma[i+1]+luma[i-W]+luma[i+W])/4;
+  if(Math.abs(delta)<3||Math.abs(delta)>52)continue;
+  const lift=clamp(delta*.36,-9,9);
+  for(let k=0;k<3;k++)v[j+k]+=lift;
+ }
+ q.putImageData(frame,0,0);return c;
+}
 async function create(loadJSON,loadImage){
 const base='arenas/layers/',index=await loadJSON(base+'index.json'),data=await Promise.all(index.arenas.map(async a=>{
  const prefix=base+a.id+'/',m=await loadJSON(base+a.manifest),im={};
  const names=new Set();for(const l of m.layers)for(const k of ['asset','asset_on','asset_off','mask'])if(l[k])names.add(l[k]);
  await Promise.all([...names].map(async n=>{im[n]=await loadImage(prefix+n)}));
- if(m.resolution_variants?.['640x360']){const v=m.resolution_variants['640x360'];im['background-2x']=await loadImage('arenas/masters640/13-railway-platform.webp');im[v.foreground]=await loadImage(prefix+v.foreground);im[v.train]=await loadImage(prefix+v.train)}
- const scale=m.resolution_variants?.['640x360']?2:1,canvas=makeCanvas(W*scale,H*scale),mask=im['water-mask.png']?alphaMask(im['water-mask.png']):null;
- return {m,im,canvas,scale,fx:mask?makeCanvas():null,mask,thumb:null,ball:null,last:null};
+ for(const l of m.layers)if(l.kind==='image')im[l.asset]=logicalArt(im[l.asset]);
+ const still=m.layers.every(l=>l.kind==='image'||l.kind==='runtime_slot');
+ const scale=1,canvas=makeCanvas(),mask=im['water-mask.png']?alphaMask(im['water-mask.png']):null;
+ return {m,im,canvas,scale,still,fx:mask?makeCanvas():null,mask,thumb:null,ball:null,last:null};
 }));
-function render(i,t=0,beatTime=t){const d=data[i];if(!d)throw Error('arena index '+i);if(d.last===t&&d.lastBeat===beatTime)return d.canvas;d.last=t;d.lastBeat=beatTime;const {m,im,canvas,scale,mask,fx}=d,q=canvas.getContext('2d');q.save();q.setTransform(scale,0,0,scale,0,0);q.imageSmoothingEnabled=false;q.clearRect(0,0,W,H);
+function render(i,t=0,beatTime=t){const d=data[i];if(!d)throw Error('arena index '+i);t=Math.floor(t*30)/30;beatTime=i===14?Math.floor(beatTime*60)/60:t;if(d.still&&d.last!==null||d.last===t&&d.lastBeat===beatTime)return d.canvas;d.last=t;d.lastBeat=beatTime;const {m,im,canvas,scale,mask,fx}=d,q=canvas.getContext('2d');q.save();q.setTransform(scale,0,0,scale,0,0);q.imageSmoothingEnabled=false;q.clearRect(0,0,W,H);
  const load=m.layers.find(l=>l.kind==='suspended-sprite'),pose=load?loadPose(load,t):null;
  for(const l of m.layers){const p=l.position||[0,0];switch(l.kind){
- case 'image': {const asset=scale===2?(l.id==='background'?'background-2x':l.id==='foreground'?m.resolution_variants['640x360'].foreground:l.asset):l.asset;img(q,im[asset],p[0],p[1],W,H);break}
+ case 'image': {img(q,im[l.asset],p[0],p[1],W,H);break}
  case 'cloud': {const o=l.motion,x=o.wrap_min_x+mod(p[0]-o.wrap_min_x+t*o.speed_px_per_sec*(o.direction==='left'?-1:1),o.wrap_period_px);img(q,im[l.asset],x,p[1],...l.render_size);break}
  case 'snowfall':snowfall(q,l,t);break;
  case 'vendor-sway':vendorSway(q,l,t,im[l.asset]);break;
  case 'particles':drawRain(q,l,t,l.id==='rain-background'?1000:3000);break;
  case 'procedural-water-ripples':rippleRain(q,l,t);break;
  case 'sprite-particles':smoke(q,l,t,im[l.asset]);break;
- case 'horizontal_pass':{let x=trainX(l,t);if(x>-l.width&&x<W)img(q,im[scale===2?m.resolution_variants['640x360'].train:l.asset],x,p[1],l.width,l.height);break}
+ case 'horizontal_pass':{let x=trainX(l,t);if(x>-l.width&&x<W)img(q,im[l.asset],x,p[1],l.width,l.height);break}
  case 'procedural-line':if(pose)pixLine(q,...l.from,pose[0]+load.pivot_local[0],pose[1]+load.pivot_local[1],l.color);break;
  case 'suspended-sprite':img(q,im[l.asset],pose[0],pose[1]);break;
  case 'sprite-with-facet-light-sweep':{
