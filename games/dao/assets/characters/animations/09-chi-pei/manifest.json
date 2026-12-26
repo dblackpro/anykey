@@ -1,0 +1,3218 @@
+{
+  "schema_version": 1,
+  "fighter_id": "09-chi-pei",
+  "source_facing": "right",
+  "atlas": "atlas.png",
+  "frame_size": [
+    96,
+    96
+  ],
+  "atlas_size": [
+    768,
+    1248
+  ],
+  "anchor": [
+    48,
+    92
+  ],
+  "source_static": "../../sprites/09-chi-pei.png",
+  "pixel_art": true,
+  "render_filter": "nearest",
+  "status": "individual_generated_animation_keyframes_corrected",
+  "poses": {
+    "idle_base": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        4,
+        76,
+        92
+      ],
+      "index": 0
+    },
+    "walk_contact_a": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        6,
+        75,
+        92
+      ],
+      "index": 1
+    },
+    "walk_pass": {
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        6,
+        73,
+        92
+      ],
+      "index": 2
+    },
+    "walk_contact_b": {
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        6,
+        77,
+        92
+      ],
+      "index": 3
+    },
+    "retreat_a": {
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        8,
+        72,
+        92
+      ],
+      "index": 4
+    },
+    "retreat_b": {
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        25,
+        7,
+        71,
+        92
+      ],
+      "index": 5
+    },
+    "crouch": {
+      "x": 576,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        19,
+        74,
+        92
+      ],
+      "index": 6
+    },
+    "jump_tuck": {
+      "x": 672,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        17,
+        71,
+        92
+      ],
+      "index": 7
+    },
+    "punch_windup": {
+      "x": 0,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        9,
+        81,
+        92
+      ],
+      "index": 8
+    },
+    "punch_extend": {
+      "x": 96,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        8,
+        86,
+        92
+      ],
+      "index": 9
+    },
+    "kick_windup": {
+      "x": 192,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        5,
+        72,
+        92
+      ],
+      "index": 10
+    },
+    "kick_extend": {
+      "x": 288,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        5,
+        83,
+        92
+      ],
+      "index": 11
+    },
+    "block_high": {
+      "x": 384,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        7,
+        77,
+        92
+      ],
+      "index": 12
+    },
+    "block_low": {
+      "x": 480,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        26,
+        77,
+        92
+      ],
+      "index": 13
+    },
+    "hit_recoil": {
+      "x": 576,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        11,
+        82,
+        92
+      ],
+      "index": 14
+    },
+    "fall": {
+      "x": 672,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        33,
+        92,
+        92
+      ],
+      "index": 15
+    },
+    "knocked_down": {
+      "x": 0,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        69,
+        93,
+        92
+      ],
+      "index": 16
+    },
+    "victory": {
+      "x": 96,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        6,
+        78,
+        92
+      ],
+      "index": 17
+    },
+    "uppercut_windup": {
+      "x": 192,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        16,
+        80,
+        92
+      ],
+      "index": 18
+    },
+    "uppercut_extend": {
+      "x": 288,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        5,
+        77,
+        92
+      ],
+      "index": 19
+    },
+    "high_kick": {
+      "x": 384,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        5,
+        87,
+        92
+      ],
+      "index": 20
+    },
+    "sweep": {
+      "x": 480,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        32,
+        90,
+        92
+      ],
+      "index": 21
+    },
+    "crouch_punch": {
+      "x": 576,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        25,
+        87,
+        92
+      ],
+      "index": 22
+    },
+    "hook_extend": {
+      "x": 672,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        11,
+        93,
+        92
+      ],
+      "index": 23
+    },
+    "air_punch": {
+      "x": 0,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        16,
+        85,
+        92
+      ],
+      "index": 24
+    },
+    "air_kick": {
+      "x": 96,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        24,
+        87,
+        92
+      ],
+      "index": 25
+    },
+    "grab_reach": {
+      "x": 192,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        18,
+        88,
+        92
+      ],
+      "index": 26
+    },
+    "throw_turn": {
+      "x": 288,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        16,
+        80,
+        92
+      ],
+      "index": 27
+    },
+    "throw_over": {
+      "x": 384,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        23,
+        86,
+        92
+      ],
+      "index": 28
+    },
+    "dizzy": {
+      "x": 480,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        5,
+        78,
+        92
+      ],
+      "index": 29
+    },
+    "get_up": {
+      "x": 576,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        27,
+        86,
+        92
+      ],
+      "index": 30
+    },
+    "back_kick_windup": {
+      "x": 672,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        5,
+        77,
+        92
+      ],
+      "index": 31
+    },
+    "back_kick_extend": {
+      "x": 0,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        6,
+        92,
+        92
+      ],
+      "index": 32
+    },
+    "super_bottle": {
+      "x": 96,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        7,
+        72,
+        92
+      ],
+      "index": 33
+    },
+    "super_bottle_drink": {
+      "x": 192,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        7,
+        72,
+        92
+      ],
+      "index": 34
+    },
+    "super_bottle_toss": {
+      "x": 288,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        7,
+        80,
+        92
+      ],
+      "index": 35
+    },
+    "super_glass": {
+      "x": 384,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        7,
+        72,
+        92
+      ],
+      "index": 36
+    },
+    "super_glass_drink": {
+      "x": 480,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        7,
+        71,
+        92
+      ],
+      "index": 37
+    },
+    "super_glass_toss": {
+      "x": 576,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        6,
+        76,
+        92
+      ],
+      "index": 38
+    },
+    "super_cigarette": {
+      "x": 672,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        4,
+        72,
+        92
+      ],
+      "index": 39
+    },
+    "super_cigarette_flick": {
+      "x": 0,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        6,
+        77,
+        92
+      ],
+      "index": 40
+    },
+    "super_stagger": {
+      "x": 96,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        14,
+        79,
+        92
+      ],
+      "index": 41
+    },
+    "super_palm": {
+      "x": 192,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        16,
+        88,
+        92
+      ],
+      "index": 42
+    },
+    "super_drunken_kick": {
+      "x": 288,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        30,
+        93,
+        92
+      ],
+      "index": 43
+    },
+    "super_wobble": {
+      "x": 384,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        13,
+        79,
+        92
+      ],
+      "index": 44
+    },
+    "idle_breathe": {
+      "x": 480,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        76,
+        92
+      ],
+      "index": 45
+    },
+    "advance_1": {
+      "x": 576,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        6,
+        75,
+        92
+      ],
+      "index": 46
+    },
+    "advance_2": {
+      "x": 672,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        6,
+        73,
+        92
+      ],
+      "index": 47
+    },
+    "advance_3": {
+      "x": 0,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        6,
+        77,
+        92
+      ],
+      "index": 48
+    },
+    "advance_4": {
+      "x": 96,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        6,
+        72,
+        92
+      ],
+      "index": 49
+    },
+    "retreat_1": {
+      "x": 192,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        8,
+        72,
+        92
+      ],
+      "index": 50
+    },
+    "retreat_2": {
+      "x": 288,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        25,
+        7,
+        71,
+        92
+      ],
+      "index": 51
+    },
+    "retreat_3": {
+      "x": 384,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        8,
+        71,
+        92
+      ],
+      "index": 52
+    },
+    "retreat_4": {
+      "x": 480,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        7,
+        72,
+        92
+      ],
+      "index": 53
+    },
+    "dash": {
+      "x": 576,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        20,
+        73,
+        92
+      ],
+      "index": 54
+    },
+    "hit_low": {
+      "x": 672,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        19,
+        74,
+        92
+      ],
+      "index": 55
+    },
+    "hit_air": {
+      "x": 0,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        33,
+        92,
+        92
+      ],
+      "index": 56
+    },
+    "defeated_sit": {
+      "x": 96,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        27,
+        86,
+        92
+      ],
+      "index": 57
+    },
+    "throw_shove": {
+      "x": 192,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        23,
+        86,
+        92
+      ],
+      "index": 58
+    },
+    "spin_kick": {
+      "x": 288,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        11,
+        93,
+        92
+      ],
+      "index": 59
+    },
+    "hook_coil": {
+      "x": 384,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        5,
+        77,
+        92
+      ],
+      "index": 60
+    },
+    "hook_back": {
+      "x": 480,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        16,
+        80,
+        92
+      ],
+      "index": 61
+    },
+    "hook_chamber_folded": {
+      "x": 576,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        5,
+        72,
+        92
+      ],
+      "index": 62
+    },
+    "hook_retract": {
+      "x": 672,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        5,
+        72,
+        92
+      ],
+      "index": 63
+    },
+    "hook_recovery": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        4,
+        76,
+        92
+      ],
+      "index": 64
+    },
+    "fall_head_left": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        33,
+        92,
+        92
+      ],
+      "index": 65,
+      "head_direction": "left"
+    },
+    "knocked_down_head_left": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        69,
+        93,
+        92
+      ],
+      "index": 66,
+      "head_direction": "left"
+    },
+    "fall_head_right": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        33,
+        92,
+        92
+      ],
+      "index": 67,
+      "head_direction": "right"
+    },
+    "knocked_down_head_right": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        69,
+        93,
+        92
+      ],
+      "index": 68,
+      "head_direction": "right"
+    },
+    "flip_tuck": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        17,
+        71,
+        92
+      ],
+      "index": 69
+    },
+    "flip_quarter": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        45,
+        85,
+        92
+      ],
+      "index": 70
+    },
+    "flip_inverted": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        17,
+        71,
+        92
+      ],
+      "index": 71
+    },
+    "flip_three_quarter": {
+      "x": 0,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        45,
+        85,
+        92
+      ],
+      "index": 72
+    },
+    "fx_bottle_toss": {
+      "x": 96,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 73,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        38,
+        39,
+        57,
+        56
+      ]
+    },
+    "fx_glass_toss": {
+      "x": 192,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 74,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        42,
+        42,
+        53,
+        54
+      ]
+    },
+    "fx_cigarette_flick": {
+      "x": 288,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 75,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        41,
+        44,
+        54,
+        52
+      ]
+    },
+    "run_1": {
+      "x": 384,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 76,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        19,
+        85,
+        92
+      ]
+    },
+    "run_2": {
+      "x": 480,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 77,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        20,
+        73,
+        92
+      ]
+    },
+    "run_3": {
+      "x": 576,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 78,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        20,
+        83,
+        92
+      ]
+    },
+    "run_4": {
+      "x": 672,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 79,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        24,
+        71,
+        92
+      ]
+    },
+    "super_inhale": {
+      "x": 0,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 80,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        5,
+        72,
+        92
+      ]
+    },
+    "super_exhale": {
+      "x": 96,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 81,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        5,
+        78,
+        92
+      ]
+    },
+    "super_cigarette_lower": {
+      "x": 192,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 82,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        73,
+        92
+      ]
+    },
+    "super_stagger_1": {
+      "x": 288,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 83,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        12,
+        82,
+        92
+      ]
+    },
+    "super_stagger_2": {
+      "x": 384,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 84,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        13,
+        83,
+        92
+      ]
+    },
+    "super_stagger_3": {
+      "x": 480,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 85,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        12,
+        87,
+        92
+      ]
+    },
+    "fx_smoke_puff": {
+      "x": 576,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 86,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        34,
+        39,
+        62,
+        56
+      ]
+    },
+    "chi_swing_windup_a": {
+      "x": 672,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 87,
+      "alpha_bounds": [
+        7,
+        7,
+        89,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_swing_overhead": {
+      "x": 0,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 88,
+      "alpha_bounds": [
+        5,
+        2,
+        91,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_swing_down": {
+      "x": 96,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 89,
+      "alpha_bounds": [
+        1,
+        15,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_swing_windup_b": {
+      "x": 192,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 90,
+      "alpha_bounds": [
+        11,
+        8,
+        85,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_swing_side": {
+      "x": 288,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 91,
+      "alpha_bounds": [
+        1,
+        8,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_swing_followthrough": {
+      "x": 384,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 92,
+      "alpha_bounds": [
+        1,
+        8,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_leg_windup": {
+      "x": 480,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 93,
+      "alpha_bounds": [
+        6,
+        2,
+        90,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_leg_sweep_high": {
+      "x": 576,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 94,
+      "alpha_bounds": [
+        1,
+        3,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_leg_followthrough": {
+      "x": 672,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "index": 95,
+      "alpha_bounds": [
+        1,
+        10,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_windmill_windup": {
+      "x": 0,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "index": 96,
+      "alpha_bounds": [
+        1,
+        2,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_windmill_sweep": {
+      "x": 96,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "index": 97,
+      "alpha_bounds": [
+        1,
+        11,
+        95,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    },
+    "chi_windmill_recover": {
+      "x": 192,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "index": 98,
+      "alpha_bounds": [
+        2,
+        2,
+        93,
+        92
+      ],
+      "anchor": [
+        48,
+        92
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 220
+        },
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 220
+        }
+      ],
+      "loop": true
+    },
+    "walk_forward": {
+      "frames": [
+        {
+          "pose": "advance_1",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_2",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_3",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_4",
+          "duration_ms": 100
+        }
+      ],
+      "loop": true
+    },
+    "walk_backward": {
+      "frames": [
+        {
+          "pose": "retreat_1",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_2",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_3",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_4",
+          "duration_ms": 115
+        }
+      ],
+      "loop": true
+    },
+    "dash": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "run_1",
+          "duration_ms": 72
+        },
+        {
+          "pose": "run_2",
+          "duration_ms": 72
+        },
+        {
+          "pose": "run_3",
+          "duration_ms": 72
+        },
+        {
+          "pose": "run_4",
+          "duration_ms": 72
+        }
+      ],
+      "events": [
+        {
+          "frame_index": 0,
+          "event": "running_contact",
+          "sound_id": "step.concrete.v1"
+        },
+        {
+          "frame_index": 2,
+          "event": "running_contact",
+          "sound_id": "step.concrete.v1"
+        }
+      ],
+      "locomotion": "true_run_lean_and_airborne_passes"
+    },
+    "crouch_enter": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 55
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        }
+      ],
+      "loop": false
+    },
+    "crouch_idle": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 140
+        }
+      ],
+      "loop": true
+    },
+    "crouch_exit": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 70
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 65
+        }
+      ],
+      "loop": false
+    },
+    "jump_takeoff": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 80
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "jump_air": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 120
+        }
+      ],
+      "loop": true
+    },
+    "jump_land": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 50
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 100
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 80
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "strong_punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 160
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 170
+        }
+      ],
+      "loop": false
+    },
+    "uppercut": {
+      "frames": [
+        {
+          "pose": "uppercut_windup",
+          "duration_ms": 120
+        },
+        {
+          "pose": "uppercut_extend",
+          "duration_ms": 115
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 135
+        }
+      ],
+      "loop": false
+    },
+    "crouch_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_extend",
+          "duration_ms": 95
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 75
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "high_kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "high_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "sweep": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 85
+        },
+        {
+          "pose": "sweep",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 110
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "spin_kick": {
+      "frames": [
+        {
+          "pose": "hook_coil",
+          "duration_ms": 85
+        },
+        {
+          "pose": "hook_back",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_chamber_folded",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_extend",
+          "duration_ms": 150
+        },
+        {
+          "pose": "hook_retract",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_recovery",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false,
+      "display_name_ru": "Урамаваши",
+      "events": [
+        {
+          "frame_index": 3,
+          "event": "spinning_high_hook_kick_window"
+        },
+        {
+          "event": "spin_trail",
+          "frame_index": 3,
+          "effect": "effects/spin-kick-trail/particles.png",
+          "duration_ms": 150
+        }
+      ]
+    },
+    "jump_punch": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "jump_kick": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "block_high": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_low": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_hit": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 70
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 65
+        },
+        {
+          "pose": "block_high",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "block_low_hit": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 60
+        },
+        {
+          "pose": "block_low",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "grab": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 90
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 95
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 60
+        }
+      ],
+      "loop": false
+    },
+    "throw": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "grab_reach",
+          "duration_ms": 120
+        },
+        {
+          "pose": "throw_turn",
+          "duration_ms": 150
+        },
+        {
+          "pose": "throw_over",
+          "duration_ms": 140
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "turn_back_to_defender"
+        },
+        {
+          "frame_index": 2,
+          "event": "hip_throw_release",
+          "hit": true,
+          "hit_window": true
+        }
+      ],
+      "paired_motion": "synchronized_over_hip_roles",
+      "paired_override": "paired/manifest.json",
+      "paired_selector": {
+        "attacker_id": "09-chi-pei",
+        "defender_id": "16-mu-dak",
+        "fallback": "synchronized_role_relative_controller"
+      },
+      "role_controller": "combat-motion.mjs",
+      "role_fallback": "synchronized_over_hip_roles",
+      "mirror_basis": "per_pose_relative_to_initial_attacker_facing",
+      "paired_lookup": "paired/manifest.json",
+      "role_pose_basis": {
+        "grab_reach": "initial",
+        "throw_turn": "opposite",
+        "throw_over": "opposite"
+      }
+    },
+    "hit_high": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 130
+        }
+      ],
+      "loop": false
+    },
+    "hit_body": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_low": {
+      "frames": [
+        {
+          "pose": "hit_low",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "hit_air": {
+      "frames": [
+        {
+          "pose": "hit_air",
+          "duration_ms": 110
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "knockdown": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 140
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 200
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "grounded": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 300
+        }
+      ],
+      "loop": true,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "get_up": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 100
+        },
+        {
+          "pose": "get_up",
+          "duration_ms": 160
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "dizzy": {
+      "frames": [
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 190
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        }
+      ],
+      "loop": true
+    },
+    "victory": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        },
+        {
+          "pose": "victory",
+          "duration_ms": 450
+        }
+      ],
+      "loop": true
+    },
+    "defeat": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 850
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "jump_back_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 125
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "valid_context": "crossup complete; grounded contact confirmed before rear kick begins",
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "landing_ground_contact"
+        },
+        {
+          "frame_index": 8,
+          "event": "rear_high_kick_window",
+          "hit_region": "rear_high",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "jump_long": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "jump_long_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "jump_long_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "rear_kick_after_landing": {
+      "frames": [
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "rear_high_kick_window",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "super_drunken_master": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 180
+        },
+        {
+          "pose": "super_bottle",
+          "duration_ms": 500
+        },
+        {
+          "pose": "super_bottle_drink",
+          "duration_ms": 1250
+        },
+        {
+          "pose": "super_bottle_toss",
+          "duration_ms": 410
+        },
+        {
+          "pose": "super_bottle_toss",
+          "duration_ms": 100
+        },
+        {
+          "pose": "super_glass",
+          "duration_ms": 430
+        },
+        {
+          "pose": "super_glass_drink",
+          "duration_ms": 1200
+        },
+        {
+          "pose": "super_glass_toss",
+          "duration_ms": 390
+        },
+        {
+          "pose": "super_glass_toss",
+          "duration_ms": 100
+        },
+        {
+          "pose": "super_cigarette",
+          "duration_ms": 400
+        },
+        {
+          "pose": "super_inhale",
+          "duration_ms": 750
+        },
+        {
+          "pose": "super_exhale",
+          "duration_ms": 1050
+        },
+        {
+          "pose": "super_cigarette_lower",
+          "duration_ms": 300
+        },
+        {
+          "pose": "super_cigarette_flick",
+          "duration_ms": 350
+        },
+        {
+          "pose": "super_cigarette_flick",
+          "duration_ms": 100
+        },
+        {
+          "pose": "super_stagger_1",
+          "duration_ms": 280
+        },
+        {
+          "pose": "super_stagger_2",
+          "duration_ms": 300
+        },
+        {
+          "pose": "super_stagger_3",
+          "duration_ms": 280
+        },
+        {
+          "pose": "super_stagger_1",
+          "duration_ms": 285
+        },
+        {
+          "pose": "super_stagger_2",
+          "duration_ms": 280
+        },
+        {
+          "pose": "super_stagger_3",
+          "duration_ms": 260
+        },
+        {
+          "pose": "chi_swing_windup_a",
+          "duration_ms": 180
+        },
+        {
+          "pose": "chi_swing_overhead",
+          "duration_ms": 140
+        },
+        {
+          "pose": "chi_swing_down",
+          "duration_ms": 130
+        },
+        {
+          "pose": "chi_leg_windup",
+          "duration_ms": 150
+        },
+        {
+          "pose": "chi_leg_sweep_high",
+          "duration_ms": 180
+        },
+        {
+          "pose": "chi_leg_followthrough",
+          "duration_ms": 115
+        },
+        {
+          "pose": "chi_swing_windup_b",
+          "duration_ms": 125
+        },
+        {
+          "pose": "chi_swing_side",
+          "duration_ms": 175
+        },
+        {
+          "pose": "chi_swing_followthrough",
+          "duration_ms": 120
+        },
+        {
+          "pose": "chi_leg_windup",
+          "duration_ms": 120
+        },
+        {
+          "pose": "chi_leg_sweep_high",
+          "duration_ms": 155
+        },
+        {
+          "pose": "chi_leg_followthrough",
+          "duration_ms": 100
+        },
+        {
+          "pose": "chi_windmill_windup",
+          "duration_ms": 145
+        },
+        {
+          "pose": "chi_windmill_sweep",
+          "duration_ms": 185
+        },
+        {
+          "pose": "chi_windmill_recover",
+          "duration_ms": 350
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 200
+        }
+      ],
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "prop_appear",
+          "prop_in_hand": true,
+          "prop_kind": "beer_bottle",
+          "sound_id": "super.chi_pei.bottle"
+        },
+        {
+          "frame_index": 2,
+          "event": "drink",
+          "prop_in_hand": true,
+          "drink_kind": "beer",
+          "hold_ms": 1250,
+          "sound_id": "super.chi_pei.bottle"
+        },
+        {
+          "frame_index": 3,
+          "event": "projectile_release",
+          "hit": false,
+          "hit_window": false,
+          "prop_projectile": "fx_bottle_toss",
+          "prop_trajectory": "forward_arc_from_hand_to_target_head",
+          "target_region": "head",
+          "flight_duration_ms": 410,
+          "impact_frame": 4,
+          "sound_id": "super.chi_pei.flick"
+        },
+        {
+          "frame_index": 4,
+          "event": "projectile_impact",
+          "hit": true,
+          "hit_window": true,
+          "projectile_id": "fx_bottle_toss",
+          "projectile_kind": "bottle",
+          "hit_region": "head",
+          "strength": "light",
+          "release_frame": 3,
+          "sound_id": "attack.punch.light.hit.v1"
+        },
+        {
+          "frame_index": 5,
+          "event": "prop_appear",
+          "prop_in_hand": true,
+          "prop_kind": "vodka_shot",
+          "sound_id": "super.chi_pei.glass"
+        },
+        {
+          "frame_index": 6,
+          "event": "drink",
+          "prop_in_hand": true,
+          "drink_kind": "vodka",
+          "hold_ms": 1200,
+          "sound_id": "super.chi_pei.glass"
+        },
+        {
+          "frame_index": 7,
+          "event": "projectile_release",
+          "hit": false,
+          "hit_window": false,
+          "prop_projectile": "fx_glass_toss",
+          "prop_trajectory": "forward_arc_from_hand_to_target_head",
+          "target_region": "head",
+          "flight_duration_ms": 390,
+          "impact_frame": 8,
+          "sound_id": "super.chi_pei.flick"
+        },
+        {
+          "frame_index": 8,
+          "event": "projectile_impact",
+          "hit": true,
+          "hit_window": true,
+          "projectile_id": "fx_glass_toss",
+          "projectile_kind": "shot_glass",
+          "hit_region": "head",
+          "strength": "light",
+          "release_frame": 7,
+          "sound_id": "attack.punch.light.hit.v1"
+        },
+        {
+          "frame_index": 9,
+          "event": "cigarette",
+          "prop_in_hand": true
+        },
+        {
+          "frame_index": 10,
+          "event": "smoke_inhale",
+          "prop_in_hand": true
+        },
+        {
+          "frame_index": 11,
+          "event": "smoke_exhale",
+          "prop_in_hand": true,
+          "smoke_rendered_in_pose": true,
+          "duration_ms": 1050
+        },
+        {
+          "frame_index": 13,
+          "event": "projectile_release",
+          "hit": false,
+          "hit_window": false,
+          "prop_projectile": "fx_cigarette_flick",
+          "prop_trajectory": "forward_arc_from_hand_to_target_head",
+          "target_region": "head",
+          "flight_duration_ms": 350,
+          "impact_frame": 14,
+          "sound_id": "super.chi_pei.flick"
+        },
+        {
+          "frame_index": 14,
+          "event": "projectile_impact",
+          "hit": true,
+          "hit_window": true,
+          "projectile_id": "fx_cigarette_flick",
+          "projectile_kind": "cigarette",
+          "hit_region": "head",
+          "strength": "light",
+          "release_frame": 13,
+          "sound_id": "attack.punch.light.hit.v1"
+        },
+        {
+          "frame_index": 15,
+          "event": "drunken_approach_start",
+          "trajectory": "stagger_forward_crossed_legs",
+          "frames": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "smoke_trail_prop": "fx_smoke_puff",
+          "smoke_trail_duration_ms": 550
+        },
+        {
+          "frame_index": 20,
+          "event": "drunken_approach_end",
+          "arrive_within_attack_reach": true
+        },
+        {
+          "frame_index": 23,
+          "event": "comic_hit_window",
+          "hit": true,
+          "hit_window": true,
+          "hit_region": "head",
+          "strike_type": "windmill_overhead_arm_sweep",
+          "sound_id": "super.chi_pei.flurry"
+        },
+        {
+          "frame_index": 25,
+          "event": "comic_hit_window",
+          "hit": true,
+          "hit_window": true,
+          "hit_region": "head",
+          "strike_type": "broad_high_leg_sweep",
+          "sound_id": "super.chi_pei.flurry"
+        },
+        {
+          "frame_index": 28,
+          "event": "comic_hit_window",
+          "hit": true,
+          "hit_window": true,
+          "hit_region": "chest",
+          "strike_type": "opposite_arm_sweep",
+          "sound_id": "super.chi_pei.flurry"
+        },
+        {
+          "frame_index": 31,
+          "event": "comic_hit_window",
+          "hit": true,
+          "hit_window": true,
+          "hit_region": "head",
+          "strike_type": "broad_high_leg_sweep",
+          "sound_id": "super.chi_pei.flurry"
+        },
+        {
+          "frame_index": 34,
+          "event": "comic_final_hit",
+          "hit": true,
+          "hit_window": true,
+          "hit_region": "chest",
+          "strike_type": "windmill_broad_final_sweep",
+          "sound_id": "super.chi_pei.flurry"
+        }
+      ],
+      "display_name_ru": "Пьяный мастер",
+      "fx_staging": {
+        "drunken_approach": {
+          "start_frame": 15,
+          "end_frame": 20,
+          "pose_cycle": [
+            "super_stagger_1",
+            "super_stagger_2",
+            "super_stagger_3"
+          ],
+          "direction": "attacker_facing",
+          "target": "melee_reach",
+          "sway": "alternating_crossed_legs"
+        },
+        "smoke": {
+          "frame": 11,
+          "duration_ms": 1050,
+          "embedded_in_pose": true,
+          "trail_prop": "fx_smoke_puff",
+          "trail_start_frame": 15,
+          "trail_duration_ms": 550
+        },
+        "projectiles": [
+          {
+            "release_frame": 3,
+            "impact_frame": 4,
+            "prop": "fx_bottle_toss",
+            "flight_duration_ms": 410,
+            "target": "head"
+          },
+          {
+            "release_frame": 7,
+            "impact_frame": 8,
+            "prop": "fx_glass_toss",
+            "flight_duration_ms": 390,
+            "target": "head"
+          },
+          {
+            "release_frame": 13,
+            "impact_frame": 14,
+            "prop": "fx_cigarette_flick",
+            "flight_duration_ms": 350,
+            "target": "head"
+          }
+        ],
+        "strike_frames": [
+          23,
+          25,
+          28,
+          31,
+          34
+        ],
+        "prepare_frames": [
+          0,
+          14
+        ],
+        "total_ms": 11765
+      }
+    },
+    "super_ready": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        },
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 160
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "super_ready",
+          "sound_id": "super.ready"
+        }
+      ]
+    },
+    "fx_bottle_toss": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "fx_bottle_toss",
+          "duration_ms": 200
+        }
+      ],
+      "events": [],
+      "effect_only": true,
+      "prop": "fx_bottle_toss",
+      "prop_file": "props/fx_bottle_toss.png"
+    },
+    "fx_glass_toss": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "fx_glass_toss",
+          "duration_ms": 200
+        }
+      ],
+      "events": [],
+      "effect_only": true,
+      "prop": "fx_glass_toss",
+      "prop_file": "props/fx_glass_toss.png"
+    },
+    "fx_cigarette_flick": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "fx_cigarette_flick",
+          "duration_ms": 200
+        }
+      ],
+      "events": [],
+      "effect_only": true,
+      "prop": "fx_cigarette_flick",
+      "prop_file": "props/fx_cigarette_flick.png"
+    },
+    "fx_smoke_puff": {
+      "loop": false,
+      "frames": [
+        {
+          "pose": "fx_smoke_puff",
+          "duration_ms": 500
+        }
+      ],
+      "events": [],
+      "effect_only": true,
+      "prop": "fx_smoke_puff",
+      "prop_file": "props/fx_smoke_puff.png"
+    }
+  },
+  "notes": "Original individual keyframes generated from the latest approved 96px character reference; the canonical idle is unchanged. Contact/pass cycle repetition, somersault quarters and mirrored outward fall variants are derived from this character’s own frames. Position trajectory and attack windows are applied by the game. No shared character body or recoloring. Individual corrective true running cycle and deliberate beer / vodka drinking, cigarette inhale and visible grey smoke, six crossed-leg drunken approach frames, then four separate melee strike windows. Second correction: projectile release then distinct head contact after actual flight; slower drinks and smoke retained, broad authored windmill arm / sweeping leg attacks replacing short straight punches.",
+  "direction_rules": {
+    "normal_pose": "mirror horizontally when facing differs from source_facing",
+    "locomotion": {
+      "forward": "velocity in current facing direction: walk_forward",
+      "backward": "velocity opposite current facing direction: walk_backward; do not mirror just because velocity changes",
+      "running_away": "turn to travel direction, then dash; backpedal is separate"
+    },
+    "fall": {
+      "choose": "head_left if fighter is left of opponent, head_right if right of opponent; freeze at knockdown until recovery",
+      "variants": {
+        "fall": {
+          "left": "fall_head_left",
+          "right": "fall_head_right"
+        },
+        "knocked_down": {
+          "left": "knocked_down_head_left",
+          "right": "knocked_down_head_right"
+        }
+      },
+      "mirror_variant": false,
+      "tie": "use last non-zero relative side",
+      "pose_note": "fallen on back, head aligned naturally and face points up, not down"
+    },
+    "crossup": {
+      "allow_airborne_crossing": true,
+      "facing": "maintain acting fighter facing through current move; allow turn only after appropriate turn/input/recovery",
+      "back_hit": "front/back is evaluated using defender facing and attacker position, not selected team or screen side; a rear attack is not a frontal block"
+    },
+    "upright_anatomy": "face, chest, pelvis, knees and feet agree with source facing; exception is intentional rear kick or rotation animation",
+    "mirror_all_actions": "mirror x around anchor whenever facing is opposite source; opposite-facing rear kick remains rear after mirroring. For paired throw select correct attacker/defender roles before mirroring entire pair."
+  },
+  "render_order": {
+    "active_attacker": "front",
+    "defender": "behind_attacker",
+    "tie": "stable_order",
+    "scope": "during attack/contact; independent of team, side and facing"
+  },
+  "jump_rules": {
+    "short": "jump_takeoff / jump_air / jump_land: upright, mainly vertical",
+    "long": "jump_long: complete forward somersault in air then land",
+    "crossup": "jump_long followed by grounded rear_kick_after_landing; jump_back_kick composite includes confirmed landing before attack. Never trigger rear hit window in air.",
+    "attack": "jump_long_punch / jump_long_kick attack in late air; rear kick ONLY after landing and before turning"
+  },
+  "generated_source_sheets": [
+    "design/animation-sources/09-chi-pei/common-a.webp",
+    "design/animation-sources/09-chi-pei/common-b.webp",
+    "design/animation-sources/09-chi-pei/special.webp",
+    "design/animation-sources/09-chi-pei/corrective-run-drunken-master.webp",
+    "design/animation-sources/09-chi-pei/corrective-drunken-windmill.webp"
+  ],
+  "derived_poses": {
+    "advance_1": "walk_contact_a",
+    "advance_2": "walk_pass",
+    "advance_3": "walk_contact_b",
+    "advance_4": "walk_pass",
+    "retreat_1": "retreat_a",
+    "retreat_2": "retreat_b",
+    "retreat_3": "retreat_a",
+    "retreat_4": "retreat_b",
+    "dash": "run_2",
+    "hit_low": "crouch",
+    "hit_air": "fall",
+    "defeated_sit": "get_up",
+    "throw_shove": "throw_over",
+    "spin_kick": "hook_extend",
+    "hook_coil": "back_kick_windup",
+    "hook_back": "throw_turn",
+    "hook_chamber_folded": "kick_windup",
+    "hook_retract": "kick_windup",
+    "hook_recovery": "idle_base",
+    "fall_head_left": "fall",
+    "knocked_down_head_left": "knocked_down",
+    "idle_breathe": "idle_base vertical compression",
+    "flip_tuck": "jump_tuck",
+    "flip_quarter": "jump_tuck rotated forward 90°",
+    "flip_inverted": "jump_tuck rotated 180°",
+    "flip_three_quarter": "jump_tuck rotated forward 270°",
+    "fall_head_right": "mirror fall_head_left",
+    "knocked_down_head_right": "mirror knocked_down_head_left"
+  },
+  "props": {
+    "fx_bottle_toss": {
+      "file": "props/fx_bottle_toss.png",
+      "frame_size": [
+        19,
+        17
+      ],
+      "anchor": [
+        9,
+        8
+      ],
+      "source_facing": "right",
+      "render_size": [
+        19,
+        17
+      ]
+    },
+    "fx_glass_toss": {
+      "file": "props/fx_glass_toss.png",
+      "frame_size": [
+        11,
+        12
+      ],
+      "anchor": [
+        5,
+        6
+      ],
+      "source_facing": "right",
+      "render_size": [
+        11,
+        12
+      ]
+    },
+    "fx_cigarette_flick": {
+      "file": "props/fx_cigarette_flick.png",
+      "frame_size": [
+        13,
+        8
+      ],
+      "anchor": [
+        6,
+        4
+      ],
+      "source_facing": "right",
+      "render_size": [
+        13,
+        8
+      ]
+    },
+    "fx_smoke_puff": {
+      "file": "props/fx_smoke_puff.png",
+      "frame_size": [
+        28,
+        17
+      ],
+      "render_size": [
+        28,
+        17
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "source_facing": "right",
+      "source": "authored exhale smoke isolated from corrective sheet"
+    }
+  },
+  "motion_profile": "../motion-profile.json",
+  "motion_controller": "../combat-motion.mjs"
+}

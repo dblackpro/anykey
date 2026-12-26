@@ -1,0 +1,3567 @@
+{
+  "schema_version": 1,
+  "source_facing": "right",
+  "atlas": "atlas.png",
+  "frame_size": [
+    96,
+    96
+  ],
+  "anchor": [
+    48,
+    92
+  ],
+  "source_static": "../../sprites/07-ba-tian.png",
+  "pixel_art": true,
+  "render_filter": "nearest",
+  "direction_rules": {
+    "normal_pose": "mirror horizontally when facing differs from source_facing",
+    "locomotion": {
+      "forward": "velocity in current facing direction: walk_forward",
+      "backward": "velocity opposite current facing direction: walk_backward; do not mirror just because velocity changes",
+      "running_away": "turn to travel direction, then dash; backpedal is separate"
+    },
+    "fall": {
+      "choose": "head_left if fighter is left of opponent, head_right if right of opponent; freeze at knockdown until recovery",
+      "variants": {
+        "fall": {
+          "left": "fall_head_left",
+          "right": "fall_head_right"
+        },
+        "knocked_down": {
+          "left": "knocked_down_head_left",
+          "right": "knocked_down_head_right"
+        }
+      },
+      "mirror_variant": false,
+      "tie": "use last non-zero relative side"
+    },
+    "crossup": {
+      "allow_airborne_crossing": true,
+      "facing": "maintain acting fighter facing through current move; allow turn only after appropriate turn/input/recovery",
+      "back_hit": "front/back is evaluated using defender facing and attacker position, not selected team or screen side; a rear attack is not a frontal block"
+    },
+    "mirror_all_actions": "mirror x around anchor whenever facing is opposite source; opposite-facing rear kick remains rear after mirroring. For paired throw select correct attacker/defender roles before mirroring entire pair."
+  },
+  "render_order": {
+    "active_attacker": "front",
+    "defender": "behind_attacker",
+    "tie": "stable_order",
+    "scope": "during attack/contact; independent of team, side and facing"
+  },
+  "jump_rules": {
+    "short": "jump_takeoff / jump_air / jump_land: upright, mainly vertical",
+    "long": "jump_long: complete forward somersault in air then land",
+    "crossup": "jump_long followed by grounded rear_kick_after_landing; jump_back_kick composite includes confirmed landing before attack. Never trigger rear hit window in air.",
+    "attack": "jump_long_punch / jump_long_kick attack in late air; rear kick ONLY after landing and before turning"
+  },
+  "fighter_id": "07-ba-tian",
+  "atlas_size": [
+    768,
+    1248
+  ],
+  "status": "animation_keyframes_v9_bao_review",
+  "poses": {
+    "idle_base": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        4,
+        73,
+        92
+      ],
+      "index": 0
+    },
+    "idle_breathe": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        4,
+        72,
+        92
+      ],
+      "index": 1
+    },
+    "walk_contact_a": {
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        6,
+        73,
+        92
+      ],
+      "index": 2
+    },
+    "walk_pass": {
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        6,
+        70,
+        92
+      ],
+      "index": 3
+    },
+    "retreat_1": {
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        6,
+        73,
+        92
+      ],
+      "index": 4
+    },
+    "crouch": {
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        25,
+        74,
+        92
+      ],
+      "index": 5
+    },
+    "jump_tuck": {
+      "x": 576,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        31,
+        22,
+        73,
+        92
+      ],
+      "index": 6
+    },
+    "punch_windup": {
+      "x": 672,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        6,
+        78,
+        92
+      ],
+      "index": 7
+    },
+    "punch_extend": {
+      "x": 0,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        7,
+        91,
+        92
+      ],
+      "index": 8
+    },
+    "kick_windup": {
+      "x": 96,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        29,
+        4,
+        70,
+        92
+      ],
+      "index": 9
+    },
+    "kick_extend": {
+      "x": 192,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        5,
+        95,
+        92
+      ],
+      "index": 10
+    },
+    "block_high": {
+      "x": 288,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        5,
+        74,
+        92
+      ],
+      "index": 11
+    },
+    "block_low": {
+      "x": 384,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        29,
+        24,
+        81,
+        92
+      ],
+      "index": 12
+    },
+    "hit_recoil": {
+      "x": 480,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        11,
+        73,
+        92
+      ],
+      "index": 13
+    },
+    "fall": {
+      "x": 576,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        26,
+        83,
+        92
+      ],
+      "index": 14
+    },
+    "knocked_down": {
+      "x": 672,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        70,
+        95,
+        92
+      ],
+      "index": 15
+    },
+    "victory": {
+      "x": 0,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        72,
+        92
+      ],
+      "index": 16
+    },
+    "uppercut_extend": {
+      "x": 96,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        4,
+        73,
+        92
+      ],
+      "index": 17
+    },
+    "high_kick": {
+      "x": 192,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        95,
+        92
+      ],
+      "index": 18
+    },
+    "sweep": {
+      "x": 288,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        29,
+        84,
+        92
+      ],
+      "index": 19
+    },
+    "crouch_punch": {
+      "x": 384,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        25,
+        34,
+        95,
+        92
+      ],
+      "index": 20
+    },
+    "spin_kick": {
+      "x": 480,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        94,
+        92
+      ],
+      "index": 21
+    },
+    "air_punch": {
+      "x": 576,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        27,
+        22,
+        95,
+        92
+      ],
+      "index": 22
+    },
+    "air_kick": {
+      "x": 672,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        28,
+        95,
+        92
+      ],
+      "index": 23
+    },
+    "grab_reach": {
+      "x": 0,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        7,
+        95,
+        92
+      ],
+      "index": 24
+    },
+    "throw_shove": {
+      "x": 96,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        6,
+        95,
+        92
+      ],
+      "index": 25
+    },
+    "dizzy": {
+      "x": 192,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        73,
+        92
+      ],
+      "index": 26
+    },
+    "get_up": {
+      "x": 288,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        20,
+        82,
+        92
+      ],
+      "index": 27
+    },
+    "dash_pose": {
+      "x": 384,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        17,
+        84,
+        92
+      ],
+      "index": 28
+    },
+    "retreat_3": {
+      "x": 480,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        40,
+        6,
+        84,
+        92
+      ],
+      "index": 29
+    },
+    "back_kick_extend": {
+      "x": 576,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        4,
+        81,
+        92
+      ],
+      "index": 30,
+      "grounded": true
+    },
+    "flip_prepare": {
+      "x": 672,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        36,
+        22,
+        90,
+        92
+      ],
+      "index": 31
+    },
+    "flip_inverted_B": {
+      "x": 0,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        14,
+        74,
+        82
+      ],
+      "index": 32,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "throw_turn": {
+      "x": 96,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        5,
+        74,
+        92
+      ],
+      "index": 33
+    },
+    "throw_over": {
+      "x": 192,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        11,
+        92,
+        92
+      ],
+      "index": 34
+    },
+    "flip_tuck": {
+      "x": 288,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        16,
+        69,
+        80
+      ],
+      "index": 35,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_quarter": {
+      "x": 384,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        30,
+        80,
+        66
+      ],
+      "index": 36,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_inverted": {
+      "x": 480,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        16,
+        68,
+        80
+      ],
+      "index": 37,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_three_quarter": {
+      "x": 576,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        18,
+        74,
+        79
+      ],
+      "index": 38,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "hook_back": {
+      "x": 672,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        82,
+        92
+      ],
+      "index": 39
+    },
+    "hook_recovery": {
+      "x": 0,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        75,
+        92
+      ],
+      "index": 40
+    },
+    "spec_whisks_appear": {
+      "x": 96,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        4,
+        91,
+        92
+      ],
+      "index": 41
+    },
+    "spec_whisks_ready": {
+      "x": 192,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        95,
+        92
+      ],
+      "index": 42
+    },
+    "spec_whisk_windup": {
+      "x": 288,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        4,
+        83,
+        92
+      ],
+      "index": 43
+    },
+    "spec_whisk_hit_right": {
+      "x": 384,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        11,
+        95,
+        92
+      ],
+      "index": 44
+    },
+    "spec_whisk_hit_left": {
+      "x": 480,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        9,
+        95,
+        92
+      ],
+      "index": 45
+    },
+    "spec_double_hit": {
+      "x": 576,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        13,
+        95,
+        92
+      ],
+      "index": 46
+    },
+    "spec_steam": {
+      "x": 672,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        82,
+        92
+      ],
+      "index": 47
+    },
+    "spec_recover": {
+      "x": 0,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        4,
+        74,
+        92
+      ],
+      "index": 48
+    },
+    "walk_contact_b": {
+      "x": 96,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        7,
+        73,
+        92
+      ],
+      "index": 49
+    },
+    "uppercut_windup": {
+      "x": 192,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        6,
+        78,
+        92
+      ],
+      "index": 50
+    },
+    "advance_1": {
+      "x": 288,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        6,
+        73,
+        92
+      ],
+      "index": 51
+    },
+    "advance_2": {
+      "x": 384,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        6,
+        81,
+        92
+      ],
+      "index": 52
+    },
+    "advance_3": {
+      "x": 480,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        7,
+        73,
+        92
+      ],
+      "index": 53
+    },
+    "advance_4": {
+      "x": 576,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        6,
+        70,
+        92
+      ],
+      "index": 54
+    },
+    "retreat_2": {
+      "x": 672,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        6,
+        74,
+        92
+      ],
+      "index": 55
+    },
+    "retreat_4": {
+      "x": 0,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        34,
+        6,
+        75,
+        92
+      ],
+      "index": 56
+    },
+    "back_kick_windup": {
+      "x": 96,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        29,
+        4,
+        70,
+        92
+      ],
+      "index": 57,
+      "grounded": true
+    },
+    "hook_coil": {
+      "x": 192,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        36,
+        22,
+        90,
+        92
+      ],
+      "index": 58
+    },
+    "hook_chamber_folded": {
+      "x": 288,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        29,
+        4,
+        70,
+        92
+      ],
+      "index": 59
+    },
+    "hook_extend": {
+      "x": 384,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        94,
+        92
+      ],
+      "index": 60
+    },
+    "hook_retract": {
+      "x": 480,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        75,
+        92
+      ],
+      "index": 61
+    },
+    "fall_head_left": {
+      "x": 576,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        26,
+        83,
+        92
+      ],
+      "index": 62,
+      "head_direction": "left"
+    },
+    "knocked_down_head_left": {
+      "x": 672,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        70,
+        95,
+        92
+      ],
+      "index": 63,
+      "head_direction": "left"
+    },
+    "hit_low": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        25,
+        74,
+        92
+      ],
+      "index": 64
+    },
+    "hit_air": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        26,
+        83,
+        92
+      ],
+      "index": 65
+    },
+    "defeated_sit": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        20,
+        82,
+        92
+      ],
+      "index": 66
+    },
+    "fall_head_right": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        26,
+        95,
+        92
+      ],
+      "index": 67,
+      "head_direction": "right"
+    },
+    "knocked_down_head_right": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        70,
+        94,
+        92
+      ],
+      "index": 68,
+      "head_direction": "right"
+    },
+    "run_1": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 69,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        4,
+        69,
+        92
+      ]
+    },
+    "run_2": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 70,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        34,
+        4,
+        76,
+        92
+      ]
+    },
+    "run_3": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 71,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        4,
+        95,
+        92
+      ]
+    },
+    "run_4": {
+      "x": 0,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 72,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        36,
+        4,
+        78,
+        92
+      ]
+    },
+    "run_5": {
+      "x": 96,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 73,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        17,
+        84,
+        92
+      ]
+    },
+    "run_6": {
+      "x": 192,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 74,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        37,
+        14,
+        91,
+        92
+      ]
+    },
+    "run_7": {
+      "x": 288,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 75,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        14,
+        95,
+        92
+      ]
+    },
+    "run_8": {
+      "x": 384,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 76,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        34,
+        14,
+        89,
+        92
+      ]
+    },
+    "combo_whisks_ready": {
+      "x": 480,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 77,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        5,
+        77,
+        92
+      ]
+    },
+    "combo_whisk_right_mid": {
+      "x": 576,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 78,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        7,
+        95,
+        92
+      ]
+    },
+    "combo_whisk_left_low": {
+      "x": 672,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 79,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        95,
+        92
+      ]
+    },
+    "combo_whisk_right_high": {
+      "x": 0,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 80,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        95,
+        92
+      ]
+    },
+    "combo_whisk_overhead": {
+      "x": 96,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 81,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        4,
+        92,
+        92
+      ]
+    },
+    "combo_whisk_right_low": {
+      "x": 192,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 82,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        12,
+        95,
+        92
+      ]
+    },
+    "combo_whisk_left_mid": {
+      "x": 288,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 83,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        12,
+        95,
+        92
+      ]
+    },
+    "combo_whisk_double": {
+      "x": 384,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "index": 84,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        28,
+        95,
+        92
+      ]
+    },
+    "whip_right_high_windup": {
+      "x": 480,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        14,
+        89,
+        92
+      ],
+      "index": 85
+    },
+    "whip_right_high_arc": {
+      "x": 576,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        3,
+        78,
+        92
+      ],
+      "index": 86
+    },
+    "whip_right_high_snap": {
+      "x": 672,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        22,
+        78,
+        92
+      ],
+      "index": 87
+    },
+    "whip_right_high_follow": {
+      "x": 0,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        24,
+        79,
+        92
+      ],
+      "index": 88
+    },
+    "whip_left_rise_windup": {
+      "x": 96,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        20,
+        82,
+        92
+      ],
+      "index": 89
+    },
+    "whip_left_rise_arc": {
+      "x": 192,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        20,
+        79,
+        92
+      ],
+      "index": 90
+    },
+    "whip_left_rise_snap": {
+      "x": 288,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        14,
+        86,
+        92
+      ],
+      "index": 91
+    },
+    "whip_left_rise_follow": {
+      "x": 384,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        6,
+        77,
+        92
+      ],
+      "index": 92
+    },
+    "whip_right_side_windup": {
+      "x": 480,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        18,
+        88,
+        92
+      ],
+      "index": 93
+    },
+    "whip_right_side_arc": {
+      "x": 576,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        18,
+        86,
+        92
+      ],
+      "index": 94
+    },
+    "whip_right_side_snap": {
+      "x": 672,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        21,
+        88,
+        92
+      ],
+      "index": 95
+    },
+    "whip_right_side_follow": {
+      "x": 0,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        19,
+        84,
+        92
+      ],
+      "index": 96
+    },
+    "whip_left_overhead_windup": {
+      "x": 96,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        9,
+        86,
+        92
+      ],
+      "index": 97
+    },
+    "whip_left_overhead_snap": {
+      "x": 192,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        21,
+        85,
+        92
+      ],
+      "index": 98
+    },
+    "whip_double_windup": {
+      "x": 288,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        8,
+        84,
+        92
+      ],
+      "index": 99
+    },
+    "whip_double_snap": {
+      "x": 384,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        21,
+        93,
+        92
+      ],
+      "index": 100
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 220
+        },
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 220
+        }
+      ],
+      "loop": true
+    },
+    "walk_forward": {
+      "frames": [
+        {
+          "pose": "advance_1",
+          "duration_ms": 130
+        },
+        {
+          "pose": "advance_2",
+          "duration_ms": 130
+        },
+        {
+          "pose": "advance_3",
+          "duration_ms": 130
+        },
+        {
+          "pose": "advance_4",
+          "duration_ms": 130
+        }
+      ],
+      "loop": true
+    },
+    "walk_backward": {
+      "frames": [
+        {
+          "pose": "retreat_1",
+          "duration_ms": 145
+        },
+        {
+          "pose": "retreat_2",
+          "duration_ms": 145
+        },
+        {
+          "pose": "retreat_3",
+          "duration_ms": 145
+        },
+        {
+          "pose": "retreat_4",
+          "duration_ms": 145
+        }
+      ],
+      "loop": true
+    },
+    "dash": {
+      "frames": [
+        {
+          "pose": "run_5",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_6",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_7",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_8",
+          "duration_ms": 90
+        }
+      ],
+      "loop": true
+    },
+    "crouch_enter": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 55
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        }
+      ],
+      "loop": false
+    },
+    "crouch_idle": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 140
+        }
+      ],
+      "loop": true
+    },
+    "crouch_exit": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 70
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 65
+        }
+      ],
+      "loop": false
+    },
+    "jump_takeoff": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 80
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "jump_air": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 120
+        }
+      ],
+      "loop": true
+    },
+    "jump_land": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 50
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 100
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 80
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "strong_punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 160
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 170
+        }
+      ],
+      "loop": false
+    },
+    "uppercut": {
+      "frames": [
+        {
+          "pose": "uppercut_windup",
+          "duration_ms": 120
+        },
+        {
+          "pose": "uppercut_extend",
+          "duration_ms": 115
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 135
+        }
+      ],
+      "loop": false
+    },
+    "crouch_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_extend",
+          "duration_ms": 95
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 75
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "high_kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "high_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "sweep": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 85
+        },
+        {
+          "pose": "sweep",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 110
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "spin_kick": {
+      "frames": [
+        {
+          "pose": "hook_coil",
+          "duration_ms": 85
+        },
+        {
+          "pose": "hook_back",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_chamber_folded",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_extend",
+          "duration_ms": 150
+        },
+        {
+          "pose": "hook_retract",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_recovery",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false,
+      "display_name_ru": "Урамаваши",
+      "events": [
+        {
+          "frame_index": 3,
+          "event": "spinning_high_hook_kick_window"
+        },
+        {
+          "event": "spin_trail",
+          "frame_index": 3,
+          "effect": "effects/spin-kick-trail/particles.png",
+          "duration_ms": 150
+        }
+      ]
+    },
+    "jump_punch": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "jump_kick": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "block_high": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_low": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_hit": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 70
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 65
+        },
+        {
+          "pose": "block_high",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "block_low_hit": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 60
+        },
+        {
+          "pose": "block_low",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "grab": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 90
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 95
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 60
+        }
+      ],
+      "loop": false
+    },
+    "throw": {
+      "frames": [
+        {
+          "pose": "grab_reach",
+          "duration_ms": 130
+        },
+        {
+          "pose": "throw_turn",
+          "duration_ms": 150
+        },
+        {
+          "pose": "throw_over",
+          "duration_ms": 145
+        },
+        {
+          "pose": "throw_shove",
+          "duration_ms": 125
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 0,
+          "event": "grab",
+          "sound_id": "attack.throw.grab"
+        },
+        {
+          "frame_index": 2,
+          "event": "throw_lift"
+        },
+        {
+          "frame_index": 3,
+          "event": "throw_release",
+          "sound_id": "attack.throw.impact"
+        }
+      ],
+      "paired_override": "paired/manifest.json",
+      "paired_selector": {
+        "attacker_id": "07-ba-tian",
+        "defender_id": "16-mu-dak",
+        "fallback": "synchronized_role_relative_controller"
+      },
+      "role_controller": "combat-motion.mjs",
+      "role_fallback": "synchronized_over_hip_roles",
+      "mirror_basis": "per_pose_relative_to_initial_attacker_facing",
+      "paired_lookup": "paired/manifest.json",
+      "role_pose_basis": {
+        "grab_reach": "initial",
+        "throw_turn": "opposite",
+        "throw_over": "opposite"
+      }
+    },
+    "hit_high": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 130
+        }
+      ],
+      "loop": false
+    },
+    "hit_body": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_low": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "hit_air": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 110
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "knockdown": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 140
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 200
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "grounded": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 300
+        }
+      ],
+      "loop": true,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "get_up": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 100
+        },
+        {
+          "pose": "get_up",
+          "duration_ms": 160
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "dizzy": {
+      "frames": [
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 190
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        }
+      ],
+      "loop": true
+    },
+    "victory": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        },
+        {
+          "pose": "victory",
+          "duration_ms": 450
+        }
+      ],
+      "loop": true
+    },
+    "defeat": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 850
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "jump_back_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 125
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "valid_context": "crossup complete; grounded contact confirmed before rear kick begins",
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "landing_ground_contact"
+        },
+        {
+          "frame_index": 8,
+          "event": "rear_high_kick_window",
+          "hit_region": "rear_high",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "jump_long": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "jump_long_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "jump_long_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "rear_kick_after_landing": {
+      "frames": [
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "rear_high_kick_window",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "super_ready": {
+      "frames": [
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 150
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 150
+        }
+      ],
+      "loop": true
+    },
+    "super_bath_whisks": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        },
+        {
+          "pose": "spec_whisks_appear",
+          "duration_ms": 260
+        },
+        {
+          "pose": "combo_whisks_ready",
+          "duration_ms": 200
+        },
+        {
+          "pose": "whip_right_high_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_right_high_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_high_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_left_rise_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_left_rise_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_left_rise_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_left_rise_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_right_side_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_side_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_right_side_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_side_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_left_overhead_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_left_overhead_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_high_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_right_high_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_right_high_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_high_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_left_rise_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_left_rise_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_left_rise_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_left_rise_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_right_side_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_side_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_right_side_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_side_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_left_overhead_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_left_overhead_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_high_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_right_high_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_right_high_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_right_high_follow",
+          "duration_ms": 125
+        },
+        {
+          "pose": "whip_double_windup",
+          "duration_ms": 110
+        },
+        {
+          "pose": "whip_right_high_arc",
+          "duration_ms": 85
+        },
+        {
+          "pose": "whip_double_snap",
+          "duration_ms": 105
+        },
+        {
+          "pose": "whip_double_snap",
+          "duration_ms": 125
+        },
+        {
+          "pose": "spec_whisks_ready",
+          "duration_ms": 350
+        },
+        {
+          "pose": "spec_recover",
+          "duration_ms": 210
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "prop_appear",
+          "sound_id": "super.activate"
+        },
+        {
+          "frame_index": 3,
+          "event": "whisk_windup",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 1,
+          "hit": false
+        },
+        {
+          "frame_index": 4,
+          "event": "whisk_arc",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 1,
+          "hit": false
+        },
+        {
+          "frame_index": 5,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 1,
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal"
+        },
+        {
+          "frame_index": 6,
+          "event": "whisk_follow_through",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 1,
+          "hit": false
+        },
+        {
+          "frame_index": 7,
+          "event": "whisk_windup",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 2,
+          "hit": false
+        },
+        {
+          "frame_index": 8,
+          "event": "whisk_arc",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 2,
+          "hit": false
+        },
+        {
+          "frame_index": 9,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "head",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 2,
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal"
+        },
+        {
+          "frame_index": 10,
+          "event": "whisk_follow_through",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 2,
+          "hit": false
+        },
+        {
+          "frame_index": 11,
+          "event": "whisk_windup",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 3,
+          "hit": false
+        },
+        {
+          "frame_index": 12,
+          "event": "whisk_arc",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 3,
+          "hit": false
+        },
+        {
+          "frame_index": 13,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "low",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 3,
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody"
+        },
+        {
+          "frame_index": 14,
+          "event": "whisk_follow_through",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 3,
+          "hit": false
+        },
+        {
+          "frame_index": 15,
+          "event": "whisk_windup",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 4,
+          "hit": false
+        },
+        {
+          "frame_index": 16,
+          "event": "whisk_arc",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 4,
+          "hit": false
+        },
+        {
+          "frame_index": 17,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 4,
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead"
+        },
+        {
+          "frame_index": 18,
+          "event": "whisk_follow_through",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 4,
+          "hit": false
+        },
+        {
+          "frame_index": 19,
+          "event": "whisk_windup",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 5,
+          "hit": false
+        },
+        {
+          "frame_index": 20,
+          "event": "whisk_arc",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 5,
+          "hit": false
+        },
+        {
+          "frame_index": 21,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "strong",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 5,
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal"
+        },
+        {
+          "frame_index": 22,
+          "event": "whisk_follow_through",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 5,
+          "hit": false
+        },
+        {
+          "frame_index": 23,
+          "event": "whisk_windup",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 6,
+          "hit": false
+        },
+        {
+          "frame_index": 24,
+          "event": "whisk_arc",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 6,
+          "hit": false
+        },
+        {
+          "frame_index": 25,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "head",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 6,
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal"
+        },
+        {
+          "frame_index": 26,
+          "event": "whisk_follow_through",
+          "whisk_hand": "left",
+          "whisk_arc": "rising_diagonal",
+          "strike_number": 6,
+          "hit": false
+        },
+        {
+          "frame_index": 27,
+          "event": "whisk_windup",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 7,
+          "hit": false
+        },
+        {
+          "frame_index": 28,
+          "event": "whisk_arc",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 7,
+          "hit": false
+        },
+        {
+          "frame_index": 29,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "low",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 7,
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody"
+        },
+        {
+          "frame_index": 30,
+          "event": "whisk_follow_through",
+          "whisk_hand": "right",
+          "whisk_arc": "horizontal_crossbody",
+          "strike_number": 7,
+          "hit": false
+        },
+        {
+          "frame_index": 31,
+          "event": "whisk_windup",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 8,
+          "hit": false
+        },
+        {
+          "frame_index": 32,
+          "event": "whisk_arc",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 8,
+          "hit": false
+        },
+        {
+          "frame_index": 33,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 8,
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead"
+        },
+        {
+          "frame_index": 34,
+          "event": "whisk_follow_through",
+          "whisk_hand": "left",
+          "whisk_arc": "downward_overhead",
+          "strike_number": 8,
+          "hit": false
+        },
+        {
+          "frame_index": 35,
+          "event": "whisk_windup",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 9,
+          "hit": false
+        },
+        {
+          "frame_index": 36,
+          "event": "whisk_arc",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 9,
+          "hit": false
+        },
+        {
+          "frame_index": 37,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "light",
+          "final": false,
+          "knockdown": false,
+          "strike_number": 9,
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal"
+        },
+        {
+          "frame_index": 38,
+          "event": "whisk_follow_through",
+          "whisk_hand": "right",
+          "whisk_arc": "downward_diagonal",
+          "strike_number": 9,
+          "hit": false
+        },
+        {
+          "frame_index": 39,
+          "event": "whisk_windup",
+          "whisk_hand": "both",
+          "whisk_arc": "double_downward",
+          "strike_number": 10,
+          "hit": false
+        },
+        {
+          "frame_index": 40,
+          "event": "whisk_arc",
+          "whisk_hand": "both",
+          "whisk_arc": "double_downward",
+          "strike_number": 10,
+          "hit": false
+        },
+        {
+          "frame_index": 41,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.bao.whisk",
+          "hit_region": "body",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "whisk_contact_below",
+          "strength": "strong",
+          "final": true,
+          "knockdown": true,
+          "strike_number": 10,
+          "whisk_hand": "both",
+          "whisk_arc": "double_downward"
+        },
+        {
+          "frame_index": 42,
+          "event": "whisk_follow_through",
+          "whisk_hand": "both",
+          "whisk_arc": "double_downward",
+          "strike_number": 10,
+          "hit": false
+        },
+        {
+          "frame_index": 43,
+          "event": "steam",
+          "sound_id": "super.bao.steam",
+          "steam_fx": {
+            "frames": [
+              "steam_1",
+              "steam_2",
+              "steam_3",
+              "steam_4"
+            ],
+            "durations_ms": [
+              110,
+              130,
+              170,
+              140
+            ],
+            "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+            "source": "authored steam-v2.webp",
+            "total_ms": 550,
+            "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+          },
+          "steam_origin": "last_whisk_contact_below"
+        },
+        {
+          "frame_index": 44,
+          "event": "prop_hide",
+          "sound_id": "super.end"
+        }
+      ],
+      "loop": false,
+      "display_name_ru": "Банный день",
+      "steam_rule": {
+        "frames": [
+          "steam_1",
+          "steam_2",
+          "steam_3",
+          "steam_4"
+        ],
+        "durations_ms": [
+          110,
+          130,
+          170,
+          140
+        ],
+        "anchor_mode": "contact point, 6 logical pixels below leaf bundle; puff expands upward from base",
+        "source": "authored steam-v2.webp",
+        "total_ms": 550,
+        "repeat": "spawn one at each whisk strike, independent overlapping instances, fade and dissipate"
+      },
+      "notes": "Ten alternating genuine whipping arcs, broad windup→arc→snap→follow-through. Steam originates below leaf bundle on each actual snap. Final double broad down-sweep, non-graphic. Normal and paired animations unchanged."
+    }
+  },
+  "notes": "Distinct original 4x4 basic and advanced action sheets, 4x2 hip throw/somersault sheet and 4x2 hero-specific super sheet. Idle uses canonical sprite. Direction-aware fall poses are horizontal mirrors of approved outward fall. Some shared timing aliases reuse authored poses; no fabricated intermediate motion. Source art preserved in design/animation-sources/07-ba-tian. Runtime physics and coordinated defender choreography outside atlas. Revised independently authored fast sprint cycle with forward lean and alternated compression/extension; existing approved actions and canonical standing appearance retained. Revised independently authored forward, backward and fast running cycles. Extended 5.56-second whisk special with ten contact events plus four-stage actual RGBA steam effect generated separately; source character idle and other actions retained.",
+  "props": {
+    "steam_1": {
+      "file": "props/steam_1.png",
+      "render_size": [
+        48,
+        48
+      ],
+      "anchor": [
+        24,
+        44
+      ],
+      "type": "whisk_contact_steam"
+    },
+    "steam_2": {
+      "file": "props/steam_2.png",
+      "render_size": [
+        48,
+        48
+      ],
+      "anchor": [
+        24,
+        44
+      ],
+      "type": "whisk_contact_steam"
+    },
+    "steam_3": {
+      "file": "props/steam_3.png",
+      "render_size": [
+        48,
+        48
+      ],
+      "anchor": [
+        24,
+        44
+      ],
+      "type": "whisk_contact_steam"
+    },
+    "steam_4": {
+      "file": "props/steam_4.png",
+      "render_size": [
+        48,
+        48
+      ],
+      "anchor": [
+        24,
+        44
+      ],
+      "type": "whisk_contact_steam"
+    }
+  },
+  "source_sheets": [
+    "../../../../design/animation-sources/07-ba-tian/super-whisk-arcs.webp"
+  ],
+  "whisk_revision": "Sixteen authored poses with bent-elbow broad diagonal, rising, horizontal, overhead and double sweeping motions, no direct thrust. Retained steam FX assets and ten explicit contact events.",
+  "motion_profile": "../motion-profile.json",
+  "motion_controller": "../combat-motion.mjs",
+  "flip_pose_overrides": {
+    "flip_three_quarter": {
+      "pose": "flip_quarter",
+      "basis": "opposite"
+    }
+  }
+}

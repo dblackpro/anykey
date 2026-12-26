@@ -1,0 +1,2603 @@
+{
+  "schema_version": 1,
+  "source_facing": "right",
+  "atlas": "atlas.png",
+  "frame_size": [
+    96,
+    96
+  ],
+  "anchor": [
+    48,
+    92
+  ],
+  "source_static": "../../sprites/06-di-mon.png",
+  "pixel_art": true,
+  "render_filter": "nearest",
+  "direction_rules": {
+    "normal_pose": "mirror horizontally when facing differs from source_facing",
+    "locomotion": {
+      "forward": "velocity in current facing direction: walk_forward",
+      "backward": "velocity opposite current facing direction: walk_backward; do not mirror just because velocity changes",
+      "running_away": "turn to travel direction, then dash; backpedal is separate"
+    },
+    "fall": {
+      "choose": "head_left if fighter is left of opponent, head_right if right of opponent; freeze at knockdown until recovery",
+      "variants": {
+        "fall": {
+          "left": "fall_head_left",
+          "right": "fall_head_right"
+        },
+        "knocked_down": {
+          "left": "knocked_down_head_left",
+          "right": "knocked_down_head_right"
+        }
+      },
+      "mirror_variant": false,
+      "tie": "use last non-zero relative side"
+    },
+    "crossup": {
+      "allow_airborne_crossing": true,
+      "facing": "maintain acting fighter facing through current move; allow turn only after appropriate turn/input/recovery",
+      "back_hit": "front/back is evaluated using defender facing and attacker position, not selected team or screen side; a rear attack is not a frontal block"
+    },
+    "mirror_all_actions": "mirror x around anchor whenever facing is opposite source; opposite-facing rear kick remains rear after mirroring. For paired throw select correct attacker/defender roles before mirroring entire pair."
+  },
+  "render_order": {
+    "active_attacker": "front",
+    "defender": "behind_attacker",
+    "tie": "stable_order",
+    "scope": "during attack/contact; independent of team, side and facing"
+  },
+  "jump_rules": {
+    "short": "jump_takeoff / jump_air / jump_land: upright, mainly vertical",
+    "long": "jump_long: complete forward somersault in air then land",
+    "crossup": "jump_long followed by grounded rear_kick_after_landing; jump_back_kick composite includes confirmed landing before attack. Never trigger rear hit window in air.",
+    "attack": "jump_long_punch / jump_long_kick attack in late air; rear kick ONLY after landing and before turning"
+  },
+  "fighter_id": "06-di-mon",
+  "atlas_size": [
+    768,
+    960
+  ],
+  "status": "animation_keyframes_v8_dim_review",
+  "poses": {
+    "idle_base": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        76,
+        92
+      ],
+      "index": 0
+    },
+    "idle_breathe": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        76,
+        92
+      ],
+      "index": 1
+    },
+    "walk_contact_a": {
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        82,
+        92
+      ],
+      "index": 2
+    },
+    "walk_pass": {
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        4,
+        75,
+        92
+      ],
+      "index": 3
+    },
+    "retreat_1": {
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        70,
+        92
+      ],
+      "index": 4
+    },
+    "crouch": {
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        22,
+        80,
+        92
+      ],
+      "index": 5
+    },
+    "jump_tuck": {
+      "x": 576,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        15,
+        76,
+        92
+      ],
+      "index": 6
+    },
+    "punch_windup": {
+      "x": 672,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        6,
+        81,
+        92
+      ],
+      "index": 7
+    },
+    "punch_extend": {
+      "x": 0,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        6,
+        95,
+        92
+      ],
+      "index": 8
+    },
+    "kick_windup": {
+      "x": 96,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        5,
+        79,
+        92
+      ],
+      "index": 9
+    },
+    "kick_extend": {
+      "x": 192,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        5,
+        95,
+        92
+      ],
+      "index": 10
+    },
+    "block_high": {
+      "x": 288,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        8,
+        79,
+        92
+      ],
+      "index": 11
+    },
+    "block_low": {
+      "x": 384,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        25,
+        79,
+        92
+      ],
+      "index": 12
+    },
+    "hit_recoil": {
+      "x": 480,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        7,
+        77,
+        92
+      ],
+      "index": 13
+    },
+    "fall": {
+      "x": 576,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        23,
+        89,
+        92
+      ],
+      "index": 14
+    },
+    "knocked_down": {
+      "x": 672,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        64,
+        95,
+        92
+      ],
+      "index": 15
+    },
+    "victory": {
+      "x": 0,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        7,
+        81,
+        92
+      ],
+      "index": 16
+    },
+    "uppercut_extend": {
+      "x": 96,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        76,
+        92
+      ],
+      "index": 17
+    },
+    "high_kick": {
+      "x": 192,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        95,
+        92
+      ],
+      "index": 18
+    },
+    "sweep": {
+      "x": 288,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        23,
+        85,
+        92
+      ],
+      "index": 19
+    },
+    "crouch_punch": {
+      "x": 384,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        26,
+        95,
+        92
+      ],
+      "index": 20
+    },
+    "spin_kick": {
+      "x": 480,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        95,
+        92
+      ],
+      "index": 21
+    },
+    "air_punch": {
+      "x": 576,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        15,
+        95,
+        92
+      ],
+      "index": 22
+    },
+    "air_kick": {
+      "x": 672,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        20,
+        95,
+        92
+      ],
+      "index": 23
+    },
+    "grab_reach": {
+      "x": 0,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        8,
+        95,
+        92
+      ],
+      "index": 24
+    },
+    "throw_shove": {
+      "x": 96,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        7,
+        95,
+        92
+      ],
+      "index": 25
+    },
+    "dizzy": {
+      "x": 192,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        4,
+        80,
+        92
+      ],
+      "index": 26
+    },
+    "get_up": {
+      "x": 288,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        23,
+        86,
+        92
+      ],
+      "index": 27
+    },
+    "dash_pose": {
+      "x": 384,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        9,
+        95,
+        92
+      ],
+      "index": 28
+    },
+    "retreat_3": {
+      "x": 480,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        78,
+        92
+      ],
+      "index": 29
+    },
+    "back_kick_extend": {
+      "x": 576,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        4,
+        84,
+        92
+      ],
+      "index": 30,
+      "grounded": true
+    },
+    "flip_prepare": {
+      "x": 672,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        19,
+        81,
+        92
+      ],
+      "index": 31
+    },
+    "flip_inverted_B": {
+      "x": 0,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        12,
+        84,
+        84
+      ],
+      "index": 32,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "throw_turn": {
+      "x": 96,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        6,
+        78,
+        92
+      ],
+      "index": 33
+    },
+    "throw_over": {
+      "x": 192,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        10,
+        95,
+        92
+      ],
+      "index": 34
+    },
+    "flip_tuck": {
+      "x": 288,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        14,
+        73,
+        82
+      ],
+      "index": 35,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_quarter": {
+      "x": 384,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        25,
+        82,
+        70
+      ],
+      "index": 36,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_inverted": {
+      "x": 480,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        13,
+        72,
+        84
+      ],
+      "index": 37,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "flip_three_quarter": {
+      "x": 576,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        16,
+        77,
+        80
+      ],
+      "index": 38,
+      "rotation_center": [
+        48,
+        48
+      ]
+    },
+    "hook_back": {
+      "x": 672,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        89,
+        92
+      ],
+      "index": 39
+    },
+    "hook_recovery": {
+      "x": 0,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        76,
+        92
+      ],
+      "index": 40
+    },
+    "spec_laptop": {
+      "x": 96,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        85,
+        92
+      ],
+      "index": 41
+    },
+    "spec_typing_1": {
+      "x": 192,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        85,
+        92
+      ],
+      "index": 42
+    },
+    "spec_typing_2": {
+      "x": 288,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        85,
+        92
+      ],
+      "index": 43
+    },
+    "spec_command": {
+      "x": 384,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        86,
+        92
+      ],
+      "index": 44
+    },
+    "spec_open_palm": {
+      "x": 480,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        92,
+        92
+      ],
+      "index": 45
+    },
+    "spec_point": {
+      "x": 576,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        94,
+        92
+      ],
+      "index": 46
+    },
+    "spec_close_laptop": {
+      "x": 672,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        77,
+        92
+      ],
+      "index": 47
+    },
+    "spec_recover": {
+      "x": 0,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        4,
+        78,
+        92
+      ],
+      "index": 48
+    },
+    "walk_contact_b": {
+      "x": 96,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        10,
+        87,
+        92
+      ],
+      "index": 49
+    },
+    "uppercut_windup": {
+      "x": 192,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        6,
+        81,
+        92
+      ],
+      "index": 50
+    },
+    "advance_1": {
+      "x": 288,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        82,
+        92
+      ],
+      "index": 51
+    },
+    "advance_2": {
+      "x": 384,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        4,
+        75,
+        92
+      ],
+      "index": 52
+    },
+    "advance_3": {
+      "x": 480,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        10,
+        87,
+        92
+      ],
+      "index": 53
+    },
+    "advance_4": {
+      "x": 576,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        4,
+        75,
+        92
+      ],
+      "index": 54
+    },
+    "retreat_2": {
+      "x": 672,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        4,
+        75,
+        92
+      ],
+      "index": 55
+    },
+    "retreat_4": {
+      "x": 0,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        4,
+        70,
+        92
+      ],
+      "index": 56
+    },
+    "back_kick_windup": {
+      "x": 96,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        5,
+        79,
+        92
+      ],
+      "index": 57,
+      "grounded": true
+    },
+    "hook_coil": {
+      "x": 192,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        19,
+        81,
+        92
+      ],
+      "index": 58
+    },
+    "hook_chamber_folded": {
+      "x": 288,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        5,
+        79,
+        92
+      ],
+      "index": 59
+    },
+    "hook_extend": {
+      "x": 384,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        5,
+        95,
+        92
+      ],
+      "index": 60
+    },
+    "hook_retract": {
+      "x": 480,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        4,
+        76,
+        92
+      ],
+      "index": 61
+    },
+    "fall_head_left": {
+      "x": 576,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        23,
+        89,
+        92
+      ],
+      "index": 62,
+      "head_direction": "left"
+    },
+    "knocked_down_head_left": {
+      "x": 672,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        64,
+        95,
+        92
+      ],
+      "index": 63,
+      "head_direction": "left"
+    },
+    "hit_low": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        22,
+        80,
+        92
+      ],
+      "index": 64
+    },
+    "hit_air": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        23,
+        89,
+        92
+      ],
+      "index": 65
+    },
+    "defeated_sit": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        23,
+        86,
+        92
+      ],
+      "index": 66
+    },
+    "fall_head_right": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        23,
+        95,
+        92
+      ],
+      "index": 67,
+      "head_direction": "right"
+    },
+    "knocked_down_head_right": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        1,
+        64,
+        95,
+        92
+      ],
+      "index": 68,
+      "head_direction": "right"
+    },
+    "run_1": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 69,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        32,
+        7,
+        95,
+        92
+      ]
+    },
+    "run_2": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 70,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        6,
+        78,
+        92
+      ]
+    },
+    "run_3": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "index": 71,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        6,
+        95,
+        92
+      ]
+    },
+    "run_4": {
+      "x": 0,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 72,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        27,
+        6,
+        73,
+        92
+      ]
+    },
+    "run_5": {
+      "x": 96,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 73,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        9,
+        95,
+        92
+      ]
+    },
+    "run_6": {
+      "x": 192,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 74,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        30,
+        9,
+        87,
+        92
+      ]
+    },
+    "run_7": {
+      "x": 288,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 75,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        9,
+        95,
+        92
+      ]
+    },
+    "run_8": {
+      "x": 384,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "index": 76,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        27,
+        11,
+        86,
+        92
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 220
+        },
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 220
+        }
+      ],
+      "loop": true
+    },
+    "walk_forward": {
+      "frames": [
+        {
+          "pose": "advance_1",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_2",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_3",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_4",
+          "duration_ms": 100
+        }
+      ],
+      "loop": true
+    },
+    "walk_backward": {
+      "frames": [
+        {
+          "pose": "retreat_1",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_2",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_3",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_4",
+          "duration_ms": 115
+        }
+      ],
+      "loop": true
+    },
+    "dash": {
+      "frames": [
+        {
+          "pose": "run_5",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_6",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_7",
+          "duration_ms": 90
+        },
+        {
+          "pose": "run_8",
+          "duration_ms": 90
+        }
+      ],
+      "loop": true
+    },
+    "crouch_enter": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 55
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        }
+      ],
+      "loop": false
+    },
+    "crouch_idle": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 140
+        }
+      ],
+      "loop": true
+    },
+    "crouch_exit": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 70
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 65
+        }
+      ],
+      "loop": false
+    },
+    "jump_takeoff": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 80
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "jump_air": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 120
+        }
+      ],
+      "loop": true
+    },
+    "jump_land": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 50
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 100
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 80
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "strong_punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 160
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 170
+        }
+      ],
+      "loop": false
+    },
+    "uppercut": {
+      "frames": [
+        {
+          "pose": "uppercut_windup",
+          "duration_ms": 120
+        },
+        {
+          "pose": "uppercut_extend",
+          "duration_ms": 115
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 135
+        }
+      ],
+      "loop": false
+    },
+    "crouch_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    },
+    "kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_extend",
+          "duration_ms": 95
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 75
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "high_kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "high_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "sweep": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 85
+        },
+        {
+          "pose": "sweep",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 110
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "spin_kick": {
+      "frames": [
+        {
+          "pose": "hook_coil",
+          "duration_ms": 85
+        },
+        {
+          "pose": "hook_back",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_chamber_folded",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_extend",
+          "duration_ms": 150
+        },
+        {
+          "pose": "hook_retract",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_recovery",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false,
+      "display_name_ru": "Урамаваши",
+      "events": [
+        {
+          "frame_index": 3,
+          "event": "spinning_high_hook_kick_window"
+        }
+      ],
+      "baked_effects": [
+        "spin_kick_trail"
+      ]
+    },
+    "jump_punch": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "jump_kick": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false
+    },
+    "block_high": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_low": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_hit": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 70
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 65
+        },
+        {
+          "pose": "block_high",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "block_low_hit": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 60
+        },
+        {
+          "pose": "block_low",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "grab": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 90
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 95
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 60
+        }
+      ],
+      "loop": false
+    },
+    "throw": {
+      "frames": [
+        {
+          "pose": "grab_reach",
+          "duration_ms": 130
+        },
+        {
+          "pose": "throw_turn",
+          "duration_ms": 150
+        },
+        {
+          "pose": "throw_over",
+          "duration_ms": 145
+        },
+        {
+          "pose": "throw_shove",
+          "duration_ms": 125
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 0,
+          "event": "grab",
+          "sound_id": "attack.throw.grab"
+        },
+        {
+          "frame_index": 2,
+          "event": "throw_lift"
+        },
+        {
+          "frame_index": 3,
+          "event": "throw_release",
+          "sound_id": "attack.throw.impact"
+        }
+      ],
+      "role_pose_basis": {
+        "grab_reach": "initial",
+        "throw_turn": "opposite",
+        "throw_over": "opposite"
+      },
+      "role_controller": "combat-motion.mjs",
+      "role_fallback": "synchronized_over_hip_roles",
+      "mirror_basis": "per_pose_relative_to_initial_attacker_facing",
+      "paired_lookup": "paired/manifest.json",
+      "paired_override": "paired/manifest.json",
+      "paired_selector": {
+        "attacker_id": "06-di-mon",
+        "defender_id": "16-mu-dak",
+        "fallback": "synchronized_role_relative_controller"
+      }
+    },
+    "hit_high": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 130
+        }
+      ],
+      "loop": false
+    },
+    "hit_body": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_low": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "hit_air": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 110
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "knockdown": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 140
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 200
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "grounded": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 300
+        }
+      ],
+      "loop": true,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "get_up": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 100
+        },
+        {
+          "pose": "get_up",
+          "duration_ms": 160
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "dizzy": {
+      "frames": [
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 190
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        }
+      ],
+      "loop": true
+    },
+    "victory": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        },
+        {
+          "pose": "victory",
+          "duration_ms": 450
+        }
+      ],
+      "loop": true
+    },
+    "defeat": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 850
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "jump_back_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 125
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "valid_context": "crossup complete; grounded contact confirmed before rear kick begins",
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "landing_ground_contact"
+        },
+        {
+          "frame_index": 8,
+          "event": "rear_high_kick_window",
+          "hit_region": "rear_high",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "jump_long": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "jump_long_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "jump_long_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        }
+      ]
+    },
+    "rear_kick_after_landing": {
+      "frames": [
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "rear_high_kick_window",
+          "requires_grounded": true
+        }
+      ]
+    },
+    "super_ready": {
+      "frames": [
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 150
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 150
+        }
+      ],
+      "loop": true
+    },
+    "super_digital_double": {
+      "display_name_ru": "Цифровой двойник",
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        },
+        {
+          "pose": "spec_laptop",
+          "duration_ms": 210
+        },
+        {
+          "pose": "spec_typing_1",
+          "duration_ms": 170
+        },
+        {
+          "pose": "spec_typing_2",
+          "duration_ms": 170
+        },
+        {
+          "pose": "spec_typing_1",
+          "duration_ms": 160
+        },
+        {
+          "pose": "spec_typing_2",
+          "duration_ms": 180
+        },
+        {
+          "pose": "spec_command",
+          "duration_ms": 320
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 260
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_command",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_command",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_point",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_command",
+          "duration_ms": 220
+        },
+        {
+          "pose": "spec_command",
+          "duration_ms": 190
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 260
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 250
+        },
+        {
+          "pose": "spec_open_palm",
+          "duration_ms": 400
+        },
+        {
+          "pose": "spec_close_laptop",
+          "duration_ms": 300
+        },
+        {
+          "pose": "spec_recover",
+          "duration_ms": 200
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "prop_appear",
+          "sound_id": "super.activate"
+        },
+        {
+          "frame_index": 2,
+          "event": "typing",
+          "sound_id": "super.di_mon.typing"
+        },
+        {
+          "frame_index": 4,
+          "event": "typing",
+          "sound_id": "super.di_mon.typing"
+        },
+        {
+          "frame_index": 6,
+          "event": "clone_spawn",
+          "sound_id": "super.di_mon.clone_spawn",
+          "clone": "opponent",
+          "visual": "cyan code/pixel duplicate of opponent"
+        },
+        {
+          "frame_index": 9,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "punch",
+          "attack_clip": "punch",
+          "clone_pose": "punch_extend",
+          "hit_region": "body",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 11,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "kick",
+          "attack_clip": "kick",
+          "clone_pose": "kick_extend",
+          "hit_region": "body",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 13,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "strong_punch",
+          "attack_clip": "strong_punch",
+          "clone_pose": "punch_extend",
+          "hit_region": "body",
+          "strength": "strong",
+          "final": false
+        },
+        {
+          "frame_index": 15,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "high_kick",
+          "attack_clip": "high_kick",
+          "clone_pose": "high_kick",
+          "hit_region": "head",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 17,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "uppercut",
+          "attack_clip": "uppercut",
+          "clone_pose": "uppercut_extend",
+          "hit_region": "head",
+          "strength": "strong",
+          "final": false
+        },
+        {
+          "frame_index": 19,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "sweep",
+          "attack_clip": "sweep",
+          "clone_pose": "sweep",
+          "hit_region": "low",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 21,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "crouch_punch",
+          "attack_clip": "crouch_punch",
+          "clone_pose": "crouch_punch",
+          "hit_region": "body",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 23,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "kick",
+          "attack_clip": "kick",
+          "clone_pose": "kick_extend",
+          "hit_region": "body",
+          "strength": "light",
+          "final": false
+        },
+        {
+          "frame_index": 25,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "strong_punch",
+          "attack_clip": "strong_punch",
+          "clone_pose": "punch_extend",
+          "hit_region": "body",
+          "strength": "strong",
+          "final": false
+        },
+        {
+          "frame_index": 27,
+          "event": "hit_window",
+          "hit": true,
+          "sound_id": "super.di_mon.clone_hit",
+          "attacker": "clone",
+          "clone_attack": "spin_kick",
+          "attack_clip": "spin_kick",
+          "clone_pose": "hook_extend",
+          "hit_region": "head",
+          "strength": "strong",
+          "final": true
+        },
+        {
+          "frame_index": 28,
+          "event": "clone_dissolve",
+          "sound_id": "super.di_mon.clone_dissolve"
+        },
+        {
+          "frame_index": 29,
+          "event": "prop_hide",
+          "sound_id": "super.end"
+        }
+      ],
+      "clone_rule": {
+        "source": "current opponent sprite atlas",
+        "render": "cyan code shimmer, mirror to face opponent, no alternate identity",
+        "motion": "spawn beside opponent; clone uses each event clone_attack / clone_pose, phase windup then timed strike then recovery; dissolve into pixels",
+        "hero_anchor": "leave original actor on own side operating laptop",
+        "contact": "silhouette contact is against defender for clone, not hero. Each clone_attack is a key from opponent own animation manifest.",
+        "hit_duration_ms": 190
+      }
+    }
+  },
+  "notes": "Distinct original 4x4 basic and advanced action sheets, 4x2 hip throw/somersault sheet and 4x2 hero-specific super sheet. Idle uses canonical sprite. Direction-aware fall poses are horizontal mirrors of approved outward fall. Some shared timing aliases reuse authored poses; no fabricated intermediate motion. Source art preserved in design/animation-sources/06-di-mon. Runtime physics and coordinated defender choreography outside atlas. Revised independently authored sprint cycle; accepted hook_extend arc preserved pixel-for-pixel. Clone extends 4.78 seconds with ten individual alternating attacks and remains separate from the laptop hero. Disconnected white heel motion streaks removed from retreat_3; actual connected shoe pixels retained.",
+  "flip_pose_overrides": {
+    "flip_three_quarter": {
+      "pose": "flip_quarter",
+      "basis": "opposite"
+    }
+  },
+  "motion_profile": "../motion-profile.json",
+  "motion_controller": "../combat-motion.mjs"
+}

@@ -1,0 +1,277 @@
+{
+  "fighter_id": "training-dummy",
+  "source_facing": "left",
+  "atlas": "atlas.png",
+  "frame_size": [
+    160,
+    96
+  ],
+  "anchor": [
+    60,
+    92
+  ],
+  "poses": {
+    "idle_base": {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        35,
+        2,
+        86,
+        93
+      ]
+    },
+    "recoil_light": {
+      "x": 160,
+      "y": 0,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        35,
+        2,
+        88,
+        93
+      ]
+    },
+    "recoil_high": {
+      "x": 320,
+      "y": 0,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        35,
+        3,
+        90,
+        93
+      ]
+    },
+    "recoil_low": {
+      "x": 0,
+      "y": 96,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        35,
+        1,
+        94,
+        93
+      ]
+    },
+    "tilt_1": {
+      "x": 160,
+      "y": 96,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        36,
+        2,
+        106,
+        93
+      ]
+    },
+    "tilt_2": {
+      "x": 320,
+      "y": 96,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        42,
+        18,
+        132,
+        93
+      ]
+    },
+    "down": {
+      "x": 0,
+      "y": 192,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        51,
+        40,
+        143,
+        93
+      ]
+    },
+    "recover_1": {
+      "x": 160,
+      "y": 192,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        41,
+        16,
+        130,
+        93
+      ]
+    },
+    "recover_2": {
+      "x": 320,
+      "y": 192,
+      "w": 160,
+      "h": 96,
+      "anchor": [
+        60,
+        92
+      ],
+      "alpha_bounds": [
+        35,
+        0,
+        99,
+        93
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 500
+        }
+      ],
+      "loop": true
+    },
+    "hit_high": {
+      "frames": [
+        {
+          "pose": "recoil_high",
+          "duration_ms": 115
+        },
+        {
+          "pose": "recoil_light",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "hit_body": {
+      "frames": [
+        {
+          "pose": "recoil_light",
+          "duration_ms": 145
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_low": {
+      "frames": [
+        {
+          "pose": "recoil_low",
+          "duration_ms": 140
+        },
+        {
+          "pose": "recoil_light",
+          "duration_ms": 90
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_air": {
+      "frames": [
+        {
+          "pose": "recoil_high",
+          "duration_ms": 160
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "knockdown": {
+      "frames": [
+        {
+          "pose": "tilt_1",
+          "duration_ms": 100
+        },
+        {
+          "pose": "tilt_2",
+          "duration_ms": 115
+        },
+        {
+          "pose": "down",
+          "duration_ms": 800
+        }
+      ],
+      "loop": false
+    },
+    "grounded": {
+      "frames": [
+        {
+          "pose": "down",
+          "duration_ms": 800
+        }
+      ],
+      "loop": false
+    },
+    "get_up": {
+      "frames": [
+        {
+          "pose": "down",
+          "duration_ms": 100
+        },
+        {
+          "pose": "recover_1",
+          "duration_ms": 180
+        },
+        {
+          "pose": "recover_2",
+          "duration_ms": 150
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false
+    }
+  }
+}

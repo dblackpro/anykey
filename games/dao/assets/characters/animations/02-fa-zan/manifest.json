@@ -1,0 +1,3641 @@
+{
+  "schema_version": 1,
+  "source_facing": "right",
+  "atlas": "atlas.png",
+  "frame_size": [
+    96,
+    96
+  ],
+  "anchor": [
+    48,
+    92
+  ],
+  "pixel_art": true,
+  "render_filter": "nearest",
+  "direction_rules": {
+    "normal_pose": "mirror horizontally when facing differs from source_facing",
+    "locomotion": {
+      "forward": "velocity in current facing direction: walk_forward",
+      "backward": "velocity opposite current facing direction: walk_backward; do not mirror just because velocity changes",
+      "running_away": "turn to travel direction, then dash; backpedal is separate"
+    },
+    "fall": {
+      "choose": "head_left if fighter is left of opponent, head_right if right of opponent; freeze at knockdown until recovery",
+      "variants": {
+        "fall": {
+          "left": "fall_head_left",
+          "right": "fall_head_right"
+        },
+        "knocked_down": {
+          "left": "knocked_down_head_left",
+          "right": "knocked_down_head_right"
+        }
+      },
+      "mirror_variant": false,
+      "tie": "use last non-zero relative side"
+    },
+    "crossup": {
+      "allow_airborne_crossing": true,
+      "facing": "maintain acting fighter facing through current move; allow turn only after appropriate turn/input/recovery",
+      "back_hit": "front/back is evaluated using defender facing and attacker position, not selected team or screen side; a rear attack is not a frontal block"
+    },
+    "mirror_all_actions": "mirror x around anchor whenever facing is opposite source; opposite-facing rear kick remains rear after mirroring. For paired throw select correct attacker/defender roles before mirroring entire pair."
+  },
+  "render_order": {
+    "active_attacker": "front",
+    "defender": "behind_attacker",
+    "tie": "stable_order",
+    "scope": "during attack/contact; independent of team, side and facing"
+  },
+  "jump_rules": {
+    "short": "jump_takeoff / jump_air / jump_land: upright, mainly vertical",
+    "long": "jump_long: complete forward somersault in air then land",
+    "crossup": "jump_long followed by grounded rear_kick_after_landing; jump_back_kick composite includes confirmed landing before attack. Never trigger rear hit window in air.",
+    "attack": "jump_long_punch / jump_long_kick attack in late air; rear kick ONLY after landing and before turning"
+  },
+  "fighter_id": "02-fa-zan",
+  "source_static": "../../sprites/02-fa-zan.png",
+  "status": "animation_keyframes_v7_roster",
+  "notes": "Actual generated pose sheets, individually extracted to transparent 96x96. Source static retained exactly for idle. Shared v6 timing; falling mirrored explicitly. Distinct directional backpedal. Some cyclic poses reuse keyframes. Sprite poses plus timeline physics, not a fully playable engine.",
+  "source_sheets": [
+    "../../../../design/animation-sources/02-fa-zan/common.webp",
+    "../../../../design/animation-sources/02-fa-zan/advanced.webp",
+    "../../../../design/animation-sources/02-fa-zan/special.webp",
+    "../../../../design/animation-sources/throw-heroes-234.png",
+    "../../../../design/animation-sources/run-heroes-234.webp",
+    "../../../../design/animation-sources/02-fa-zan/super-nine-wave-growth.webp",
+    "../../../../design/animation-sources/02-fa-zan/super-nine-wave-roll.webp",
+    "../../../../design/animation-sources/02-fa-zan/super-nine-wave-props.webp",
+    "../../../../design/animation-sources/02-fa-zan/super-nine-wave-reach.webp",
+    "../../../../design/animation-sources/02-fa-zan/super-nine-wave-white-labels.webp"
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 220
+        },
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 220
+        }
+      ],
+      "loop": true
+    },
+    "walk_forward": {
+      "frames": [
+        {
+          "pose": "walk_contact_a",
+          "duration_ms": 100
+        },
+        {
+          "pose": "walk_pass",
+          "duration_ms": 100
+        },
+        {
+          "pose": "advance_3",
+          "duration_ms": 100
+        },
+        {
+          "pose": "walk_pass",
+          "duration_ms": 100
+        }
+      ],
+      "loop": true
+    },
+    "walk_backward": {
+      "frames": [
+        {
+          "pose": "retreat_1",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_2",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_3",
+          "duration_ms": 115
+        },
+        {
+          "pose": "retreat_2",
+          "duration_ms": 115
+        }
+      ],
+      "loop": true
+    },
+    "dash": {
+      "frames": [
+        {
+          "pose": "run_1",
+          "duration_ms": 75
+        },
+        {
+          "pose": "run_2",
+          "duration_ms": 75
+        },
+        {
+          "pose": "run_3",
+          "duration_ms": 75
+        },
+        {
+          "pose": "run_4",
+          "duration_ms": 75
+        }
+      ],
+      "loop": true
+    },
+    "crouch_enter": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 55
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        }
+      ],
+      "loop": false
+    },
+    "crouch_idle": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 140
+        }
+      ],
+      "loop": true
+    },
+    "crouch_exit": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 70
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 65
+        }
+      ],
+      "loop": false
+    },
+    "jump_takeoff": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 80
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "jump_air": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 120
+        }
+      ],
+      "loop": true
+    },
+    "jump_land": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 50
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 100
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 80
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.punch.light.hit.v1"
+        }
+      ]
+    },
+    "strong_punch": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 160
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "punch_extend",
+          "duration_ms": 90
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 170
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.punch.heavy.hit.v1"
+        }
+      ]
+    },
+    "uppercut": {
+      "frames": [
+        {
+          "pose": "uppercut_windup",
+          "duration_ms": 120
+        },
+        {
+          "pose": "uppercut_extend",
+          "duration_ms": 115
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 135
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "head",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.uppercut.hit"
+        }
+      ]
+    },
+    "crouch_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.punch.light.hit.v2"
+        }
+      ]
+    },
+    "kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_extend",
+          "duration_ms": 95
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 75
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.kick.body.hit.v1"
+        }
+      ]
+    },
+    "high_kick": {
+      "frames": [
+        {
+          "pose": "kick_windup",
+          "duration_ms": 115
+        },
+        {
+          "pose": "high_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "head",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.kick.head.hit"
+        }
+      ]
+    },
+    "sweep": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 85
+        },
+        {
+          "pose": "sweep",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 110
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "low",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.sweep.hit"
+        }
+      ]
+    },
+    "spin_kick": {
+      "frames": [
+        {
+          "pose": "hook_coil",
+          "duration_ms": 85
+        },
+        {
+          "pose": "hook_back",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_chamber_folded",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_extend",
+          "duration_ms": 150
+        },
+        {
+          "pose": "hook_retract",
+          "duration_ms": 110
+        },
+        {
+          "pose": "hook_recovery",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false,
+      "display_name_ru": "Урамаваши",
+      "events": [
+        {
+          "frame_index": 3,
+          "event": "spinning_high_hook_kick_window"
+        },
+        {
+          "frame_index": 3,
+          "event": "hit_window",
+          "hit_region": "head",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.kick.head.hit"
+        },
+        {
+          "event": "spin_trail",
+          "frame_index": 3,
+          "effect": "effects/spin-kick-trail/particles.png",
+          "duration_ms": 150
+        }
+      ]
+    },
+    "jump_punch": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.punch.heavy.hit.v2"
+        }
+      ]
+    },
+    "jump_kick": {
+      "frames": [
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 75
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 85
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.kick.body.hit.v2"
+        }
+      ]
+    },
+    "block_high": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_low": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 125
+        }
+      ],
+      "loop": true
+    },
+    "block_hit": {
+      "frames": [
+        {
+          "pose": "block_high",
+          "duration_ms": 70
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 65
+        },
+        {
+          "pose": "block_high",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "block_low_hit": {
+      "frames": [
+        {
+          "pose": "block_low",
+          "duration_ms": 75
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 60
+        },
+        {
+          "pose": "block_low",
+          "duration_ms": 80
+        }
+      ],
+      "loop": false
+    },
+    "grab": {
+      "frames": [
+        {
+          "pose": "punch_windup",
+          "duration_ms": 90
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 95
+        },
+        {
+          "pose": "grab_reach",
+          "duration_ms": 60
+        }
+      ],
+      "loop": false
+    },
+    "throw": {
+      "frames": [
+        {
+          "pose": "grab_reach",
+          "duration_ms": 120
+        },
+        {
+          "pose": "throw_turn",
+          "duration_ms": 150
+        },
+        {
+          "pose": "throw_over",
+          "duration_ms": 140
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 0,
+          "event": "grab",
+          "sound_id": "attack.throw.grab"
+        },
+        {
+          "frame_index": 2,
+          "event": "hit",
+          "strength": "strong",
+          "knockdown": true,
+          "sound_id": "attack.throw.impact"
+        }
+      ],
+      "paired_override": "paired/manifest.json",
+      "paired_selector": {
+        "attacker_id": "02-fa-zan",
+        "defender_id": "16-mu-dak",
+        "fallback": "synchronized_role_relative_controller"
+      },
+      "role_controller": "combat-motion.mjs",
+      "role_fallback": "synchronized_over_hip_roles",
+      "mirror_basis": "per_pose_relative_to_initial_attacker_facing",
+      "paired_lookup": "paired/manifest.json",
+      "role_pose_basis": {
+        "grab_reach": "initial",
+        "throw_turn": "opposite",
+        "throw_over": "opposite"
+      }
+    },
+    "hit_high": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 130
+        }
+      ],
+      "loop": false
+    },
+    "hit_body": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 130
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 100
+        }
+      ],
+      "loop": false
+    },
+    "hit_low": {
+      "frames": [
+        {
+          "pose": "hit_low",
+          "duration_ms": 120
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 95
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false
+    },
+    "hit_air": {
+      "frames": [
+        {
+          "pose": "hit_air",
+          "duration_ms": 110
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "knockdown": {
+      "frames": [
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 100
+        },
+        {
+          "pose": "fall",
+          "duration_ms": 140
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 200
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "grounded": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 300
+        }
+      ],
+      "loop": true,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "get_up": {
+      "frames": [
+        {
+          "pose": "knocked_down",
+          "duration_ms": 100
+        },
+        {
+          "pose": "get_up",
+          "duration_ms": 160
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "dizzy": {
+      "frames": [
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        },
+        {
+          "pose": "hit_recoil",
+          "duration_ms": 190
+        },
+        {
+          "pose": "dizzy",
+          "duration_ms": 190
+        }
+      ],
+      "loop": true
+    },
+    "victory": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 120
+        },
+        {
+          "pose": "victory",
+          "duration_ms": 450
+        }
+      ],
+      "loop": true
+    },
+    "defeat": {
+      "frames": [
+        {
+          "pose": "fall",
+          "duration_ms": 150
+        },
+        {
+          "pose": "knocked_down",
+          "duration_ms": 850
+        }
+      ],
+      "loop": false,
+      "orientation": "head_outward_for_fall_and_grounded_poses"
+    },
+    "jump_back_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 125
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "valid_context": "crossup complete; grounded contact confirmed before rear kick begins",
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "landing_ground_contact"
+        },
+        {
+          "frame_index": 8,
+          "event": "rear_high_kick_window",
+          "hit_region": "rear_high",
+          "requires_grounded": true
+        },
+        {
+          "frame_index": 8,
+          "event": "hit_window",
+          "hit_region": "rear_high",
+          "strength": "strong",
+          "requires_grounded": true,
+          "sound_id": "attack.kick.head.hit"
+        }
+      ]
+    },
+    "jump_long": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false
+    },
+    "jump_long_punch": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_punch",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        },
+        {
+          "frame_index": 6,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "weak",
+          "requires_grounded": false,
+          "sound_id": "attack.punch.heavy.hit.v2"
+        }
+      ]
+    },
+    "jump_long_kick": {
+      "frames": [
+        {
+          "pose": "crouch",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_tuck",
+          "duration_ms": 95
+        },
+        {
+          "pose": "flip_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_inverted",
+          "duration_ms": 90
+        },
+        {
+          "pose": "flip_three_quarter",
+          "duration_ms": 90
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 100
+        },
+        {
+          "pose": "air_kick",
+          "duration_ms": 115
+        },
+        {
+          "pose": "jump_tuck",
+          "duration_ms": 70
+        },
+        {
+          "pose": "crouch",
+          "duration_ms": 100
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 90
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 6,
+          "event": "air_attack_window"
+        },
+        {
+          "frame_index": 6,
+          "event": "hit_window",
+          "hit_region": "body",
+          "strength": "strong",
+          "requires_grounded": false,
+          "sound_id": "attack.kick.body.hit.v2"
+        }
+      ]
+    },
+    "rear_kick_after_landing": {
+      "frames": [
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 95
+        },
+        {
+          "pose": "back_kick_extend",
+          "duration_ms": 145
+        },
+        {
+          "pose": "back_kick_windup",
+          "duration_ms": 85
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 110
+        }
+      ],
+      "loop": false,
+      "attack_direction": "opposite_facing",
+      "maintain_facing": true,
+      "must_be_grounded": true,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "rear_high_kick_window",
+          "requires_grounded": true
+        },
+        {
+          "frame_index": 1,
+          "event": "hit_window",
+          "hit_region": "rear_high",
+          "strength": "strong",
+          "requires_grounded": true,
+          "sound_id": "attack.kick.head.hit"
+        }
+      ]
+    },
+    "super_can": {
+      "frames": [
+        {
+          "pose": "idle_base",
+          "duration_ms": 105
+        },
+        {
+          "pose": "wave_pack_appear",
+          "duration_ms": 610
+        },
+        {
+          "pose": "wave_pickup_1",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_open",
+          "duration_ms": 125
+        },
+        {
+          "pose": "wave_drink_1",
+          "duration_ms": 240
+        },
+        {
+          "pose": "wave_toss_1",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_1",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_pickup_2",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_drink_2",
+          "duration_ms": 240
+        },
+        {
+          "pose": "wave_toss_2",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_2",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_pickup_3",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_drink_3",
+          "duration_ms": 215
+        },
+        {
+          "pose": "wave_toss_3",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_3",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_pickup_4",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_drink_4",
+          "duration_ms": 215
+        },
+        {
+          "pose": "wave_toss_4",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_4",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_pickup_5",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_drink_5",
+          "duration_ms": 215
+        },
+        {
+          "pose": "wave_toss_5",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_5",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_pickup_6",
+          "duration_ms": 145
+        },
+        {
+          "pose": "wave_drink_6",
+          "duration_ms": 215
+        },
+        {
+          "pose": "wave_toss_6",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_toss_6",
+          "duration_ms": 70
+        },
+        {
+          "pose": "wave_inflated",
+          "duration_ms": 235
+        },
+        {
+          "pose": "wave_waddle_left",
+          "duration_ms": 150
+        },
+        {
+          "pose": "wave_waddle_right",
+          "duration_ms": 150
+        },
+        {
+          "pose": "wave_waddle_left",
+          "duration_ms": 135
+        },
+        {
+          "pose": "wave_waddle_right",
+          "duration_ms": 135
+        },
+        {
+          "pose": "wave_curl_start",
+          "duration_ms": 160
+        },
+        {
+          "pose": "wave_roll_0",
+          "duration_ms": 85
+        },
+        {
+          "pose": "wave_roll_1",
+          "duration_ms": 85
+        },
+        {
+          "pose": "wave_roll_2",
+          "duration_ms": 85
+        },
+        {
+          "pose": "wave_roll_3",
+          "duration_ms": 85
+        },
+        {
+          "pose": "wave_roll_4",
+          "duration_ms": 85
+        },
+        {
+          "pose": "wave_bounce_small",
+          "duration_ms": 150
+        },
+        {
+          "pose": "wave_roll_2",
+          "duration_ms": 78
+        },
+        {
+          "pose": "wave_roll_3",
+          "duration_ms": 78
+        },
+        {
+          "pose": "wave_roll_4",
+          "duration_ms": 78
+        },
+        {
+          "pose": "wave_bounce_high",
+          "duration_ms": 275
+        },
+        {
+          "pose": "wave_roll_1",
+          "duration_ms": 75
+        },
+        {
+          "pose": "wave_roll_2",
+          "duration_ms": 75
+        },
+        {
+          "pose": "wave_bounce_high",
+          "duration_ms": 425
+        },
+        {
+          "pose": "wave_slam",
+          "duration_ms": 220
+        },
+        {
+          "pose": "wave_recover",
+          "duration_ms": 230
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 160
+        }
+      ],
+      "loop": false,
+      "events": [
+        {
+          "frame_index": 1,
+          "event": "activate",
+          "sound_id": "super.activate",
+          "can_count": 6,
+          "label": "9"
+        },
+        {
+          "frame_index": 1,
+          "event": "cans_appear",
+          "prop": "beer_can",
+          "ground_can_count": 6,
+          "remaining_count": 6,
+          "remaining_cans": 6,
+          "packaging": false,
+          "side": "right",
+          "ground_side": "right",
+          "label": "9",
+          "label_color": "white",
+          "arrangement": "six individual standing cans",
+          "spawn_interval_ms": 90,
+          "spawn_order": "nearest_to_farthest",
+          "first_pickup_after_all_spawned": true
+        },
+        {
+          "frame_index": 2,
+          "event": "can_pickup",
+          "can_number": 1,
+          "remaining_count": 5,
+          "remaining_cans": 5,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 3,
+          "event": "can_open",
+          "sound_id": "super.fao.can_open",
+          "can_number": 1
+        },
+        {
+          "frame_index": 4,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 1,
+          "remaining_cans": 5,
+          "growth_level": 1,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 5,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 1,
+          "remaining_cans": 5,
+          "growth_level": 1,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 6,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 1,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 1
+        },
+        {
+          "frame_index": 7,
+          "event": "can_pickup",
+          "can_number": 2,
+          "remaining_count": 4,
+          "remaining_cans": 4,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 8,
+          "event": "can_open",
+          "can_number": 2,
+          "sound_id": "super.fao.can_open"
+        },
+        {
+          "frame_index": 8,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 2,
+          "remaining_cans": 4,
+          "growth_level": 2,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 9,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 2,
+          "remaining_cans": 4,
+          "growth_level": 2,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 10,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 2,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 2
+        },
+        {
+          "frame_index": 11,
+          "event": "can_pickup",
+          "can_number": 3,
+          "remaining_count": 3,
+          "remaining_cans": 3,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 12,
+          "event": "can_open",
+          "can_number": 3,
+          "sound_id": "super.fao.can_open"
+        },
+        {
+          "frame_index": 12,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 3,
+          "remaining_cans": 3,
+          "growth_level": 3,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 13,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 3,
+          "remaining_cans": 3,
+          "growth_level": 3,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 14,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 3,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 3
+        },
+        {
+          "frame_index": 15,
+          "event": "can_pickup",
+          "can_number": 4,
+          "remaining_count": 2,
+          "remaining_cans": 2,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 16,
+          "event": "can_open",
+          "can_number": 4,
+          "sound_id": "super.fao.can_open"
+        },
+        {
+          "frame_index": 16,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 4,
+          "remaining_cans": 2,
+          "growth_level": 4,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 17,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 4,
+          "remaining_cans": 2,
+          "growth_level": 4,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 18,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 4,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 4
+        },
+        {
+          "frame_index": 19,
+          "event": "can_pickup",
+          "can_number": 5,
+          "remaining_count": 1,
+          "remaining_cans": 1,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 20,
+          "event": "can_open",
+          "can_number": 5,
+          "sound_id": "super.fao.can_open"
+        },
+        {
+          "frame_index": 20,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 5,
+          "remaining_cans": 1,
+          "growth_level": 5,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 21,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 5,
+          "remaining_cans": 1,
+          "growth_level": 5,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 22,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 5,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 5
+        },
+        {
+          "frame_index": 23,
+          "event": "can_pickup",
+          "can_number": 6,
+          "remaining_count": 0,
+          "remaining_cans": 0,
+          "prop": "beer_can",
+          "source": "ground_right",
+          "ground_side": "right",
+          "pickup_hand": "right",
+          "pickup_duration_ms": 145,
+          "prop_embedded": false,
+          "label": "9",
+          "label_color": "white"
+        },
+        {
+          "frame_index": 24,
+          "event": "can_open",
+          "can_number": 6,
+          "sound_id": "super.fao.can_open"
+        },
+        {
+          "frame_index": 24,
+          "event": "consume",
+          "sound_id": "super.pu_fu.drink",
+          "can_number": 6,
+          "remaining_cans": 0,
+          "growth_level": 6,
+          "prop": "beer_can",
+          "prop_embedded": true
+        },
+        {
+          "frame_index": 25,
+          "event": "can_toss",
+          "sound_id": "super.fao.can_crush",
+          "can_number": 6,
+          "remaining_cans": 0,
+          "growth_level": 6,
+          "prop_projectile": "crushed_can",
+          "prop_trajectory": "towards_opponent",
+          "hit": false,
+          "flight_duration_ms": 160
+        },
+        {
+          "frame_index": 26,
+          "event": "hit_window",
+          "sound_id": "super.fao.can_hit",
+          "can_number": 6,
+          "hit_region": "body",
+          "strength": "weak",
+          "hit": true,
+          "growth_level": 6
+        },
+        {
+          "frame_index": 27,
+          "event": "growth_max",
+          "growth_level": 6,
+          "body_state": "near_spherical"
+        },
+        {
+          "frame_index": 28,
+          "event": "waddle_left",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 29,
+          "event": "waddle_right",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 30,
+          "event": "waddle_left",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 31,
+          "event": "waddle_right",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 32,
+          "event": "roll_prepare",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 33,
+          "event": "roll_start",
+          "sound_id": "super.fao.sumo_rush",
+          "growth_level": 6
+        },
+        {
+          "frame_index": 38,
+          "event": "bounce_start",
+          "sound_id": "move.land.light",
+          "bounce_index": 1,
+          "height_px": 18,
+          "height_logical": 18,
+          "duration_ms": 384
+        },
+        {
+          "frame_index": 42,
+          "event": "bounce_start",
+          "sound_id": "move.land.light",
+          "bounce_index": 2,
+          "height_px": 38,
+          "height_logical": 38,
+          "duration_ms": 425
+        },
+        {
+          "frame_index": 45,
+          "event": "bounce_start",
+          "sound_id": "move.land.light",
+          "bounce_index": 3,
+          "height_px": 70,
+          "height_logical": 70,
+          "duration_ms": 425
+        },
+        {
+          "frame_index": 46,
+          "event": "slam_contact",
+          "hit": true,
+          "hit_region": "body",
+          "strength": "strong",
+          "knockdown": true,
+          "sound_id": "super.fao.sumo_slam",
+          "squash_opponent": true
+        },
+        {
+          "frame_index": 47,
+          "event": "recover",
+          "growth_level": 0
+        }
+      ],
+      "display_name_ru": "Девятый шквал",
+      "description": "Рядом справа материализуются шесть отдельных коричневых банок с белой цифрой 9 без упаковки. Фао по одной берёт их с земли, пьёт, бросает в противника. После шестой банки прежнее принятое раскатывание, отскоки и комедийный финальный навал без изменений.",
+      "prop_staging": {
+        "ground_can_count": 6,
+        "sixpack_count": 6,
+        "packaging": false,
+        "arrangement": "six individual standing cans",
+        "ground_side": "right",
+        "anchor": "bottom-center for each can",
+        "can_label": "9",
+        "label_color": "white",
+        "can_prop": "beer_can",
+        "consume_sequence": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "projectile": "crushed_can"
+      },
+      "movement_staging": {
+        "waddle_side_to_side": true,
+        "bounce_heights_px": [
+          18,
+          38,
+          70
+        ],
+        "roll_event": "roll_start",
+        "slam_event": "slam_contact",
+        "opponent_squash_cartoon": true
+      },
+      "ground_cans": {
+        "count": 6,
+        "spawn_interval_ms": 90,
+        "order": "nearest_to_farthest",
+        "pick_after_all_spawned": true,
+        "label": "9",
+        "label_color": "white",
+        "can_color": "brown"
+      }
+    },
+    "super_ready": {
+      "frames": [
+        {
+          "pose": "idle_breathe",
+          "duration_ms": 150
+        },
+        {
+          "pose": "idle_base",
+          "duration_ms": 150
+        }
+      ],
+      "loop": true
+    }
+  },
+  "poses": {
+    "idle_base": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        4,
+        77,
+        92
+      ],
+      "index": 0
+    },
+    "idle_breathe": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        78,
+        92
+      ],
+      "index": 1
+    },
+    "walk_contact_a": {
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        81,
+        92
+      ],
+      "index": 2
+    },
+    "walk_pass": {
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        77,
+        92
+      ],
+      "index": 3
+    },
+    "retreat_1": {
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        4,
+        80,
+        92
+      ],
+      "index": 4
+    },
+    "crouch": {
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        23,
+        81,
+        92
+      ],
+      "index": 5
+    },
+    "jump_tuck": {
+      "x": 576,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        10,
+        79,
+        92
+      ],
+      "index": 6
+    },
+    "punch_windup": {
+      "x": 672,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        6,
+        81,
+        92
+      ],
+      "index": 7
+    },
+    "punch_extend": {
+      "x": 0,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        6,
+        91,
+        92
+      ],
+      "index": 8
+    },
+    "kick_windup": {
+      "x": 96,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        4,
+        77,
+        92
+      ],
+      "index": 9
+    },
+    "kick_extend": {
+      "x": 192,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        4,
+        87,
+        92
+      ],
+      "index": 10
+    },
+    "block_high": {
+      "x": 288,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        6,
+        81,
+        92
+      ],
+      "index": 11
+    },
+    "block_low": {
+      "x": 384,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        26,
+        81,
+        92
+      ],
+      "index": 12
+    },
+    "hit_recoil": {
+      "x": 480,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        6,
+        81,
+        92
+      ],
+      "index": 13
+    },
+    "uppercut_extend": {
+      "x": 576,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        79,
+        92
+      ],
+      "index": 14
+    },
+    "high_kick": {
+      "x": 672,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        4,
+        87,
+        92
+      ],
+      "index": 15
+    },
+    "sweep": {
+      "x": 0,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        29,
+        94,
+        92
+      ],
+      "index": 16
+    },
+    "crouch_punch": {
+      "x": 96,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        15,
+        93,
+        92
+      ],
+      "index": 17
+    },
+    "dash": {
+      "x": 192,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        17,
+        88,
+        92
+      ],
+      "index": 18
+    },
+    "air_punch": {
+      "x": 288,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        5,
+        86,
+        92
+      ],
+      "index": 19
+    },
+    "air_kick": {
+      "x": 384,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        7,
+        90,
+        92
+      ],
+      "index": 20
+    },
+    "grab_reach": {
+      "x": 480,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        5,
+        82,
+        92
+      ],
+      "index": 21
+    },
+    "throw_turn": {
+      "x": 576,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        77,
+        92
+      ],
+      "index": 22
+    },
+    "dizzy": {
+      "x": 672,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        4,
+        81,
+        92
+      ],
+      "index": 23
+    },
+    "get_up": {
+      "x": 0,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        18,
+        90,
+        92
+      ],
+      "index": 24
+    },
+    "knocked_down": {
+      "x": 96,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        56,
+        94,
+        92
+      ],
+      "index": 25
+    },
+    "victory": {
+      "x": 192,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        4,
+        84,
+        92
+      ],
+      "index": 26
+    },
+    "defeated_sit": {
+      "x": 288,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        20,
+        90,
+        92
+      ],
+      "index": 27
+    },
+    "retreat_2": {
+      "x": 384,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        5,
+        89,
+        92
+      ],
+      "index": 28
+    },
+    "flip_tuck": {
+      "x": 480,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        22,
+        79,
+        92
+      ],
+      "index": 29
+    },
+    "flip_quarter": {
+      "x": 576,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        29,
+        84,
+        92
+      ],
+      "index": 30
+    },
+    "flip_inverted": {
+      "x": 672,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        13,
+        79,
+        92
+      ],
+      "index": 31
+    },
+    "flip_three_quarter": {
+      "x": 0,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        21,
+        80,
+        92
+      ],
+      "index": 32
+    },
+    "can_wait": {
+      "x": 96,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        4,
+        79,
+        92
+      ],
+      "index": 33
+    },
+    "can_conjure": {
+      "x": 192,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        82,
+        92
+      ],
+      "index": 34
+    },
+    "can_drink": {
+      "x": 288,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        78,
+        92
+      ],
+      "index": 35
+    },
+    "can_crush": {
+      "x": 384,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        4,
+        83,
+        92
+      ],
+      "index": 36
+    },
+    "can_throw": {
+      "x": 480,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        82,
+        92
+      ],
+      "index": 37
+    },
+    "sumo_prepare": {
+      "x": 576,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        23,
+        80,
+        92
+      ],
+      "index": 38
+    },
+    "sumo_rush": {
+      "x": 672,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        20,
+        92,
+        92
+      ],
+      "index": 39
+    },
+    "sumo_leap": {
+      "x": 0,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        39,
+        94,
+        92
+      ],
+      "index": 40
+    },
+    "hook_coil": {
+      "x": 96,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        6,
+        85,
+        92
+      ],
+      "index": 41
+    },
+    "hook_chamber_folded": {
+      "x": 192,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        81,
+        92
+      ],
+      "index": 42
+    },
+    "hook_extend": {
+      "x": 288,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        5,
+        94,
+        92
+      ],
+      "index": 43
+    },
+    "hook_retract": {
+      "x": 384,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        78,
+        92
+      ],
+      "index": 44
+    },
+    "back_kick_windup": {
+      "x": 480,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        4,
+        84,
+        92
+      ],
+      "index": 45
+    },
+    "back_kick_extend": {
+      "x": 576,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        5,
+        94,
+        92
+      ],
+      "index": 46
+    },
+    "retreat_3": {
+      "x": 672,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        4,
+        82,
+        92
+      ],
+      "index": 47
+    },
+    "fall": {
+      "x": 0,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        42,
+        94,
+        92
+      ],
+      "index": 48
+    },
+    "throw_over": {
+      "x": 96,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        15,
+        88,
+        92
+      ],
+      "index": 49
+    },
+    "advance_3": {
+      "x": 192,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        78,
+        92
+      ],
+      "index": 50
+    },
+    "fx_crushed_can": {
+      "x": 288,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        39,
+        38,
+        56,
+        58
+      ],
+      "index": 51
+    },
+    "fall_head_left": {
+      "x": 384,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        42,
+        94,
+        92
+      ],
+      "index": 52
+    },
+    "fall_head_right": {
+      "x": 480,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        42,
+        94,
+        92
+      ],
+      "index": 53
+    },
+    "knocked_down_head_left": {
+      "x": 576,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        56,
+        94,
+        92
+      ],
+      "index": 54
+    },
+    "knocked_down_head_right": {
+      "x": 672,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        56,
+        94,
+        92
+      ],
+      "index": 55
+    },
+    "advance_1": {
+      "x": 0,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        4,
+        81,
+        92
+      ],
+      "index": 56
+    },
+    "advance_2": {
+      "x": 96,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        77,
+        92
+      ],
+      "index": 57
+    },
+    "advance_4": {
+      "x": 192,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        77,
+        92
+      ],
+      "index": 58
+    },
+    "retreat_4": {
+      "x": 288,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        4,
+        77,
+        92
+      ],
+      "index": 59
+    },
+    "uppercut_windup": {
+      "x": 384,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        6,
+        81,
+        92
+      ],
+      "index": 60
+    },
+    "throw_shove": {
+      "x": 480,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        77,
+        92
+      ],
+      "index": 61
+    },
+    "hook_back": {
+      "x": 576,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        19,
+        5,
+        77,
+        92
+      ],
+      "index": 62
+    },
+    "hook_recovery": {
+      "x": 672,
+      "y": 672,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        4,
+        78,
+        92
+      ],
+      "index": 63
+    },
+    "hit_low": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        15,
+        23,
+        81,
+        92
+      ],
+      "index": 64
+    },
+    "hit_air": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        42,
+        94,
+        92
+      ],
+      "index": 65
+    },
+    "run_1": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        17,
+        88,
+        92
+      ],
+      "index": 66
+    },
+    "run_2": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        13,
+        85,
+        88
+      ],
+      "index": 67
+    },
+    "run_3": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        17,
+        82,
+        92
+      ],
+      "index": 68
+    },
+    "run_4": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        13,
+        86,
+        88
+      ],
+      "index": 69
+    },
+    "wave_sixpack": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        10,
+        83,
+        92
+      ],
+      "index": 70
+    },
+    "wave_open": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        21,
+        9,
+        74,
+        92
+      ],
+      "index": 71
+    },
+    "wave_drink_1": {
+      "x": 0,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        9,
+        78,
+        92
+      ],
+      "index": 72
+    },
+    "wave_toss_1": {
+      "x": 96,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        9,
+        86,
+        92
+      ],
+      "index": 73
+    },
+    "wave_drink_2": {
+      "x": 192,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        8,
+        77,
+        92
+      ],
+      "index": 74
+    },
+    "wave_toss_2": {
+      "x": 288,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        8,
+        85,
+        92
+      ],
+      "index": 75
+    },
+    "wave_drink_3": {
+      "x": 384,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        8,
+        80,
+        92
+      ],
+      "index": 76
+    },
+    "wave_toss_3": {
+      "x": 480,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        8,
+        88,
+        92
+      ],
+      "index": 77
+    },
+    "wave_drink_4": {
+      "x": 576,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        8,
+        80,
+        92
+      ],
+      "index": 78
+    },
+    "wave_toss_4": {
+      "x": 672,
+      "y": 864,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        8,
+        89,
+        92
+      ],
+      "index": 79
+    },
+    "wave_drink_5": {
+      "x": 0,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        7,
+        83,
+        92
+      ],
+      "index": 80
+    },
+    "wave_toss_5": {
+      "x": 96,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        6,
+        91,
+        92
+      ],
+      "index": 81
+    },
+    "wave_drink_6": {
+      "x": 192,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        6,
+        85,
+        92
+      ],
+      "index": 82
+    },
+    "wave_toss_6": {
+      "x": 288,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        6,
+        92,
+        92
+      ],
+      "index": 83
+    },
+    "wave_inflated": {
+      "x": 384,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        6,
+        89,
+        92
+      ],
+      "index": 84
+    },
+    "wave_waddle_start": {
+      "x": 480,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        6,
+        90,
+        92
+      ],
+      "index": 85
+    },
+    "wave_waddle_left": {
+      "x": 576,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        7,
+        94,
+        92
+      ],
+      "index": 86
+    },
+    "wave_waddle_right": {
+      "x": 672,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        4,
+        94,
+        92
+      ],
+      "index": 87
+    },
+    "wave_curl_start": {
+      "x": 0,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        7,
+        91,
+        92
+      ],
+      "index": 88
+    },
+    "wave_roll_0": {
+      "x": 96,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        4,
+        4,
+        92,
+        92
+      ],
+      "index": 89
+    },
+    "wave_roll_1": {
+      "x": 192,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        5,
+        6,
+        91,
+        92
+      ],
+      "index": 90
+    },
+    "wave_roll_2": {
+      "x": 288,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        4,
+        87,
+        92
+      ],
+      "index": 91
+    },
+    "wave_roll_3": {
+      "x": 384,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        6,
+        93,
+        92
+      ],
+      "index": 92
+    },
+    "wave_roll_4": {
+      "x": 480,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        4,
+        89,
+        92
+      ],
+      "index": 93
+    },
+    "wave_bounce_small": {
+      "x": 576,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        12,
+        89,
+        92
+      ],
+      "index": 94
+    },
+    "wave_bounce_high": {
+      "x": 672,
+      "y": 1056,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        6,
+        6,
+        90,
+        92
+      ],
+      "index": 95
+    },
+    "wave_slam": {
+      "x": 0,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        2,
+        49,
+        94,
+        92
+      ],
+      "index": 96
+    },
+    "wave_recover": {
+      "x": 96,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        4,
+        93,
+        92
+      ],
+      "index": 97
+    },
+    "fx_beer_can": {
+      "x": 288,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        42,
+        36,
+        54,
+        60
+      ],
+      "index": 99
+    },
+    "fx_beer_can_rotated": {
+      "x": 384,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        39,
+        36,
+        57,
+        60
+      ],
+      "index": 100
+    },
+    "wave_pack_appear": {
+      "x": 480,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        10,
+        83,
+        92
+      ],
+      "index": 101
+    },
+    "wave_pickup_1": {
+      "x": 576,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        13,
+        20,
+        82,
+        92
+      ],
+      "index": 102
+    },
+    "wave_pickup_2": {
+      "x": 672,
+      "y": 1152,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        20,
+        83,
+        92
+      ],
+      "index": 103
+    },
+    "wave_pickup_3": {
+      "x": 0,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        11,
+        20,
+        85,
+        92
+      ],
+      "index": 104
+    },
+    "wave_pickup_4": {
+      "x": 96,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        9,
+        20,
+        87,
+        92
+      ],
+      "index": 105
+    },
+    "wave_pickup_5": {
+      "x": 192,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        19,
+        88,
+        92
+      ],
+      "index": 106
+    },
+    "wave_pickup_6": {
+      "x": 288,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        3,
+        20,
+        92,
+        92
+      ],
+      "index": 107
+    },
+    "wave_pickup_straighten": {
+      "x": 384,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        12,
+        8,
+        83,
+        92
+      ],
+      "index": 108
+    }
+  },
+  "atlas_size": [
+    768,
+    1344
+  ],
+  "sheet_scale": {
+    "common": {
+      "median_standing_pixels": 244,
+      "factor": 0.361
+    },
+    "advanced": {
+      "median_standing_pixels": 227,
+      "factor": 0.388
+    },
+    "special": {
+      "median_standing_pixels": 222,
+      "factor": 0.396
+    },
+    "throw": {
+      "median_standing_pixels": 278,
+      "factor": 0.316
+    }
+  },
+  "props": {
+    "crushed_can": {
+      "path": "crushed_can.png",
+      "pose": "fx_crushed_can"
+    },
+    "beer_can": {
+      "path": "beer_can.png",
+      "pose": "fx_beer_can"
+    },
+    "beer_can_rotated": {
+      "path": "beer_can_rotated.png",
+      "pose": "fx_beer_can_rotated"
+    }
+  },
+  "dash_notes": "Four distinct generated sprint keyframes, forward-driving torso and alternating legs/arms; airborne contacts have 4px lift. No walking frames.",
+  "special_pose_notes": "Six separate brown ground cans with white numeral 9, no package, six right-hand reaching poses and six explicit pickup events. Previously accepted growth, rolls, bounces and slam retained.",
+  "motion_profile": "../motion-profile.json",
+  "motion_controller": "../combat-motion.mjs",
+  "flip_pose_overrides": {
+    "flip_quarter": {
+      "pose": "flip_quarter",
+      "basis": "opposite"
+    },
+    "flip_three_quarter": {
+      "pose": "flip_three_quarter",
+      "basis": "opposite"
+    }
+  }
+}
