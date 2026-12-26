@@ -103,3 +103,9 @@ html,body,#shell,#stage,canvas,button{-webkit-user-select:none;user-select:none;
 
 /* Keep the title fade clean: no controllers before the normal title is ready. */
 #stage[data-title-animating=true] #controller-switches{visibility:hidden}
+
+/* During the film: quiet instruction at the bottom, skip in upper right. */
+#game-utility[data-intro="true"]{inset:0;display:block}
+#game-utility[data-intro="true"] #cinematic-skip{position:absolute;top:3%;right:2%;left:auto;bottom:auto;transform:none;min-width:0;height:auto;padding:5px 8px;border:1px solid rgba(255,255,255,.55);background:transparent;text-shadow:1px 1px 1px #000}
+#intro-hint{position:absolute;left:4%;right:4%;bottom:3%;color:#fff;text-align:center;font:500 clamp(9px,1.55cqw,14px)/1.25 system-ui,sans-serif;text-shadow:1px 1px 1px #000;pointer-events:none}
+#controller-switches button{background:transparent}

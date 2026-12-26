@@ -4,7 +4,7 @@ if(typeof URL!=='function'||!g.document?.baseURI)return;
 const base=new URL('./',document.currentScript?.src||document.baseURI);
 function fetchJSON(url){return fetch(url).then(r=>{if(!r.ok)throw Error(r.status+' '+url);return r.json();});}
 function loadImage(url){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Image '+url));i.src=url;});}
-function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode='preview',assetBase,environment,volume=()=>1,autoplay=false,onAudioState=()=>{},externalSound=false}){
+function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode='preview',assetBase,environment,volume=()=>1,autoplay=false,onAudioState=()=>{},externalSound=false,onGesture=()=>{}}){
  const embedded=g.DAO_EMBEDDED||{},assetRoot=assetBase?new URL(assetBase,document.baseURI):new URL('../../assets/',base);
  const url=p=>embedded[p]||new URL(g.DAO_ASSET_URLS?.[p]||p,assetRoot).href;
  const json=p=>embedded[p]?Promise.resolve(embedded[p]):fetchJSON(url(p));
@@ -44,7 +44,7 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
   }catch(e){onAudioState();if(!externalSound&&!finished&&blackSince===null&&startButton&&mode==='handoff'){startButton.textContent='Включить звук';startButton.classList?.add('sound-activation');startButton.disabled=false;startButton.hidden=false;startButton.onclick=enableSound;}}
   finally{starting=false;}
  }
- function canvasSound(){if(mode==='handoff'&&playing&&!usingAudio)enableSound();}
+ function canvasSound(){if(mode==='handoff'&&blackSince===null&&!finished){onGesture();if(playing&&!usingAudio)enableSound();}}
  async function start(){
   if(!prepared||finished||playing)return;
   if(g.DAO_DISPLAY?.blocked){await g.DAO_DISPLAY.waitLandscape();if(finished||playing)return;}
@@ -70,15 +70,15 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
  if(skipButton)skipButton.onclick=()=>finish(true);
  return {prepare,start:()=>playing?enableSound():start(),needsSound:()=>!usingAudio,enableSound,setVolume:()=>{applyVolume();onAudioState();},skip:()=>finish(true),destroy:()=>{finished=true;playing=false;cancelAnimationFrame(raf);audio.pause();cleanup();}};
 }
-function mount({assetBase,environment,language='ru',volume,onFinish,onAudioState=()=>{}}){
+function mount({assetBase,environment,language='ru',volume,onFinish,onAudioState=()=>{},onGesture=()=>{}}){
  const overlay=document.getElementById('cinematic-intro'),bar=document.getElementById('game-utility');if(!overlay)return null;
  const canvas=document.getElementById('cinematic-canvas'),startButton=document.getElementById('cinematic-start'),skipButton=document.getElementById('cinematic-skip'),status=document.getElementById('cinematic-status');
- const en=language==='en';startButton.textContent=en?'Enable sound':'Включить звук';skipButton.textContent=en?'Skip intro':'Пропустить интро';status.textContent=en?'Loading intro…':'Загрузка интро…';startButton.hidden=true;skipButton.hidden=false;overlay.hidden=false;if(bar){bar.dataset.intro='true';bar.dataset.black='false';}
- let player,done=false;
- const finish=(result)=>{if(done)return;done=true;clearTimeout(timer);overlay.hidden=true;skipButton.hidden=true;if(bar){bar.dataset.intro='false';bar.dataset.black='false';}onFinish(result);};
+ const hint=document.getElementById('intro-hint'),en=language==='en';if(hint){hint.textContent=en?'Tap the screen to enable sound and fullscreen':'Нажмите на экран, чтобы включить звук и развернуть на весь экран';hint.hidden=false;}startButton.textContent=en?'Enable sound':'Включить звук';skipButton.textContent=en?'Skip →':'Пропустить →';status.textContent=en?'Loading intro…':'Загрузка интро…';startButton.hidden=true;skipButton.hidden=false;overlay.hidden=false;if(bar){bar.dataset.intro='true';bar.dataset.black='false';}
+ let player,done=false,gesture=false;
+ const finish=(result)=>{if(done)return;done=true;clearTimeout(timer);overlay.hidden=true;skipButton.hidden=true;if(hint)hint.hidden=true;if(bar){bar.dataset.intro='false';bar.dataset.black='false';}onFinish(result);};
  const timer=setTimeout(()=>{if(!done&&startButton.disabled)player.skip();},30000);
  startButton.disabled=true;
- player=createPlayer({canvas,startButton,skipButton,status,mode:'handoff',assetBase,environment,volume,autoplay:true,onFinish:finish,onAudioState,externalSound:!!bar});
+ player=createPlayer({canvas,startButton,skipButton,status,mode:'handoff',assetBase,environment,volume,autoplay:true,onFinish:finish,onAudioState:()=>{if(hint&&gesture&&player&&!done)hint.hidden=!player.needsSound();onAudioState();},externalSound:!!bar,onGesture:()=>{gesture=true;if(hint)hint.hidden=true;onGesture();}});
  player.prepare();
  return {action:a=>{if(a==='back'||a==='pause'||a==='select')player.skip();else if(a==='confirm')player.start();},skip:player.skip,needsSound:player.needsSound,enableSound:player.enableSound,setVolume:player.setVolume};
 }
