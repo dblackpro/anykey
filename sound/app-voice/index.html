@@ -122,7 +122,7 @@
 <!-- /AnyKey typography normalization v1 -->
 </head><body>
 <main class="instrument">
-<header class="nameplate"><div class="brand"><div class="brand-name">ANY-KEY.[CLICK!]</div><h1>8BIT <span>SPEAKER</span></h1><p>NES DMC · СИНТЕЗАТОР РЕЧИ</p></div><div class="power" aria-label="Питание включено"><i></i><span>СЕТЬ</span></div></header>
+<header class="nameplate"><div class="brand"><div class="brand-name">ANY-KEY.[CLICK!]</div><h1>8BIT <span>SPEAKER</span></h1><p>NES DMC · СИНТЕЗАТОР РЕЧИ</p></div></header>
 <section class="screen" aria-label="Речевой терминал">
 <div class="screen-head"><span>TEXT INPUT / 48 kHz</span><span id="charcount">0 / 500</span></div>
 <textarea id="phrase" class="ym-disable-keys ym-hide-content" data-ym-disable-keys="true" rows="3" maxlength="500" spellcheck="false" aria-label="Текст для озвучивания">Round one. Fight!</textarea>
@@ -135,21 +135,21 @@
 <label>ГОЛОС<select id="variant"><option value="m3">M3 · ДИКТОР</option><option value="m1">M1 · МУЖСКОЙ</option><option value="m4">M4 · МУЖСКОЙ</option><option value="f3">F3 · ЖЕНСКИЙ</option></select></label>
 </section>
 <div class="transport">
-<button id="synth" type="button" class="synth"><span class="indicator"></span>ОЗВУЧИТЬ</button>
+<button id="synth" type="button" class="synth">ОЗВУЧИТЬ</button>
 <button id="play" type="button" disabled><span aria-hidden="true">▶</span> PLAY</button>
 <button id="stop" type="button" disabled><span aria-hidden="true">■</span> STOP</button>
 </div>
 <section class="panel" aria-label="Настройки синтезатора">
-<div class="panel-heading"><span>01 / НАСТРОЙКА ГОЛОСА</span><button type="button" class="tiny" id="reset">СБРОС</button></div>
+<div class="panel-heading"><span>НАСТРОЙКА ГОЛОСА</span><button type="button" class="tiny" id="reset">СБРОС</button></div>
 <div class="knobs" id="knobs"></div>
 </section>
 <section class="panel output" aria-label="Экспорт и пресеты">
-<div class="panel-heading"><span>02 / ВЫХОД</span><span>MONO · PCM 16</span></div>
+<div class="panel-heading"><span>ЭКСПОРТ И ПРЕСЕТЫ</span><span>MONO · PCM 16</span></div>
 <div class="exports">
 <button id="wav" type="button" disabled>↓ WAV</button><button id="mp3" type="button" disabled>↓ MP3</button><button id="json" type="button">↓ JSON</button><button id="load" type="button">↑ JSON</button><input id="import" type="file" accept=".json,application/json" hidden>
 </div>
-<div class="preset-field"><label for="presetName">ИМЯ ПРЕСЕТА</label><input id="presetName" maxlength="64" value="Мой голос" class="ym-disable-keys ym-hide-content" aria-label="Название пресета"><button id="savePreset" type="button">СОХРАНИТЬ</button></div>
-<div class="preset-field secondary"><label for="saved">МОИ ГОЛОСА</label><select id="saved"><option value="">Не сохранено</option></select><button id="removePreset" type="button" disabled aria-label="Удалить выбранный пресет">УДАЛИТЬ</button></div>
+<div class="preset-field"><label for="presetName">ИМЯ</label><input id="presetName" maxlength="64" value="Мой голос" class="ym-disable-keys ym-hide-content" aria-label="Название пресета"><button id="savePreset" type="button">СОХРАНИТЬ</button></div>
+<div class="preset-field secondary"><label for="saved">ГОЛОСА</label><select id="saved"><option value="">Не сохранено</option></select><button id="removePreset" type="button" disabled aria-label="Удалить выбранный пресет">УДАЛИТЬ</button></div>
 <p class="hint">JSON хранит фразу и параметры голоса. Обработка выполняется на устройстве, без сервера озвучки.</p>
 </section>
 <footer>© 2026 Any-Key.[click!] <a href="../../" class="anykey-home-link">← Все приложения</a></footer>
