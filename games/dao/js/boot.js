@@ -1,20 +1,21 @@
-/* Visible first-paint diagnostics. If the file viewer suppresses JavaScript the
-   static message in index.html remains instead of an unexplained empty canvas. */
+/* Minimal first-paint loading screen; technical diagnostics stay in the console. */
 (function(global){
 'use strict';
 const doc=global.document;if(!doc)return;
-let loaded=0,finished=false,noteText='',watchdog;
-const box=()=>doc.getElementById('boot-message'),title=()=>doc.getElementById('boot-title'),detail=()=>doc.getElementById('boot-detail');
-function write(a,b){if(title())title().textContent=a;if(detail())detail().textContent=b}
-function clearBusy(){doc.getElementById('stage')?.setAttribute('aria-busy','false')}
-const boot={progress(message){if(!finished)write(message,'Подготавливаем изображения и интерфейс.')},
- asset(){if(!finished){loaded++;write('Загрузка прототипа…','Загружено изображений: '+loaded+(noteText?' · '+noteText:''));}},
- note(message){noteText=message;if(!finished&&detail())detail().textContent=message},
- ready(){finished=true;if(watchdog)global.clearTimeout?.(watchdog);if(box())box().hidden=true;clearBusy()},
- error(message){if(finished)return;if(box())box().setAttribute('data-error','true');write('Не удалось запустить прототип',String(message||'Ошибка загрузки').slice(0,200)+'. Откройте закрытую браузерную версию.');clearBusy()}
+let finished=false,failed=false;
+let en=false;try{en=global.localStorage?.getItem('dao-language')==='en'}catch{}
+const box=()=>doc.getElementById('boot-message'),title=()=>doc.getElementById('boot-title');
+const write=message=>{if(title())title().textContent=message};
+const clearBusy=()=>doc.getElementById('stage')?.setAttribute('aria-busy','false');
+const loading=()=>{if(!finished&&!failed)write(en?'LOADING':'ЗАГРУЗКА')};
+global.DAO_BOOT={
+ progress:loading,
+ asset(){},
+ note(message){global.console?.warn?.('[DAO]',message)},
+ ready(){finished=true;if(box())box().hidden=true;clearBusy()},
+ error(message){if(finished||failed)return;failed=true;global.console?.error?.('[DAO]',message);if(box())box().setAttribute('data-error','true');write(en?'LOADING ERROR':'ОШИБКА ЗАГРУЗКИ');clearBusy()}
 };
-global.DAO_BOOT=boot;doc.getElementById('stage')?.setAttribute('aria-busy','true');
-global.addEventListener?.('error',e=>{if(e.message)boot.error(e.message)});
-global.addEventListener?.('unhandledrejection',e=>boot.error(e.reason?.message||String(e.reason||'Не удалось выполнить сценарий')));
-if(box())watchdog=global.setTimeout?.(()=>{if(!finished&&box()?.getAttribute('data-error')!=='true')write('Запуск занимает больше времени','Если изображение не появилось, откройте закрытую браузерную версию.');},18000);
+doc.getElementById('stage')?.setAttribute('aria-busy','true');loading();
+global.addEventListener?.('error',e=>{if(e.message)global.DAO_BOOT.error(e.message)});
+global.addEventListener?.('unhandledrejection',e=>global.DAO_BOOT.error(e.reason?.message||String(e.reason||'Loading error')));
 })(window);
