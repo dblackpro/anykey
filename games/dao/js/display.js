@@ -19,7 +19,7 @@ async function landscape(){if(!isMobile())return;try{await g.screen.orientation?
 async function activate(explicit=false){
  if(requesting||(!explicit&&attempted))return;attempted=true;requesting=true;
  try{
-  if(!installed()&&!isFullscreen()){
+  if((explicit||!installed())&&!isFullscreen()&&!g.matchMedia('(display-mode: fullscreen)').matches){
    const tg=g.Telegram?.WebApp;
    if(tg&&typeof tg.requestFullscreen==='function'){try{tg.requestFullscreen();}catch{}}
    else{const request=shell.requestFullscreen||shell.webkitRequestFullscreen;if(request)try{await request.call(shell);}catch{}}
