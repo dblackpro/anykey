@@ -169,9 +169,10 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      // Their bounding boxes must never influence the actor's rendering scale.
      if(f.index===1)a.pose=poseOf(a,'idle_base');
      for(let i=0;i<6;i++){
-       const appeared=starts[1]+i*55;
-       if(t>=appeared&&(!picked[i]||t<picked[i].at+145)){
-         const u=picked[i]?progress(t,picked[i].at,picked[i].at+145):0,packX=clamp(x+d*21,d>0?8:36,d>0?width-36:width-8),xx=packX+d*(i%3)*14,yy=ground-12-Math.floor(i/3)*24;
+       // Stack bottom-up, but take the three upper cans before the supporting row.
+       const appeared=starts[1]+i*55,pickup=picked[(i+3)%6];
+       if(t>=appeared&&(!pickup||t<pickup.at+145)){
+         const u=pickup?progress(t,pickup.at,pickup.at+145):0,packX=clamp(x+d*21,d>0?8:36,d>0?width-36:width-8),xx=packX+d*(i%3)*14,yy=ground-12-Math.floor(i/3)*24;
          s.props.push(prop(s,'beer_can',lerp(xx,x+d*25,u),lerp(yy,ground-36,u),{behind:false}));
        }
        if(t>=appeared&&!(s.cansPlayed||[]).includes(i)){(s.cansPlayed??=[]).push(i);beep('super.fao.can_appear');}
