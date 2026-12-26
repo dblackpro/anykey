@@ -1,7 +1,7 @@
 /* Browser shell: fullscreen after a real user gesture, landscape-only play on touch devices. */
 (function(g){'use strict';
 if(!g.document?.querySelector||typeof g.matchMedia!=='function')return;
-const d=g.document,shell=d.getElementById('shell'),gate=d.getElementById('orientation-gate'),fsButton=d.getElementById('game-fullscreen');
+const d=g.document,shell=d.getElementById('shell'),gate=d.getElementById('orientation-gate');
 if(!shell||!gate)return;
 const portrait=g.matchMedia('(orientation: portrait)'),touch=g.matchMedia('(pointer: coarse)');
 let blocked=false,attempted=false,requesting=false;const waiters=[];
@@ -13,7 +13,6 @@ function update(){
  blocked=next;gate.hidden=!next;gate.setAttribute('aria-hidden',String(!next));
  if(change){d.dispatchEvent(new CustomEvent('dao:display-block',{detail:{blocked}}));}
  if(!blocked){while(waiters.length)waiters.shift()();}
-  if(fsButton){const full=isFullscreen();fsButton.setAttribute('aria-pressed',String(full));const label=full?'Свернуть полноэкранный режим':'Развернуть на весь экран';fsButton.setAttribute('aria-label',label);fsButton.title=label;}
 }
 async function landscape(){if(!isMobile())return;try{await g.screen.orientation?.lock?.('landscape');}catch{}update();}
 async function activate(explicit=false){
@@ -32,7 +31,6 @@ d.addEventListener('click',e=>{if(e.target?.closest?.('a,#fullscreen,#orientatio
 d.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))activate();});
 for(const event of ['selectstart','copy','cut','contextmenu','dragstart'])d.addEventListener(event,e=>e.preventDefault(),{capture:true});
 d.getElementById('orientation-fullscreen')?.addEventListener('click',()=>activate(true));
- fsButton?.addEventListener('click',async()=>{if(isFullscreen()){try{const tg=g.Telegram?.WebApp;if(tg?.isFullscreen)tg.exitFullscreen?.();else await (d.exitFullscreen||d.webkitExitFullscreen)?.call(d);}catch{}update();}else activate(true);});
 for(const event of ['resize','orientationchange','pageshow'])g.addEventListener(event,update);
 portrait.addEventListener?.('change',update);touch.addEventListener?.('change',update);g.screen.orientation?.addEventListener?.('change',update);
 for(const event of ['fullscreenchange','webkitfullscreenchange'])d.addEventListener(event,()=>{if(isFullscreen())landscape();else update();});

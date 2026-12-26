@@ -1,7 +1,7 @@
 /* Deterministic two-fighter combat runtime. Simulation never depends on display frames. */
 (function(g){
 'use strict';
-const STEP=1000/60,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sign=f=>f==='right'?1:-1,face=(a,b)=>a.x<=b.x?'right':'left';
+const SUPER_COOLDOWN_MS=10000,STEP=1000/60,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sign=f=>f==='right'?1:-1,face=(a,b)=>a.x<=b.x?'right':'left';
 const ATTACKS={
  punch:{frame:1,damage:7,reach:35,zone:'body',whiff:'attack.punch.light.whiff',hit:'attack.punch.light.hit.v1'},
  strong_punch:{frame:1,damage:13,reach:38,zone:'body',whiff:'attack.punch.heavy.whiff',hit:'attack.punch.heavy.hit.v1'},
@@ -27,7 +27,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  let actors=[],pair=null,special=null,fx=null,acc=0,clock=0,ending=null,finished=false,stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9},rng=713;
  const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  const beep=id=>{if(id)sound(id)};const duration=clip=>clip.frames.reduce((t,f)=>t+f.duration_ms,0);
- const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,dashDirection:null,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0,velocity:0,grace:0,buffer:null,aiAt:0});
+ const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:100,superReadyAt:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,dashDirection:null,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0,velocity:0,grace:0,buffer:null,aiAt:0});
  function reset(){actors=[make(heroId,width*.34,'right'),make(enemyId,width*.665,'left')];pair=null;special=null;fx=null;rng=options.seed>>>0;acc=clock=0;ending=null;finished=false;stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9};return snapshot()}
  reset();
  const set=(a,clip)=>{if(!a.manifest.animations[clip])return false;a.clip=clip;a.t=0;a.frame=-1;a.contacts=0;a.attackHit=false;a.guard=false;a.lockedFacing=a.facing;a.rotation=0;a.absolute=false;return true};
@@ -42,8 +42,8 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  function react(a,source,damage,zone,fall=false,force=false){if(a.hp<=0||ending||!force&&(a.grace>clock||['knockdown','grounded','get_up'].includes(a.clip)))return false;
   const front=(source.x-a.x)*sign(a.facing)>=0,blocking=a.grounded&&front&&(a.clip==='block_high'||a.clip==='block_low'||!busy(a)&&held(a,'C'));
   const low=a.clip==='block_low'||held(a,'down');const protectedZone=zone==='low'?low:zone==='body'||!low;
-  if(blocking&&protectedZone){beep(zone==='low'?'block.low':'block.high');a.hp=Math.max(1,a.hp-Math.ceil(damage*.12));a.energy=clamp(a.energy+4,0,100);return false}
-  damage=Math.round(damage*traits(source).power/traits(a).defense);a.hp=training&&a===actors[1]?100:Math.max(options.immortal?1:0,a.hp-damage);a.energy=clamp(a.energy+damage*.55,0,100);source.energy=clamp(source.energy+damage*1.1,0,100);
+  if(blocking&&protectedZone){beep(zone==='low'?'block.low':'block.high');a.hp=Math.max(1,a.hp-Math.ceil(damage*.12));return false}
+  damage=Math.round(damage*traits(source).power/traits(a).defense);a.hp=training&&a===actors[1]?100:Math.max(options.immortal?1:0,a.hp-damage);
   if(source===actors[0]){stats.damage+=damage;stats.combo=clock-stats.lastHit<=950?stats.combo+1:1;stats.lastHit=clock;stats.maxCombo=Math.max(stats.maxCombo,stats.combo)}
   a.facing=face(a,source);a.mirrorBasis=a.facing;a.head=a.x<source.x?'left':'right';const airborne=!a.grounded;a.y=airborne?a.y:ground;a.grounded=!airborne;a.velocity=training&&a===actors[1]?0:sign(source.facing)*(fall?95:38);
   if(a.hp===0||fall||airborne){set(a,'knockdown');beep('hit.knockdown');if(a.hp===0)endRound(source===actors[0]);}else{set(a,zone==='low'?'hit_low':zone==='high'?'hit_high':'hit_body');if(!(training&&a===actors[1]))a.x=clamp(a.x+sign(source.facing)*2,24,width-24)}
@@ -70,7 +70,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(k==='A'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){a.clip=a.clip==='jump_long'?'jump_long_punch':'jump_punch';a.jump.impactX=jumpTarget(a,other(a),a.jump.startX,a.clip.includes('long')?profile.jump.long_travel_logical:26);beep('attack.air.whiff');return}
   if(k==='B'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){const rear=a.clip==='jump_long'&&held(a,a.lockedFacing==='right'?'left':'right');a.clip=rear?'jump_back_kick':a.clip==='jump_long'?'jump_long_kick':'jump_kick';if(!rear)a.jump.impactX=jumpTarget(a,other(a),a.jump.startX,a.clip.includes('long')?profile.jump.long_travel_logical:26);beep('attack.air.whiff');return}
   if(busy(a)){if(['A','B','D'].includes(k)&&!special&&!pair)a.buffer={k,until:clock+170};return;}
-  if(k==='D'){const seq=a.sequence.filter(z=>clock-z.t<1000).map(z=>z.k).join(',');const superMove=SUPER_MOVES.find(k=>a.manifest.animations[k]);if(seq.endsWith('down,forward,down')&&a.energy>=100&&superMove){start(a,superMove);a.sequence=[];}else start(a,'throw');return}
+  if(k==='D'){const seq=a.sequence.filter(z=>clock-z.t<1000).map(z=>z.k).join(',');const superMove=SUPER_MOVES.find(k=>a.manifest.animations[k]);if(seq.endsWith('down,forward,down')&&superMove){if(a.energy>=100)start(a,superMove);a.sequence=[];}else start(a,'throw');return}
   const seq=a.sequence.filter(z=>clock-z.t<650).map(z=>z.k).join(',');
   if(k==='A')start(a,held(a,'down')?'crouch_punch':seq.endsWith('down,forward')?'uppercut':held(a,a.facing)?'strong_punch':'punch');
   if(k==='B'&&a.lastLongLand&&clock-a.lastLongLand<450&&held(a,a.facing==='right'?'left':'right')){start(a,'rear_kick_after_landing');return;}
@@ -124,7 +124,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  function beginSpecial(a,k,force){
    const b=other(a),idx=SUPER_MOVES.indexOf(k),d=sign(a.facing);
    if(!a.manifest.animations[k]||!force&&(a.energy<99.99||!a.grounded||!b.grounded||b.hp<=0||['knockdown','grounded','get_up'].includes(b.clip)||Math.abs(a.x-b.x)>specialRange[idx]))return false;
-   a.energy=0;set(a,k);set(b,'idle');b.held={};b.pulse={};b.facing=face(b,a);b.mirrorBasis=b.facing;
+   a.energy=0;a.superReadyAt=clock+SUPER_COOLDOWN_MS;set(a,k);set(b,'idle');b.held={};b.pulse={};b.facing=face(b,a);b.mirrorBasis=b.facing;
    const chain=k==='super_chain'?paired?.super_pairs?.find(p=>p.attacker_id===a.id):null;
    const exact=chain?.defender_id===b.id;let clip=chain?.animations[k]||a.manifest.animations[k];
    if(k==='super_bath_whisks')clip={...clip,frames:clip.frames.map((f,i)=>i>=3&&i<=42?{...f,duration_ms:[58,48,66,68][(i-3)%4]}:f)};
@@ -236,14 +236,15 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      if(k==='super_drunken_master'){sound=({smoke_inhale:'super.chi_pei.inhale',drunken_approach_start:'move.land.light'})[e.event]||sound;}
      
      if(sound)beep(sound);
-     if(e.damage){const damage=e.damage;b.hp=training&&b===actors[1]?100:Math.max(options.immortal?1:0,b.hp-damage);b.energy=clamp(b.energy+damage*.55,0,100);s.hits++;s.lastHit=e;s.finalHit=s.hits===s.events.filter(z=>z.damage).length;if(a===actors[0]){stats.damage+=damage;stats.combo=s.hits;stats.maxCombo=Math.max(stats.maxCombo,s.hits);stats.lastHit=clock;}}
+     if(e.damage){const damage=e.damage;b.hp=training&&b===actors[1]?100:Math.max(options.immortal?1:0,b.hp-damage);s.hits++;s.lastHit=e;s.finalHit=s.hits===s.events.filter(z=>z.damage).length;if(a===actors[0]){stats.damage+=damage;stats.combo=s.hits;stats.maxCombo=Math.max(stats.maxCombo,s.hits);stats.lastHit=clock;}}
    }
    if(k!=='super_chain'&&s.lastHit){if(s.finalHit&&t-s.lastHit.at>=100){relativeFall(b,d);b.x=clamp(b.x+d*(k==='super_test_drive'?0:15*progress(t,s.lastHit.at,s.lastHit.at+300)),24,width-24);}else if(t-s.lastHit.at<200){b.pose=poseOf(b,s.lastHit.hit_region==='low'?'hit_low':s.lastHit.hit_region==='head'||s.lastHit.hit_region==='high'?'hit_high':'hit_body');b.x=clamp(b.x+d*3,24,width-24);}}
    if(t>=s.total){a.y=ground;a.grounded=true;set(a,'idle');b.tint=null;b.skinTint=0;b.squash=1;b.y=ground;b.grounded=true;b.head=d>0?'right':'left';set(b,b.hp<=0?'grounded':'knockdown');if(b.hp<=0)endRound(a===actors[0]);special=null;}
  }
 
  function tick(dt=STEP){if(finished)return;clock+=dt;
-  if(special){specialTick(dt)}else if(pair){let p=pair;p.t+=dt;p.sample=C.throwSample(p.plan,p.t);if(!p.impact&&p.t>=p.plan.duration*.69){p.impact=true;beep('attack.throw.impact');{p.b.hp=Math.max(options.immortal?1:0,p.b.hp-p.damage);p.a.energy=clamp(p.a.energy+18,0,100);if(p.a===actors[0]){stats.damage+=p.damage;stats.maxCombo=Math.max(1,stats.maxCombo)}}}
+  for(const a of actors){const left=a.superReadyAt-clock;a.energy=left<=1e-6?100:clamp(100*(1-left/SUPER_COOLDOWN_MS),0,100);}
+  if(special){specialTick(dt)}else if(pair){let p=pair;p.t+=dt;p.sample=C.throwSample(p.plan,p.t);if(!p.impact&&p.t>=p.plan.duration*.69){p.impact=true;beep('attack.throw.impact');{p.b.hp=Math.max(options.immortal?1:0,p.b.hp-p.damage);if(p.a===actors[0]){stats.damage+=p.damage;stats.maxCombo=Math.max(1,stats.maxCombo)}}}
    if(p.sample.done){Object.assign(p.a,{x:p.sample.finalAttacker.x,y:ground,facing:p.sample.finalAttacker.facing});Object.assign(p.b,{x:p.sample.finalDefender.x,y:ground,facing:p.sample.finalDefender.facing,head:p.sample.finalDefender.head||null});set(p.a,'idle');set(p.b,p.b.hp<=0?'grounded':'get_up');if(p.b.hp<=0)endRound(p.a===actors[0]);pair=null;} }
   else{ai(actors[0],actors[1]);ai(actors[1],actors[0]);updateActor(actors[0],actors[1],dt);if(!pair)updateActor(actors[1],actors[0],dt);}
   if(ending&&clock>=ending.at&&!pair&&actors.every(a=>!SUPER_MOVES.includes(a.clip))){finished=true;onEnd(ending.won)}
@@ -252,7 +253,8 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  function step(){tick();}
  function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||special||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.velocity=op.velocity=0;who.grace=op.grace=0;who.y=op.y=ground;who.grounded=op.grounded=true;who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing),idx=SUPER_MOVES.indexOf(move),gap=idx>=0?Math.min(testGap[idx],width-64):44;op.x=clamp(width/2+d*gap/2,24,width-24);who.x=clamp(width/2-d*gap/2,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashDirection=who.facing}return true}return start(who,move,true);}
  function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,tint:a.tint,skinTint:a.skinTint||0,squash:a.squash,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),special:special?{key:special.k,elapsed:special.t,duration:special.total,hits:special.hits,frame:C.clipFrame(special.clip,special.t,false).index}:null,clone:special?.clone||null,pair:special?.paired|| (pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null),fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:special?.props||[],stats:{...stats},options:{...options},finished}}
- return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>actors[0].energy=100,finishByTime:()=>{if(!ending&&!special)endRound(actors[0].hp>=actors[1].hp)},moves};
+ return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>{actors[0].superReadyAt=clock;actors[0].energy=100;return 100;},finishByTime:()=>{if(!ending&&!special)endRound(actors[0].hp>=actors[1].hp)},moves};
 }
 g.DAO_COMBAT={create,moves,STEP};
 })(typeof window!=='undefined'?window:globalThis);
+

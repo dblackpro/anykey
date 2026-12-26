@@ -61,7 +61,7 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
  document.addEventListener('visibilitychange',visibility);document.addEventListener('dao:display-block',visibility);canvas.addEventListener?.('click',canvasSound);
  async function prepare(){
   try{
-   const [t,traces]=await Promise.all([metadata('timeline.json'),metadata('combat-traces.json')]);timeline=t;if(finished)return;
+   const [t,traces]=await Promise.all([metadata('timeline.json'),metadata('combat-traces.json')]);timeline=mode==='handoff'?{...t,shots:t.shots.filter(s=>s.kind!=='title'),duration:t.titleStart}:t;if(finished)return;
    b=await DAO_SHOWREEL.prepare({loadJSON:json,loadImage:p=>loadImage(url(p)),makeCanvas:(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),timeline,traces,environment,handoff:mode==='handoff'});
    if(finished)return;prepared=true;DAO_SHOWREEL.render(b,canvas,0);if(startButton){startButton.disabled=false;startButton.onclick=start;}if(status)status.textContent='';if(autoplay)start();
   }catch(e){if(finished)return;if(status)status.textContent='Интро не загрузилось. Можно пропустить.';console.error(e);if(mode==='handoff')finish(true);}

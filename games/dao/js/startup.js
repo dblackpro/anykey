@@ -5,7 +5,7 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
  const duration=manifest.duration_seconds*1000,visual=manifest.visual,sampleRate=manifest.sample_rate;
  const fadeMs=visual.fade_to_full_frame/sampleRate*1000;
  const boundary=manifest.continuous_title.title_loop_start_frame/manifest.continuous_title.sample_rate;
- let hiddenAt=null;let audio=null,phase='idle',at=null,attemptAt=null,finished=false,serial=0,triedGesture=false,wasIncomplete=true;
+ let hiddenAt=null;let audio=null,phase='idle',at=null,attemptAt=null,finished=false,serial=0,triedGesture=false,wasIncomplete=true,independentVisual=false;
  const elapsed=(start,t=now())=>start===null?0:Math.max(0,t-start);
  const clamp=v=>Math.max(0,Math.min(1,v));
  function ensureAudio(){
@@ -28,39 +28,39 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
  }
  function attempt(gesture){
    if(gesture)triedGesture=true;
-   at=now();attemptAt=at;
+   if(!independentVisual||at===null)at=now();attemptAt=now();
    if(!makeAudio){phase='silent';return;}
    const token=++serial;
    try{
-     ensureAudio();audio.volume=clamp(volume());phase='attempting';
+     ensureAudio();audio.volume=clamp(volume());if(independentVisual&&gesture){try{audio.currentTime=Math.min(duration-1,elapsed(at))/1000;}catch{}}phase='attempting';
      Promise.resolve(audio.play()).then(()=>{
        if(token!==serial)return;if(finished){audio.pause();return;}
-       phase='playing';at=now();
+       phase='playing';if(!independentVisual)at=now();else try{audio.currentTime=Math.min(duration-1,elapsed(at))/1000;}catch{}
      },()=>{
        if(token!==serial||finished)return;
        // First blocked autoplay waits for activation; a second denial runs silent.
-       phase=gesture?'silent':'blocked';if(gesture)at=now();
+       phase=gesture||independentVisual?'silent':'blocked';if(gesture&&!independentVisual)at=now();
      });
-   }catch{if(token===serial){phase=gesture?'silent':'blocked';if(gesture)at=now()}}
+   }catch{if(token===serial){phase=gesture||independentVisual?'silent':'blocked';if(gesture&&!independentVisual)at=now()}}
  }
  const self={
-   begin(){if(phase!=='idle')return;attempt(false);},
+   begin(animateRegardlessOfAudio=false){if(phase!=='idle')return;independentVisual=animateRegardlessOfAudio;attempt(false);},
    updateVolume(){if(audio)audio.volume=clamp(phase==='music'?musicVolume():volume());},
    visibility(hidden){if(!audio)return;if(hidden){hiddenAt=now();audio.pause();}else if(hiddenAt!==null){if(at!==null)at+=now()-hiddenAt;hiddenAt=null;if(phase==='playing'||phase==='music')Promise.resolve(audio.play()).catch(()=>{});}},
-   needsGesture(){return !finished&&!triedGesture&&(phase==='blocked'||phase==='attempting')},
+   needsGesture(){return !finished&&!triedGesture&&(phase==='blocked'||phase==='attempting'||independentVisual&&phase==='silent')},
    activate(){if(self.needsGesture())attempt(true);},
    progress(){
      if(finished)return duration;
      const e=elapsed(at);
-     if(phase==='blocked'||phase==='attempting')return Math.min(e,fadeMs);
+     if(!independentVisual&&(phase==='blocked'||phase==='attempting'))return Math.min(e,fadeMs);
      return Math.min(e,duration);
    },
    // One initial activation lights the title; START is available once its intro appears.
    requestEnter(){if(self.needsGesture()){self.activate();return}if(finished)onEnter();},
    tick(){
      if(finished)return false;
-     if(phase==='attempting'&&triedGesture&&elapsed(attemptAt)>2200){serial++;phase='silent';at=now()}
-     if((phase==='playing'||phase==='silent')&&elapsed(at)>=duration)finishIntro();
+     if(phase==='attempting'&&triedGesture&&elapsed(attemptAt)>2200){serial++;phase='silent';if(!independentVisual)at=now()}
+     if((independentVisual||phase==='playing'||phase==='silent')&&elapsed(at)>=duration)finishIntro();
      const redraw=wasIncomplete||!finished;wasIncomplete=!finished;return redraw;
    },
    cancel(){serial++;finished=true;phase='done';audio?.pause();},
@@ -72,3 +72,4 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
 global.DAO_STARTUP={create};
 if(typeof module!=='undefined'&&module.exports)module.exports={create};
 })(typeof window!=='undefined'?window:globalThis);
+

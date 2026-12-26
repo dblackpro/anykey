@@ -96,3 +96,6 @@ html,body,#shell,#stage,canvas,button{-webkit-user-select:none;user-select:none;
 #game-utility[data-intro="true"]{inset:auto 0 3%;display:flex;gap:clamp(5px,1.2cqw,12px);align-items:center;justify-content:center}
 #game-utility[data-intro="true"] button{position:static;transform:none}
 #game-utility[data-black="true"]{visibility:hidden}
+
+/* Keep the title fade clean: no controllers before the normal title is ready. */
+#stage[data-title-animating=true] #controller-switches{visibility:hidden}
