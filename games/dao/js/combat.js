@@ -128,6 +128,10 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
    const chain=k==='super_chain'?paired?.super_pairs?.find(p=>p.attacker_id===a.id):null;
    const exact=chain?.defender_id===b.id;let clip=chain?.animations[k]||a.manifest.animations[k];
    if(k==='super_bath_whisks')clip={...clip,frames:clip.frames.map((f,i)=>i>=3&&i<=42?{...f,duration_ms:[58,48,66,68][(i-3)%4]}:f)};
+   // Increasing shot velocity: 250 / 175 / 115 ms from kick to impact.
+   // Retiming authored kick/retract poses also retimes their damage and sound events.
+   if(k==='super_football'){const shotMs={5:70,6:180,10:55,11:120,17:40,18:75};clip={...clip,frames:clip.frames.map((f,i)=>shotMs[i]?{...f,duration_ms:shotMs[i]}:f)};}
+
    // Three discrete exhalations, then the cigarette projectile, then the drunken attack.
    if(k==='super_drunken_master')clip={...clip,frames:clip.frames.map((f,i)=>i===11?{...f,duration_ms:1400}:f)};
    const timeline=timed(clip,chain?.events||clip.events||[]);
@@ -182,7 +186,8 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
    }
    if(k==='super_football'&&f.index>=1){
      // The football is one independently rendered object for the entire trick.
-     // Each arc starts exactly where the previous arc ends, including contact.
+     // Straight shots; the return arcs vault above the hit point before descending.
+     // Each segment begins exactly where its predecessor ends, including contact.
      const reach=Math.abs(bx-x),handX=x+d*Math.min(26,reach*.32),dropX=x+d*Math.min(21,reach*.27),kickX=x+d*Math.min(37,reach*.42);
      const idle=b.manifest.poses.idle_base,headHeight=clamp(idle.anchor[1]-idle.alpha_bounds[1]-10,54,78);
      const hand=[handX,ground-69],lower=[dropX,ground-42],floor=[dropX,ground-8],kick=[kickX,ground-64],head=[bx-d*8,ground-headHeight];
@@ -193,14 +198,14 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      else if(f.index===2)ball=lower;
      else if(f.index===3)ball=arc(3,4,lower,floor);
      else if(f.index===4)ball=arc(4,5,floor,kick);
-     else if(f.index<=6)ball=arc(5,7,kick,head,-10);
-     else if(f.index<=8)ball=arc(7,9,head,floor,17);
+     else if(f.index<=6)ball=arc(5,7,kick,head);
+     else if(f.index<=8)ball=arc(7,9,head,floor,-72);
      else if(f.index===9)ball=arc(9,10,floor,kick);
-     else if(f.index<=11)ball=arc(10,12,kick,head,-10);
-     else if(f.index<=13)ball=arc(12,14,head,floor,17);
+     else if(f.index<=11)ball=arc(10,12,kick,head);
+     else if(f.index<=13)ball=arc(12,14,head,floor,-80);
      else if(f.index<=16)ball=arc(14,17,floor,kick,-12);
-     else if(f.index<=18)ball=arc(17,19,kick,head,-14);
-     else if(f.index===19)ball=arc(19,20,head,landing,9);
+     else if(f.index<=18)ball=arc(17,19,kick,head);
+     else if(f.index===19)ball=arc(19,20,head,landing,-65);
      else {const u=progress(t,starts[20],s.total);ball=[lerp(landing[0],exit[0],u),landing[1]];}
      s.props.push(prop(s,'football',ball[0],ball[1]));
    }
