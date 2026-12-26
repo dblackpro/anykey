@@ -331,15 +331,38 @@
 <script>
   (() => {
     const app = window.Telegram?.WebApp;
-    if (!app || !app.platform || app.platform === 'unknown') return;
-    // Keep only non-sensitive client/platform information when opening the
-    // tuner, so its SDK can request native fullscreen after page navigation.
-    const links = document.querySelectorAll('a[href="./tuner.html"], a[href="./games/dao/"]');
-    for (const link of links) {
-      const url = new URL(link.getAttribute('href'), location.href);
-      url.hash = new URLSearchParams({tgWebAppVersion: app.version, tgWebAppPlatform: app.platform}).toString();
-      link.href = url.href;
+    const inTelegram = !!(app && app.platform && app.platform !== 'unknown');
+    // Telegram ?startapp=KEY arrives as tgWebAppStartParam or SDK start_param.
+    // Stable app IDs only: never redirect to an arbitrary URL.
+    const routes = {
+      dao: './games/dao/',
+      'mini-loop': './mini-loop.html',
+      tuner: './tuner.html',
+      funmel: './funmel.html',
+      utm: './utm.html',
+      kartinki: './kartinki.html',
+      '3dcalc': './3dcalc.html',
+      makersmark: './makersmark.html'
+    };
+    const start = new URLSearchParams(location.search).get('tgWebAppStartParam')
+      || app?.initDataUnsafe?.start_param || '';
+    function appURL(path) {
+      const url = new URL(path, location.href);
+      // Do not forward initData, user information, or start parameters.
+      if (inTelegram) url.hash = new URLSearchParams({
+        tgWebAppVersion: app.version, tgWebAppPlatform: app.platform
+      }).toString();
+      return url;
     }
+    if (Object.prototype.hasOwnProperty.call(routes, start)) {
+      if (inTelegram && typeof app.ready === 'function') app.ready();
+      location.replace(appURL(routes[start]).href);
+      return;
+    }
+    if (!inTelegram) return;
+    // Keep only non-sensitive client/platform information during navigation.
+    const links = document.querySelectorAll('a[href="./tuner.html"], a[href="./games/dao/"]');
+    for (const link of links) link.href = appURL(link.getAttribute('href')).href;
     if (typeof app.ready === 'function') app.ready();
   })();
 </script>
@@ -357,7 +380,7 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
   })(window, document, 'https://mc.yandex.ru/metrika/tag.js?id=114366607');
   ym(114366607, 'init', {
     ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer',
-    referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true
+    referrer: document.referrer, url: location.origin + location.pathname + location.search, accurateTrackBounce: true, trackLinks: true
   });
 }
 </script>
