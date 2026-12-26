@@ -1,0 +1,19 @@
+{
+  "logical_size": [
+    640,
+    360
+  ],
+  "arenas": {
+    "04-apartment-lobby": "arenas/masters640/04-apartment-lobby.webp",
+    "13-railway-platform": "arenas/masters640/13-railway-platform.webp",
+    "15-soviet-disco": "arenas/masters640/15-soviet-disco.webp",
+    "02-courtyard": "cinematic-intro/masters/02-courtyard.webp",
+    "05-yard-sports-ground": "cinematic-intro/masters/05-yard-sports-ground.webp",
+    "07-beer-kiosk": "cinematic-intro/masters/07-beer-kiosk.webp",
+    "08-garages": "cinematic-intro/masters/08-garages.webp",
+    "09-clothes-market": "cinematic-intro/masters/09-clothes-market.webp",
+    "10-bus-stop": "cinematic-intro/masters/10-bus-stop.webp",
+    "01-autumn-park": "cinematic-intro/masters/01-autumn-park.webp"
+  },
+  "rule": "native raster, camera window 320x180 at 1:1, no upscale"
+}

@@ -1,0 +1,738 @@
+{
+  "version": 7,
+  "duration": 62.25,
+  "fps": 30,
+  "logical": [
+    320,
+    180
+  ],
+  "nativeOutput": [
+    1920,
+    1080
+  ],
+  "titleStart": 57.65,
+  "musicPath": "cinematic-intro/audio/intro-score.wav",
+  "shots": [
+    {
+      "kind": "prelude",
+      "action": "park",
+      "arena": "01-autumn-park",
+      "enemy": "10-sha-kal",
+      "hero": "03-sega",
+      "x": 247,
+      "ground": 150,
+      "rhythm": "developed",
+      "establishUntil": 0,
+      "actionUntil": 4.6,
+      "faceUntil": 4.6,
+      "confrontUntil": 6,
+      "start": 0,
+      "duration": 6,
+      "end": 6
+    },
+    {
+      "kind": "prelude",
+      "action": "market",
+      "arena": "09-clothes-market",
+      "enemy": "14-su-ka",
+      "hero": "06-di-mon",
+      "x": 220,
+      "ground": 150,
+      "rhythm": "developed",
+      "establishUntil": 0,
+      "actionUntil": 4.6,
+      "faceUntil": 4.6,
+      "confrontUntil": 6,
+      "start": 6,
+      "duration": 6,
+      "end": 12
+    },
+    {
+      "kind": "prelude",
+      "action": "kiosk",
+      "arena": "07-beer-kiosk",
+      "enemy": "12-gan-don",
+      "hero": "02-fa-zan",
+      "x": 232,
+      "ground": 149,
+      "rhythm": "developed",
+      "establishUntil": 0,
+      "actionUntil": 3,
+      "faceUntil": 3,
+      "confrontUntil": 3,
+      "start": 12,
+      "duration": 3,
+      "end": 15
+    },
+    {
+      "kind": "prelude",
+      "action": "smoke",
+      "arena": "04-apartment-lobby",
+      "enemy": "11-ssy-klo",
+      "hero": "07-ba-tian",
+      "x": 218,
+      "ground": 144,
+      "rhythm": "direct",
+      "establishUntil": 0,
+      "actionUntil": 3.2,
+      "faceUntil": 3.2,
+      "confrontUntil": 4.5,
+      "start": 15,
+      "duration": 4.5,
+      "end": 19.5
+    },
+    {
+      "kind": "prelude",
+      "action": "garage",
+      "arena": "08-garages",
+      "enemy": "15-nar-kot",
+      "hero": "08-gao-lan-cha",
+      "x": 247,
+      "ground": 147,
+      "rhythm": "direct",
+      "establishUntil": 0,
+      "actionUntil": 3.2,
+      "faceUntil": 3.2,
+      "confrontUntil": 4.5,
+      "start": 19.5,
+      "duration": 4.5,
+      "end": 24
+    },
+    {
+      "kind": "prelude",
+      "action": "football",
+      "arena": "05-yard-sports-ground",
+      "enemy": "16-mu-dak",
+      "hero": "04-gao-gol",
+      "x": 223,
+      "ground": 151,
+      "rhythm": "direct",
+      "establishUntil": 0,
+      "actionUntil": 3.2,
+      "faceUntil": 3.2,
+      "confrontUntil": 4.5,
+      "start": 24,
+      "duration": 4.5,
+      "end": 28.5
+    },
+    {
+      "kind": "prelude",
+      "action": "bench",
+      "arena": "02-courtyard",
+      "enemy": "13-gov-nyuk",
+      "hero": "01-pu-fu",
+      "x": 203,
+      "ground": 148,
+      "rhythm": "escalating",
+      "establishUntil": 0,
+      "actionUntil": 3,
+      "faceUntil": 3,
+      "confrontUntil": 3,
+      "start": 28.5,
+      "duration": 3,
+      "end": 31.5
+    },
+    {
+      "kind": "prelude",
+      "action": "scooter",
+      "arena": "10-bus-stop",
+      "enemy": "17-de-bil",
+      "hero": "05-vladislav",
+      "x": 178,
+      "ground": 146,
+      "rhythm": "escalating",
+      "establishUntil": 0,
+      "actionUntil": 2.9,
+      "faceUntil": 2.9,
+      "confrontUntil": 4.5,
+      "start": 31.5,
+      "duration": 4.5,
+      "end": 36
+    },
+    {
+      "kind": "prelude",
+      "action": "disco",
+      "arena": "15-soviet-disco",
+      "enemy": "18-kham-lo",
+      "hero": "09-chi-pei",
+      "x": 230,
+      "ground": 153,
+      "rhythm": "escalating",
+      "establishUntil": 0,
+      "actionUntil": 2.9,
+      "faceUntil": 2.9,
+      "confrontUntil": 3.86,
+      "start": 36,
+      "duration": 4.5,
+      "end": 40.5
+    },
+    {
+      "kind": "run",
+      "arena": "01-autumn-park",
+      "hero": "03-sega",
+      "enemy": "10-sha-kal",
+      "ground": 148,
+      "start": 40.5,
+      "duration": 1.3,
+      "end": 41.8
+    },
+    {
+      "kind": "run",
+      "arena": "09-clothes-market",
+      "hero": "06-di-mon",
+      "enemy": "14-su-ka",
+      "ground": 148,
+      "start": 41.8,
+      "duration": 1.15,
+      "end": 42.95
+    },
+    {
+      "kind": "run",
+      "arena": "07-beer-kiosk",
+      "hero": "02-fa-zan",
+      "enemy": "12-gan-don",
+      "ground": 148,
+      "start": 42.95,
+      "duration": 1,
+      "end": 43.95
+    },
+    {
+      "kind": "combat",
+      "arena": "04-apartment-lobby",
+      "hero": "07-ba-tian",
+      "enemy": "11-ssy-klo",
+      "move": "strong_punch",
+      "view": "wide",
+      "start": 43.95,
+      "duration": 0.3,
+      "end": 44.25,
+      "trace": "trace-1",
+      "sourceOffset": 0
+    },
+    {
+      "kind": "combat",
+      "arena": "08-garages",
+      "hero": "08-gao-lan-cha",
+      "enemy": "15-nar-kot",
+      "move": "strong_punch",
+      "view": "wide",
+      "start": 44.25,
+      "duration": 0.3,
+      "end": 44.55,
+      "trace": "trace-2",
+      "sourceOffset": 0
+    },
+    {
+      "kind": "combat",
+      "arena": "05-yard-sports-ground",
+      "hero": "04-gao-gol",
+      "enemy": "16-mu-dak",
+      "move": "high_kick",
+      "view": "wide",
+      "start": 44.55,
+      "duration": 0.3,
+      "end": 44.85,
+      "trace": "trace-3",
+      "sourceOffset": 0
+    },
+    {
+      "kind": "combat",
+      "arena": "02-courtyard",
+      "hero": "01-pu-fu",
+      "enemy": "13-gov-nyuk",
+      "move": "super_mug",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "cartoon_final_hit_head",
+      "fadeTail": false,
+      "start": 44.85,
+      "duration": 1.65,
+      "end": 46.5,
+      "trace": "trace-4",
+      "sourceOffset": 1.9400000000000002
+    },
+    {
+      "kind": "combat",
+      "arena": "10-bus-stop",
+      "hero": "05-vladislav",
+      "enemy": "17-de-bil",
+      "move": "super_kick_flurry",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "hit_window:last",
+      "fadeTail": false,
+      "start": 46.5,
+      "duration": 1.55,
+      "end": 48.05,
+      "trace": "trace-5",
+      "sourceOffset": 3.9859999999999998
+    },
+    {
+      "kind": "combat",
+      "arena": "07-beer-kiosk",
+      "hero": "02-fa-zan",
+      "enemy": "12-gan-don",
+      "move": "throw",
+      "view": "wide",
+      "super": true,
+      "focusEvent": null,
+      "fadeTail": false,
+      "start": 48.05,
+      "duration": 1.1,
+      "end": 49.15,
+      "trace": "trace-6",
+      "sourceOffset": 0
+    },
+    {
+      "kind": "combat",
+      "arena": "01-autumn-park",
+      "hero": "03-sega",
+      "enemy": "10-sha-kal",
+      "move": "super_chain",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "purple_sinking",
+      "fadeTail": false,
+      "start": 49.15,
+      "duration": 1.65,
+      "end": 50.8,
+      "trace": "trace-7",
+      "sourceOffset": 2.9299999999999997
+    },
+    {
+      "kind": "combat",
+      "arena": "05-yard-sports-ground",
+      "hero": "04-gao-gol",
+      "enemy": "16-mu-dak",
+      "move": "super_football",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "ball_kick:3",
+      "fadeTail": false,
+      "start": 50.8,
+      "duration": 1.4,
+      "end": 52.2,
+      "trace": "trace-8",
+      "sourceOffset": 2.26
+    },
+    {
+      "kind": "combat",
+      "arena": "09-clothes-market",
+      "hero": "06-di-mon",
+      "enemy": "14-su-ka",
+      "move": "super_digital_double",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "hit_window:last",
+      "fadeTail": false,
+      "start": 52.2,
+      "duration": 1.4,
+      "end": 53.6,
+      "trace": "trace-9",
+      "sourceOffset": 4.67
+    },
+    {
+      "kind": "combat",
+      "arena": "08-garages",
+      "hero": "08-gao-lan-cha",
+      "enemy": "15-nar-kot",
+      "move": "super_test_drive",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "car_contact",
+      "fadeTail": false,
+      "start": 53.6,
+      "duration": 1.3,
+      "end": 54.9,
+      "trace": "trace-10",
+      "sourceOffset": 2.7199999999999998
+    },
+    {
+      "kind": "combat",
+      "arena": "15-soviet-disco",
+      "hero": "09-chi-pei",
+      "enemy": "18-kham-lo",
+      "move": "super_drunken_master",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "projectile_release:last",
+      "fadeTail": false,
+      "start": 54.9,
+      "duration": 1.05,
+      "end": 55.95,
+      "trace": "trace-11",
+      "sourceOffset": 6.859999999999999
+    },
+    {
+      "kind": "combat",
+      "arena": "04-apartment-lobby",
+      "hero": "07-ba-tian",
+      "enemy": "11-ssy-klo",
+      "move": "super_bath_whisks",
+      "view": "wide",
+      "super": true,
+      "focusEvent": "hit_window:last",
+      "fadeTail": true,
+      "start": 55.95,
+      "duration": 1.3,
+      "end": 57.25,
+      "trace": "trace-12",
+      "sourceOffset": 3.9
+    },
+    {
+      "kind": "black",
+      "start": 57.25,
+      "duration": 0.4,
+      "end": 57.65
+    },
+    {
+      "kind": "title",
+      "start": 57.65,
+      "duration": 4.6,
+      "end": 62.25
+    }
+  ],
+  "audio": [
+    {
+      "at": 0,
+      "id": "intro-score",
+      "gain": 0.86,
+      "music": true
+    },
+    {
+      "at": 1,
+      "id": "step.gravel.v1",
+      "gain": 0.34
+    },
+    {
+      "at": 7.5,
+      "id": "step.gravel.v1",
+      "gain": 0.34
+    },
+    {
+      "at": 12.27,
+      "id": "attack.kick.whiff",
+      "gain": 0.34
+    },
+    {
+      "at": 12.58,
+      "id": "step.metal.v1",
+      "gain": 0.27
+    },
+    {
+      "at": 16.5,
+      "id": "super.chi_pei.flick",
+      "gain": 0.34
+    },
+    {
+      "at": 20.6,
+      "id": "step.metal.v1",
+      "gain": 0.34
+    },
+    {
+      "at": 25.7,
+      "id": "super.gao.ball_bounce",
+      "gain": 0.34
+    },
+    {
+      "at": 30.1,
+      "id": "move.crouch",
+      "gain": 0.34
+    },
+    {
+      "at": 32.82,
+      "id": "move.land.light",
+      "gain": 0.34
+    },
+    {
+      "at": 33,
+      "id": "super.bao.steam",
+      "gain": 0.27
+    },
+    {
+      "at": 37.1,
+      "id": "attack.kick.whiff",
+      "gain": 0.34
+    },
+    {
+      "at": 39.86,
+      "id": "step.concrete.v1",
+      "gain": 0.34
+    },
+    {
+      "at": 40.5,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 40.76,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 41.02,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 41.28,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 41.54,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 41.8,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 42.06,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 42.32,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 42.58,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 42.84,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 42.95,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 43.21,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 43.47,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 43.73,
+      "id": "step.concrete.v1",
+      "gain": 0.25
+    },
+    {
+      "at": 43.95,
+      "id": "attack.punch.heavy.whiff",
+      "gain": 0.38
+    },
+    {
+      "at": 44.1167,
+      "id": "attack.punch.heavy.hit.v1",
+      "gain": 0.38
+    },
+    {
+      "at": 44.25,
+      "id": "attack.punch.heavy.whiff",
+      "gain": 0.38
+    },
+    {
+      "at": 44.4167,
+      "id": "attack.punch.heavy.hit.v1",
+      "gain": 0.38
+    },
+    {
+      "at": 44.55,
+      "id": "attack.kick.whiff",
+      "gain": 0.38
+    },
+    {
+      "at": 44.6667,
+      "id": "attack.kick.head.hit",
+      "gain": 0.38
+    },
+    {
+      "at": 45.1767,
+      "id": "super.pu_fu.mug_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 45.3933,
+      "id": "super.pu_fu.mug_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 45.66,
+      "id": "super.pu_fu.mug_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 45.76,
+      "id": "super.pu_fu.glass_break",
+      "gain": 0.49
+    },
+    {
+      "at": 46.5807,
+      "id": "attack.punch.heavy.hit.v1",
+      "gain": 0.49
+    },
+    {
+      "at": 46.8807,
+      "id": "attack.kick.body.hit.v1",
+      "gain": 0.49
+    },
+    {
+      "at": 47.164,
+      "id": "attack.punch.heavy.hit.v1",
+      "gain": 0.49
+    },
+    {
+      "at": 47.464,
+      "id": "attack.kick.head.hit",
+      "gain": 0.49
+    },
+    {
+      "at": 47.6807,
+      "id": "super.end",
+      "gain": 0.49
+    },
+    {
+      "at": 48.05,
+      "id": "attack.throw.grab",
+      "gain": 0.38
+    },
+    {
+      "at": 49.0167,
+      "id": "attack.throw.impact",
+      "gain": 0.38
+    },
+    {
+      "at": 51.1067,
+      "id": "super.gao.ball_bounce",
+      "gain": 0.49
+    },
+    {
+      "at": 51.5233,
+      "id": "attack.kick.whiff",
+      "gain": 0.49
+    },
+    {
+      "at": 52.0067,
+      "id": "super.gao.ball_final",
+      "gain": 0.49
+    },
+    {
+      "at": 52.2,
+      "id": "super.di_mon.clone_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 52.6133,
+      "id": "super.di_mon.clone_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 53.0633,
+      "id": "super.di_mon.clone_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 53.3133,
+      "id": "super.di_mon.clone_dissolve",
+      "gain": 0.49
+    },
+    {
+      "at": 53.9633,
+      "id": "super.kao.car_hit",
+      "gain": 0.49
+    },
+    {
+      "at": 54.6133,
+      "id": "super.kao.car_brake",
+      "gain": 0.49
+    },
+    {
+      "at": 54.8633,
+      "id": "super.kao.car_disappear",
+      "gain": 0.49
+    },
+    {
+      "at": 55.1067,
+      "id": "super.chi_pei.flick",
+      "gain": 0.49
+    },
+    {
+      "at": 55.4567,
+      "id": "attack.punch.light.hit.v1",
+      "gain": 0.49
+    },
+    {
+      "at": 55.5567,
+      "id": "move.land.light",
+      "gain": 0.49
+    },
+    {
+      "at": 56.1333,
+      "id": "super.bao.whisk_swing",
+      "gain": 0.49
+    },
+    {
+      "at": 56.2167,
+      "id": "super.bao.whisk",
+      "gain": 0.49
+    },
+    {
+      "at": 56.55,
+      "id": "super.bao.whisk_swing",
+      "gain": 0.49
+    },
+    {
+      "at": 56.6333,
+      "id": "super.bao.whisk",
+      "gain": 0.49
+    },
+    {
+      "at": 56.8667,
+      "id": "super.bao.steam",
+      "gain": 0.49
+    },
+    {
+      "at": 57.2167,
+      "id": "super.end",
+      "gain": 0.49
+    },
+    {
+      "at": 57.65,
+      "id": "startup",
+      "gain": 0.9
+    },
+    {
+      "at": 60.894979,
+      "id": "title-music",
+      "gain": 0.7,
+      "music": true
+    }
+  ],
+  "traceIds": [
+    "trace-1",
+    "trace-2",
+    "trace-3",
+    "trace-4",
+    "trace-5",
+    "trace-6",
+    "trace-7",
+    "trace-8",
+    "trace-9",
+    "trace-10",
+    "trace-11",
+    "trace-12"
+  ]
+}

@@ -1,0 +1,1031 @@
+{
+  "narrative": {
+    "10-sha-kal": {
+      "atlas": "cinematic-intro/narrative/10-sha-kal/atlas.png",
+      "frames": {
+        "casual": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 450,
+          "alpha_bounds": [
+            27,
+            4,
+            69,
+            92
+          ]
+        },
+        "back_to_tree": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 900,
+          "alpha_bounds": [
+            27,
+            5,
+            69,
+            92
+          ]
+        },
+        "noticed_over_shoulder": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 450,
+          "alpha_bounds": [
+            27,
+            5,
+            69,
+            92
+          ]
+        },
+        "turn_ready": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 400,
+          "alpha_bounds": [
+            22,
+            6,
+            73,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/10-sha-kal/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {}
+    },
+    "12-gan-don": {
+      "atlas": "cinematic-intro/narrative/12-gan-don/atlas.png",
+      "frames": {
+        "casual": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 450,
+          "alpha_bounds": [
+            24,
+            4,
+            72,
+            92
+          ]
+        },
+        "angry_argument": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 550,
+          "alpha_bounds": [
+            14,
+            5,
+            81,
+            92
+          ]
+        },
+        "shove_objects": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 340,
+          "alpha_bounds": [
+            9,
+            8,
+            87,
+            92
+          ]
+        },
+        "noticed": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            20,
+            4,
+            75,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/12-gan-don/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {
+        "bottle_fallen": "cinematic-intro/narrative/12-gan-don/props/bottle_fallen.png",
+        "bottle_upright": "cinematic-intro/narrative/12-gan-don/props/bottle_upright.png"
+      }
+    },
+    "11-ssy-klo": {
+      "atlas": "cinematic-intro/narrative/11-ssy-klo/atlas.png",
+      "frames": {
+        "casual_cigarette": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 450,
+          "alpha_bounds": [
+            24,
+            4,
+            71,
+            92
+          ]
+        },
+        "smoke": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            27,
+            4,
+            68,
+            92
+          ]
+        },
+        "litter_flick": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 400,
+          "alpha_bounds": [
+            19,
+            5,
+            76,
+            92
+          ]
+        },
+        "noticed": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            24,
+            5,
+            72,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/11-ssy-klo/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {
+        "discarded_butt": "cinematic-intro/narrative/11-ssy-klo/props/discarded_butt.png"
+      }
+    },
+    "13-gov-nyuk": {
+      "atlas": "cinematic-intro/narrative/13-gov-nyuk/atlas.png",
+      "frames": {
+        "bench_sprawl": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 1100,
+          "alpha_bounds": [
+            8,
+            17,
+            88,
+            92
+          ]
+        },
+        "dismissive": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 750,
+          "alpha_bounds": [
+            10,
+            15,
+            86,
+            92
+          ]
+        },
+        "refuse_seat": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 650,
+          "alpha_bounds": [
+            11,
+            17,
+            85,
+            92
+          ]
+        },
+        "notice_hero": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            20,
+            4,
+            75,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/13-gov-nyuk/closeup.png",
+        "anchor": [
+          96,
+          184
+        ],
+        "native": true
+      },
+      "props": {}
+    },
+    "13-elderly-bystander": {
+      "atlas": "cinematic-intro/narrative/13-elderly-bystander/atlas.png",
+      "frames": {
+        "approach": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 900,
+          "alpha_bounds": [
+            31,
+            14,
+            65,
+            92
+          ]
+        },
+        "request_seat": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 750,
+          "alpha_bounds": [
+            18,
+            18,
+            77,
+            92
+          ]
+        },
+        "disappointed": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            32,
+            15,
+            64,
+            92
+          ]
+        },
+        "leave": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 600,
+          "alpha_bounds": [
+            27,
+            15,
+            68,
+            92
+          ]
+        }
+      },
+      "facing": "mixed as authored",
+      "closeup": {
+        "image": "cinematic-intro/narrative/13-elderly-bystander/closeup.png",
+        "anchor": [
+          96,
+          184
+        ],
+        "native": true
+      },
+      "props": {}
+    },
+    "15-nar-kot": {
+      "atlas": "cinematic-intro/narrative/15-nar-kot/atlas.png",
+      "frames": {
+        "sneak": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            20,
+            7,
+            76,
+            92
+          ]
+        },
+        "reach_handle": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 600,
+          "alpha_bounds": [
+            12,
+            5,
+            84,
+            92
+          ]
+        },
+        "tug_handle": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            11,
+            7,
+            84,
+            92
+          ]
+        },
+        "notice_hero": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            20,
+            4,
+            75,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/15-nar-kot/closeup.png",
+        "anchor": [
+          96,
+          184
+        ],
+        "native": true
+      },
+      "props": {}
+    },
+    "14-su-ka": {
+      "atlas": "cinematic-intro/narrative/14-su-ka/atlas.png",
+      "frames": {
+        "look_around": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            23,
+            4,
+            73,
+            92
+          ]
+        },
+        "reach_for_item": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            10,
+            5,
+            85,
+            92
+          ]
+        },
+        "carry_item": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 700,
+          "alpha_bounds": [
+            19,
+            5,
+            76,
+            92
+          ]
+        },
+        "notice_hero": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            92
+          ],
+          "duration_ms": 500,
+          "alpha_bounds": [
+            23,
+            5,
+            72,
+            92
+          ]
+        }
+      },
+      "facing": "right",
+      "closeup": {
+        "image": "cinematic-intro/narrative/14-su-ka/closeup.png",
+        "anchor": [
+          96,
+          184
+        ],
+        "native": true
+      },
+      "props": {}
+    },
+    "18-kham-lo": {
+      "atlas": "cinematic-intro/narrative/18-kham-lo/atlas.png",
+      "frames": {
+        "approach": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 650,
+          "alpha_bounds": [
+            19,
+            9,
+            76,
+            94
+          ]
+        },
+        "dismissive_shoulder": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 400,
+          "alpha_bounds": [
+            18,
+            9,
+            78,
+            94
+          ]
+        },
+        "dance": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 1100,
+          "alpha_bounds": [
+            19,
+            4,
+            77,
+            94
+          ]
+        }
+      },
+      "facing": "left",
+      "closeup": {
+        "image": "cinematic-intro/narrative/18-kham-lo/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {
+        "anonymous-woman-back": "cinematic-intro/narrative/18-kham-lo/props/anonymous-woman-back.png",
+        "anonymous-man-back": "cinematic-intro/narrative/18-kham-lo/props/anonymous-man-back.png",
+        "party-man": "cinematic-intro/narrative/18-kham-lo/props/party-man.png",
+        "party-man-react": "cinematic-intro/narrative/18-kham-lo/props/party-man-react.png",
+        "party-woman": "cinematic-intro/narrative/18-kham-lo/props/party-woman.png",
+        "party-woman-alt": "cinematic-intro/narrative/18-kham-lo/props/party-woman-alt.png",
+        "party-a": "cinematic-intro/narrative/18-kham-lo/props/party-a.png",
+        "party-b": "cinematic-intro/narrative/18-kham-lo/props/party-b.png",
+        "party-c": "cinematic-intro/narrative/18-kham-lo/props/party-c.png",
+        "party-d": "cinematic-intro/narrative/18-kham-lo/props/party-d.png"
+      }
+    },
+    "17-de-bil": {
+      "atlas": "cinematic-intro/narrative/17-de-bil/atlas.png",
+      "frames": {
+        "ride": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 240,
+          "alpha_bounds": [
+            23,
+            4,
+            73,
+            94
+          ]
+        },
+        "push": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 240,
+          "alpha_bounds": [
+            11,
+            6,
+            85,
+            94
+          ]
+        },
+        "splash_ride": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 350,
+          "alpha_bounds": [
+            23,
+            9,
+            73,
+            94
+          ]
+        },
+        "defiant": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 850,
+          "alpha_bounds": [
+            21,
+            2,
+            74,
+            94
+          ]
+        }
+      },
+      "facing": "left",
+      "closeup": {
+        "image": "cinematic-intro/narrative/17-de-bil/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {
+        "second-woman-startled": "cinematic-intro/narrative/17-de-bil/props/second-woman-startled.png",
+        "splash-atlas": "cinematic-intro/narrative/17-de-bil/props/splash-atlas.png",
+        "scooter": "cinematic-intro/narrative/17-de-bil/props/scooter.png",
+        "second-woman-neutral": "cinematic-intro/narrative/17-de-bil/props/second-woman-neutral.png",
+        "startled-woman": "cinematic-intro/narrative/17-de-bil/props/startled-woman.png",
+        "first-woman-neutral": "cinematic-intro/narrative/17-de-bil/props/first-woman-neutral.png"
+      }
+    },
+    "16-mu-dak": {
+      "atlas": "cinematic-intro/narrative/16-mu-dak/atlas.png",
+      "frames": {
+        "look_at_ball": {
+          "rect": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 650,
+          "alpha_bounds": [
+            16,
+            4,
+            80,
+            94
+          ]
+        },
+        "reach_for_ball": {
+          "rect": [
+            96,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 400,
+          "alpha_bounds": [
+            11,
+            20,
+            85,
+            94
+          ]
+        },
+        "hold_ball": {
+          "rect": [
+            192,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 850,
+          "alpha_bounds": [
+            18,
+            4,
+            77,
+            94
+          ]
+        },
+        "taunt": {
+          "rect": [
+            288,
+            0,
+            96,
+            96
+          ],
+          "anchor": [
+            48,
+            94
+          ],
+          "duration_ms": 900,
+          "alpha_bounds": [
+            5,
+            1,
+            90,
+            94
+          ]
+        }
+      },
+      "facing": "left",
+      "closeup": {
+        "image": "cinematic-intro/narrative/16-mu-dak/closeup.png",
+        "anchor": [
+          96,
+          192
+        ],
+        "native": true
+      },
+      "props": {
+        "football": "cinematic-intro/narrative/16-mu-dak/props/football.png",
+        "child": "cinematic-intro/narrative/16-mu-dak/props/child.png"
+      }
+    }
+  },
+  "reactions": {
+    "01-pu-fu": {
+      "image": "cinematic-intro/reactions/01-pu-fu.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "02-fa-zan": {
+      "image": "cinematic-intro/reactions/02-fa-zan.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "03-sega": {
+      "image": "cinematic-intro/reactions/03-sega.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "04-gao-gol": {
+      "image": "cinematic-intro/reactions/04-gao-gol.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "05-vladislav": {
+      "image": "cinematic-intro/reactions/05-vladislav.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "06-di-mon": {
+      "image": "cinematic-intro/reactions/06-di-mon.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "07-ba-tian": {
+      "image": "cinematic-intro/reactions/07-ba-tian.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "08-gao-lan-cha": {
+      "image": "cinematic-intro/reactions/08-gao-lan-cha.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    },
+    "09-chi-pei": {
+      "image": "cinematic-intro/reactions/09-chi-pei.png",
+      "anchor": [
+        120,
+        184
+      ],
+      "facing": "right",
+      "native_size": [
+        240,
+        192
+      ]
+    }
+  }
+}
