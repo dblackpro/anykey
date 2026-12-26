@@ -17,9 +17,12 @@ function locomotionSample(profile,manifest,clipName,time_ms,facing='right'){
   const spec=profile.locomotion[clipName], clip=manifest.animations[clipName];
   if(!spec||!clip)throw new Error('Unsupported locomotion '+clipName);
   const t=Math.max(0,time_ms), cycles=t/spec.cycle_ms, phase=cycles%1;
-  const authored=clip.frames.reduce((n,f)=>n+f.duration_ms,0);
+  // Drop the two exaggerated split-stride flight drawings; six compact frames
+  // keep both alternating contacts while retaining rapid cadence.
+  const active=clipName==='dash'&&spec.compact_run&&clip.frames.length===8?{...clip,frames:clip.frames.filter((_,i)=>i!==3&&i!==7)}:clip;
+  const authored=active.frames.reduce((n,f)=>n+f.duration_ms,0);
   const sign=(facing==='right'?1:-1)*(clipName==='walk_backward'?-1:1);
-  return {x_offset:sign*spec.stride_logical*cycles,phase,pose:clipFrame(clip,phase*authored,false).pose,
+  return {x_offset:sign*spec.stride_logical*cycles,phase,pose:clipFrame(active,phase*authored,false).pose,
     contact_count:Math.floor(cycles*spec.contacts_per_cycle),speed:sign*spec.stride_logical*1000/spec.cycle_ms,facing};
 }
 function getPose(m,...names){for(const n of names)if(m.poses[n])return n;throw new Error('Missing required pose: '+names.join('/'));}
