@@ -126,7 +126,10 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
    if(!a.manifest.animations[k]||!force&&(a.energy<99.99||!a.grounded||!b.grounded||b.hp<=0||['knockdown','grounded','get_up'].includes(b.clip)||Math.abs(a.x-b.x)>specialRange[idx]))return false;
    a.energy=0;set(a,k);set(b,'idle');b.held={};b.pulse={};b.facing=face(b,a);b.mirrorBasis=b.facing;
    const chain=k==='super_chain'?paired?.super_pairs?.find(p=>p.attacker_id===a.id):null;
-   const exact=chain?.defender_id===b.id;const clip=chain?.animations[k]||a.manifest.animations[k];
+   const exact=chain?.defender_id===b.id;let clip=chain?.animations[k]||a.manifest.animations[k];
+   if(k==='super_bath_whisks')clip={...clip,frames:clip.frames.map((f,i)=>i>=3&&i<=42?{...f,duration_ms:[58,48,66,68][(i-3)%4]}:f)};
+   // Three discrete exhalations, then the cigarette projectile, then the drunken attack.
+   if(k==='super_drunken_master')clip={...clip,frames:clip.frames.map((f,i)=>i===11?{...f,duration_ms:1400}:f)};
    const timeline=timed(clip,chain?.events||clip.events||[]);
    const hits=timeline.events.filter(eventHit),weights=hits.map(e=>e.strength==='strong'||e.event==='slam_contact'||e.event==='down'||e.event.includes('final')?3:e.strength==='weak'||e.strength==='light'?1:2),sum=weights.reduce((a,b)=>a+b,0);
    let dealt=0;hits.forEach((e,i)=>{const target=Math.round(specialDamage[idx]*weights.slice(0,i+1).reduce((a,b)=>a+b,0)/sum);e.damage=target-dealt;dealt=target;});
@@ -136,7 +139,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  function relativeFall(b,d){const head=d>0?'right':'left';const p=b.manifest.animations.knockdown?.frames.at(-1)?.pose||'idle_base';b.pose=b.manifest.poses[p+'_head_'+head]?p+'_head_'+head:p;b.absolute=!!b.manifest.poses[p+'_head_'+head];b.head=head;}
  function specialTick(dt){
    const s=special,{a,b,k,d,x,bx,starts,clip}=s;s.t=Math.min(s.total,s.t+dt);const t=s.t,f=C.clipFrame(clip,t,false),q=(i,j)=>progress(t,starts[i],starts[j]),push=(i,j,px)=>px*q(i,j);
-   a.t=t;a.pose=poseOf(a,f.pose);a.mirrorBasis=a.lockedFacing;a.x=x;a.y=ground;b.x=bx;b.y=ground;b.absolute=false;b.tint=null;b.squash=1;b.pose=C.clipFrame(b.manifest.animations.idle,t,true).pose;s.props=[];s.clone=null;s.paired=null;
+   a.t=t;a.pose=poseOf(a,f.pose);a.mirrorBasis=a.lockedFacing;a.x=x;a.y=ground;b.x=bx;b.y=ground;b.absolute=false;b.tint=null;b.skinTint=0;b.squash=1;b.pose=C.clipFrame(b.manifest.animations.idle,t,true).pose;s.props=[];s.clone=null;s.paired=null;
    const melee=clamp(bx-d*41,24,width-24),approach=(i,j)=>a.x=lerp(x,melee,q(i,j));
    if(k==='super_mug')approach(9,11);
    if(k==='super_kick_flurry')approach(5,14);
@@ -148,7 +151,18 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      if(f.index===43)a.pose=poseOf(a,'combo_whisks_ready');
      approach(2,5);
    }
-   if(k==='super_drunken_master'){approach(15,21);if(f.index>=15&&f.index<=20)a.x+=Math.sin(t/85)*2;}
+   if(k==='super_drunken_master'){
+     approach(15,21);if(f.index>=15&&f.index<=20)a.x+=Math.sin(t/85)*2;
+     if(f.index===11){
+       // The old exhale art has baked-in wisps. Use the clean hand-lowered pose and
+       // animate three independent pixel rings from the mouth, one after another.
+       a.pose=poseOf(a,'super_cigarette_lower');
+       for(let n=0;n<3;n++){const age=t-starts[11]-n*265;if(age<0)continue;
+         if(!(s.ringsPlayed||[]).includes(n)){(s.ringsPlayed??=[]).push(n);beep('super.chi_pei.exhale');}
+         if(age<820){const u=age/820;s.props.push({smokeRing:true,ring:n,x:a.x+d*(13+25*Math.min(1,u*2)),y:ground-73-14*Math.min(1,u*2),radius:3+5*Math.min(1,u*2),opacity:Math.min(1,age/80)*(1-u*u)});}
+       }
+     }
+   }
    if(k==='super_can'){
      const picked=s.events.filter(e=>e.event==='can_pickup'&&e.at<=t);
      // Six detached props placed in two compact rows directly in front of the fighter.
@@ -181,13 +195,15 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
        if(f.index>=6)b.pose=poseOf(b,'hit_body');
        const necks={'10-sha-kal':[-9,-65],'11-ssy-klo':[-9,-65],'12-gan-don':[-3,-65],'13-gov-nyuk':[-11,-57],'14-su-ka':[-8,-67],'15-nar-kot':[-9,-65],'16-mu-dak':[8,-65],'17-de-bil':[8,-65],'18-kham-lo':[12,-64],'training-dummy':[0,-69]};
        const [nx,ny]=f.index===5?[-3,-67]:(necks[b.id]||[0,-65]);const mirror=b.manifest.source_facing===b.mirrorBasis?1:-1;
-       const hx=a.x+d*(f.index===5?33:28),hy=ground-(f.index===5?65:55),cx=b.x+nx*mirror,cy=ground+ny;
+       const hx=a.x+d*(f.index===5?34:31),hy=ground-(f.index===5?65:53),cx=b.x+nx*mirror,cy=ground+ny;
        const u=f.index===5?q(5,6):1;
        s.props.push({line:true,chain:true,x:hx,y:hy,x2:lerp(hx,cx,u),y2:lerp(hy,cy,u),collar:u>.84?{x:cx,y:cy,dx:mirror,purple:f.index===7}:null});
      }
+     // Build the tint during the cartoon chain contact; only exposed skin is recolored.
+     if(f.index>=6&&f.index<=10)b.skinTint=f.index<=7?progress(t,starts[6],starts[8]):1-progress(t,starts[9],starts[11])*.2;
      if(f.index===8)b.pose=poseOf(b,'dizzy');
      if(f.index===9||f.index===10)b.pose=poseOf(b,'crouch');
-     if(f.index>=11)relativeFall(b,d);
+     if(f.index>=11){relativeFall(b,d);b.skinTint=.8*(1-progress(t,starts[11],starts[12]));}
    }
    if(k==='super_digital_double'&&f.index>=6&&f.index<=28){
      const hit=s.events.filter(e=>e.attacker==='clone'&&e.at<=t).at(-1);let p=hit&&t-hit.at<180?hit.clone_pose:'idle_base';if(!b.manifest.poses[p]&&hit)p=b.manifest.animations[hit.attack_clip]?.frames[1]?.pose||'idle_base';
@@ -207,23 +223,23 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
    for(const e of s.events){const elapsed=t-e.at;if(elapsed<0)continue;
      if(e.prop_projectile&&e.flight_duration_ms&&elapsed<e.flight_duration_ms){const u=elapsed/e.flight_duration_ms,low=k==='super_can';s.props.push(prop(s,e.prop_projectile,lerp(a.x+d*27,bx,u),lerp(ground-(low?48:63),ground-(low?43:68),u)-Math.sin(Math.PI*u)*(low?7:13),{rotation:low?u*300:k==='super_drunken_master'?u*360:0}));}
      if(e.steam_fx&&elapsed<e.steam_fx.total_ms){let n=0,r=elapsed;while(n<e.steam_fx.frames.length-1&&r>=e.steam_fx.durations_ms[n]){r-=e.steam_fx.durations_ms[n++]}s.props.push(prop(s,e.steam_fx.frames[n],bx-d*14,ground-(e.hit_region==='head'?68:e.hit_region==='low'?20:43)+6,{opacity:1-.35*elapsed/e.steam_fx.total_ms}));}
-     if(k==='super_drunken_master'&&e.event==='drunken_approach_start'&&t<starts[21])for(let n=0;n<6;n++){const age=t-starts[15]-n*280;if(age>=0&&age<550)s.props.push(prop(s,'fx_smoke_puff',lerp(x,melee,n/6)-d*15,ground-82-age*.015,{opacity:1-age/550,behind:true}));}
+
      if(k==='super_mug'&&e.event==='glass_shatter_fx'&&elapsed<350&&a.manifest.animations.fx_glass_shatter)s.props.push(prop(s,C.clipFrame(a.manifest.animations.fx_glass_shatter,elapsed,false).pose,bx,ground-65));
    }
    while(s.next<s.events.length&&s.events[s.next].at<=t){const e=s.events[s.next++];let sound=e.sound_id;
      if(k==='super_mug')sound=({prop_appear:'super.pu_fu.mug',pour_start:'super.pu_fu.mug',drink:'super.pu_fu.drink',cartoon_hit:'super.pu_fu.mug_hit',cartoon_final_hit_head:'super.pu_fu.mug_hit',glass_shatter_fx:'super.pu_fu.glass_break'})[e.event];
-     if(k==='super_chain')sound=({chain_removed:'super.sega.chain_rattle',chain_arc:'super.sega.chain_rattle',super_contact:'super.sega.chain_tension',down:'hit.knockdown',chain_reworn:'super.sega.chain_rattle'})[e.event];
+     if(k==='super_chain')sound=({chain_removed:'super.sega.chain_rattle',super_contact:'super.sega.chain_rattle',down:'hit.knockdown'})[e.event];
      if(k==='super_vlad'||k==='super_kick_flurry'){if(e.event==='cloth_tear')sound='super.vlad.cloth_tear';if(e.event==='transformed')sound='super.vlad.transform';}
      if(k==='super_can'&&e.event==='can_pickup')sound='super.fao.can_pickup';
      if(k==='super_bath_whisks'&&e.event==='whisk_arc')sound='super.bao.whisk_swing';
      if(k==='super_test_drive'){sound=({key_glow:'super.kao.alarm',key_activation_flash:'super.kao.key',car_pass_under_hero:'super.kao.car_horn',car_bump_and_pass:'super.kao.car_brake',car_exit:'super.kao.car_disappear'})[e.event]||sound;}
-     if(k==='super_drunken_master'){sound=({smoke_inhale:'super.chi_pei.inhale',smoke_exhale:'super.chi_pei.exhale',drunken_approach_start:'move.land.light'})[e.event]||sound;}
-     if(k==='super_chain'&&e.event==='collar_magic')sound='super.sega.chain_rattle';
+     if(k==='super_drunken_master'){sound=({smoke_inhale:'super.chi_pei.inhale',drunken_approach_start:'move.land.light'})[e.event]||sound;}
+     
      if(sound)beep(sound);
      if(e.damage){const damage=e.damage;b.hp=training&&b===actors[1]?100:Math.max(options.immortal?1:0,b.hp-damage);b.energy=clamp(b.energy+damage*.55,0,100);s.hits++;s.lastHit=e;s.finalHit=s.hits===s.events.filter(z=>z.damage).length;if(a===actors[0]){stats.damage+=damage;stats.combo=s.hits;stats.maxCombo=Math.max(stats.maxCombo,s.hits);stats.lastHit=clock;}}
    }
    if(k!=='super_chain'&&s.lastHit){if(s.finalHit&&t-s.lastHit.at>=100){relativeFall(b,d);b.x=clamp(b.x+d*(k==='super_test_drive'?0:15*progress(t,s.lastHit.at,s.lastHit.at+300)),24,width-24);}else if(t-s.lastHit.at<200){b.pose=poseOf(b,s.lastHit.hit_region==='low'?'hit_low':s.lastHit.hit_region==='head'||s.lastHit.hit_region==='high'?'hit_high':'hit_body');b.x=clamp(b.x+d*3,24,width-24);}}
-   if(t>=s.total){a.y=ground;a.grounded=true;set(a,'idle');b.tint=null;b.squash=1;b.y=ground;b.grounded=true;b.head=d>0?'right':'left';set(b,b.hp<=0?'grounded':'knockdown');if(b.hp<=0)endRound(a===actors[0]);special=null;}
+   if(t>=s.total){a.y=ground;a.grounded=true;set(a,'idle');b.tint=null;b.skinTint=0;b.squash=1;b.y=ground;b.grounded=true;b.head=d>0?'right':'left';set(b,b.hp<=0?'grounded':'knockdown');if(b.hp<=0)endRound(a===actors[0]);special=null;}
  }
 
  function tick(dt=STEP){if(finished)return;clock+=dt;
@@ -235,7 +251,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  function advance(ms){if(options.paused)return;acc+=Math.min(250,Math.max(0,ms))*options.speed;while(acc+1e-8>=STEP){acc-=STEP;tick();if(finished)break}}
  function step(){tick();}
  function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||special||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.velocity=op.velocity=0;who.grace=op.grace=0;who.y=op.y=ground;who.grounded=op.grounded=true;who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing),idx=SUPER_MOVES.indexOf(move),gap=idx>=0?Math.min(testGap[idx],width-64):44;op.x=clamp(width/2+d*gap/2,24,width-24);who.x=clamp(width/2-d*gap/2,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashDirection=who.facing}return true}return start(who,move,true);}
- function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,tint:a.tint,squash:a.squash,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),special:special?{key:special.k,elapsed:special.t,duration:special.total,hits:special.hits,frame:C.clipFrame(special.clip,special.t,false).index}:null,clone:special?.clone||null,pair:special?.paired|| (pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null),fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:special?.props||[],stats:{...stats},options:{...options},finished}}
+ function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,tint:a.tint,skinTint:a.skinTint||0,squash:a.squash,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),special:special?{key:special.k,elapsed:special.t,duration:special.total,hits:special.hits,frame:C.clipFrame(special.clip,special.t,false).index}:null,clone:special?.clone||null,pair:special?.paired|| (pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null),fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:special?.props||[],stats:{...stats},options:{...options},finished}}
  return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>actors[0].energy=100,finishByTime:()=>{if(!ending&&!special)endRound(actors[0].hp>=actors[1].hp)},moves};
 }
 g.DAO_COMBAT={create,moves,STEP};
