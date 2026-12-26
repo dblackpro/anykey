@@ -67,20 +67,21 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
    if(finished)return;prepared=true;DAO_SHOWREEL.render(b,canvas,0);if(startButton){startButton.disabled=false;startButton.onclick=start;}if(status)status.textContent='';if(autoplay)start();
   }catch(e){if(finished)return;if(status)status.textContent='Интро не загрузилось. Можно пропустить.';console.error(e);if(mode==='handoff')finish(true);}
  }
- if(skipButton)skipButton.onclick=()=>finish(true);
+ if(skipButton)skipButton.onclick=()=>{onGesture();finish(true);};
  return {prepare,start:()=>playing?enableSound():start(),needsSound:()=>!usingAudio,enableSound,setVolume:()=>{applyVolume();onAudioState();},skip:()=>finish(true),destroy:()=>{finished=true;playing=false;cancelAnimationFrame(raf);audio.pause();cleanup();}};
 }
 function mount({assetBase,environment,language='ru',volume,onFinish,onAudioState=()=>{},onGesture=()=>{}}){
  const overlay=document.getElementById('cinematic-intro'),bar=document.getElementById('game-utility');if(!overlay)return null;
  const canvas=document.getElementById('cinematic-canvas'),startButton=document.getElementById('cinematic-start'),skipButton=document.getElementById('cinematic-skip'),status=document.getElementById('cinematic-status');
- const hint=document.getElementById('intro-hint'),en=language==='en';if(hint){hint.textContent=en?'Tap the screen to enable sound and fullscreen':'Нажмите на экран, чтобы включить звук и развернуть на весь экран';hint.hidden=false;}startButton.textContent=en?'Enable sound':'Включить звук';skipButton.textContent=en?'Skip →':'Пропустить →';status.textContent=en?'Loading intro…':'Загрузка интро…';startButton.hidden=true;skipButton.hidden=false;overlay.hidden=false;if(bar){bar.dataset.intro='true';bar.dataset.black='false';}
+ const en=language==='en';startButton.textContent=en?'Enable sound':'Включить звук';skipButton.textContent=en?'Skip →':'Пропустить →';status.textContent=en?'Loading intro…':'Загрузка интро…';startButton.hidden=true;skipButton.hidden=false;overlay.hidden=false;if(bar){bar.dataset.intro='true';bar.dataset.black='false';}
  let player,done=false,gesture=false;
- const finish=(result)=>{if(done)return;done=true;clearTimeout(timer);overlay.hidden=true;skipButton.hidden=true;if(hint)hint.hidden=true;if(bar){bar.dataset.intro='false';bar.dataset.black='false';}onFinish(result);};
+ const finish=(result)=>{if(done)return;done=true;clearTimeout(timer);overlay.hidden=true;skipButton.hidden=true;if(bar){bar.dataset.intro='false';bar.dataset.black='false';}onFinish(result);};
  const timer=setTimeout(()=>{if(!done&&startButton.disabled)player.skip();},30000);
  startButton.disabled=true;
- player=createPlayer({canvas,startButton,skipButton,status,mode:'handoff',assetBase,environment,volume,autoplay:true,onFinish:finish,onAudioState:()=>{if(hint&&gesture&&player&&!done)hint.hidden=!player.needsSound();onAudioState();},externalSound:!!bar,onGesture:()=>{gesture=true;if(hint)hint.hidden=true;onGesture();}});
+ player=createPlayer({canvas,startButton,skipButton,status,mode:'handoff',assetBase,environment,volume,autoplay:true,onFinish:finish,onAudioState:()=>{onAudioState();},externalSound:!!bar,onGesture:()=>{gesture=true;onGesture();}});
  player.prepare();
  return {action:a=>{if(a==='back'||a==='pause'||a==='select')player.skip();else if(a==='confirm')player.start();},skip:player.skip,needsSound:player.needsSound,enableSound:player.enableSound,setVolume:player.setVolume};
 }
 g.DAO_INTRO={createPlayer,mount};
 })(window);
+
