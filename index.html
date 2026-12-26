@@ -29,11 +29,11 @@
     }
     main {
       width: 100%;
-      max-width: 560px;
+      max-width: 760px;
       margin-inline: auto;
-      padding: max(26px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
     .brand-mark {
       width: 39px;
       height: 39px;
@@ -48,103 +48,142 @@
     }
     .brand-mark svg { width: 23px; height: 23px; }
     h1 { font-size: 23px; font-weight: 720; letter-spacing: -.055em; margin: 0; line-height: 1.15; }
-    .brand-caption { color: var(--muted); font-size: 11px; font-weight: 500; margin: 3px 0 0; letter-spacing: .025em; }
-    section + section { margin-top: 26px; }
-    h2 { font-size: 14px; font-weight: 650; letter-spacing: .01em; margin: 0 0 11px; color: var(--white); }
-    .pads {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .pads li { min-width: 0; }
-    /* iPhone-style launcher: the square icon and its caption are independent. */
-    .pad {
-      display: grid;
-      grid-template-rows: auto auto;
-      justify-items: center;
-      align-content: start;
-      gap: 7px;
-      padding: 0;
-      width: 100%;
-      min-width: 0;
-      color: var(--white);
-      text-decoration: none;
-      text-align: center;
-      touch-action: manipulation;
-      overflow: visible;
-    }
-    .app-icon {
-      position: relative;
-      display: block;
-      width: 100%;
-      max-width: 88px;
-      min-width: 0;
-      padding: 0;
+    .brand-caption { color: var(--muted); font-size: 12px; font-weight: 500; margin: 3px 0 0; letter-spacing: .025em; }
+    section + section { margin-top: 21px; }
+    h2 { font-size: 13px; font-weight: 650; letter-spacing: .025em; margin: 0 0 8px; color: var(--muted); }
+    .table-shell {
       border: 1px solid var(--border);
-      border-radius: 22%;
-      background: linear-gradient(155deg, #253247 0%, var(--pad) 65%, #1c2533 100%);
-      box-shadow: inset 0 1px 0 #ffffff0e, 0 2px 4px #00000028;
-      transition: background .15s, border-color .15s, box-shadow .15s;
+      border-radius: 12px;
       overflow: hidden;
+      background: #192230;
+      box-shadow: inset 0 1px 0 #ffffff07, 0 3px 8px #00000020;
     }
-    .app-icon::before {
-      content: "";
-      display: block;
-      padding-top: 100%;
-    }
-    .app-icon > svg, .app-icon > img {
-      position: absolute;
-      display: block;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      margin: 0;
-    }
-    .app-icon .game-icon {
-      width: 82%;
-      height: 82%;
-      object-fit: contain;
-      image-rendering: pixelated;
-    }
-    .app-icon svg {
-      width: 46%;
-      height: 46%;
-      max-width: 39px;
-      max-height: 39px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .label {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      font-size: clamp(11px, 2.8vw, 13px);
+    .app-table { width: 100%; table-layout: fixed; border-spacing: 0; }
+    .app-table .col-icon { width: 60px; }
+    .app-table .col-open { width: 108px; }
+    .app-table .col-copy { width: 126px; }
+    .app-table .col-share { width: 120px; }
+    .app-table tbody tr + tr > * { border-top: 1px solid #35445a90; }
+    .app-table td, .app-table th { padding: 8px 4px; vertical-align: middle; }
+    .app-table td:first-child { padding-left: 11px; }
+    .app-table td:last-child { padding-right: 11px; }
+    .app-name {
+      font-size: 15px;
       line-height: 1.25;
-      font-weight: 550;
+      font-weight: 620;
+      text-align: left;
       white-space: normal;
       overflow-wrap: anywhere;
       word-break: normal;
-      text-wrap: pretty;
     }
+    .app-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: linear-gradient(155deg, #253247 0%, var(--pad) 65%, #1c2533 100%);
+      box-shadow: inset 0 1px 0 #ffffff0e, 0 2px 4px #00000028;
+      overflow: hidden;
+      color: var(--white);
+    }
+    .app-icon > svg, .action > svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+    .app-icon .game-icon {
+      width: 86%;
+      height: 86%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .action {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px;
+      color: var(--white);
+      background: #202938;
+      border: 1px solid #35445a;
+      border-radius: 8px;
+      font: 550 12px/1.15 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 12px;
+      white-space: nowrap;
+      text-decoration: none;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .open { background: #30425d; border-color: #506784; }
+    .action > svg { width: 18px; height: 18px; }
+    .action:focus-visible { outline: 2px solid #91baff; outline-offset: -2px; }
     @media (hover: hover) {
-      .pad:hover .app-icon { border-color: #91a7c7; background: #2a384d; }
+      .action:hover { background: #30425d; border-color: #91a7c7; }
+      .open:hover { background: #3c5374; }
     }
-    .pad:active .app-icon { background: #304867; border-color: #91baff; box-shadow: inset 0 2px 6px #00000038; }
-    .pad:focus-visible { outline: none; }
-    .pad:focus-visible .app-icon { outline: 2px solid #91baff; outline-offset: 3px; }
-    @media (max-width: 350px) {
+    .action:active { background: #304867; border-color: #91baff; }
+    .action.copied { color: #b8e4ba; border-color: #83b288; }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    .notice {
+      position: fixed;
+      z-index: 20;
+      inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      margin: 0 auto;
+      width: fit-content;
+      max-width: min(440px, calc(100% - 32px));
+      padding: 10px 15px;
+      color: var(--white);
+      border: 1px solid #53627a;
+      border-radius: 10px;
+      background: #263347;
+      box-shadow: 0 4px 16px #0008;
+      font-size: 13px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity .16s, transform .16s;
+    }
+    .notice.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 640px) {
+      .app-table .col-icon { width: 54px; }
+      .app-table .col-open { width: 90px; }
+      .app-table .col-copy, .app-table .col-share { width: 49px; }
+      .app-table td:last-child { padding-right: 5px; }
+      .app-table td:first-child { padding-left: 8px; }
+      .action { padding: 6px; }
+      .action-text { display: none; }
+      .app-name { font-size: 14px; }
+    }
+    @media (max-width: 370px) {
       main { padding-inline: 12px; }
-      .pads { gap: 7px; }
-      .pad { gap: 6px; }
+      header { margin-bottom: 23px; }
+      .app-table .col-icon { width: 43px; }
+      .app-table .col-open { width: 75px; }
+      .app-table .col-copy, .app-table .col-share { width: 46px; }
+      .app-table td, .app-table th { padding: 7px 2px; }
+      .app-table td:first-child { padding-left: 5px; }
+      .app-table td:last-child { padding-right: 3px; }
+      .app-icon { width: 34px; height: 34px; border-radius: 8px; }
+      .app-icon > svg { width: 18px; height: 18px; }
+      .open > svg { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { .app-icon { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .action, .notice { transition: none; } }
   </style>
 <!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
 <style id="anykey-typography">
@@ -274,60 +313,116 @@
       </span>
       <div><h1>Any-Key.[click!]</h1><p class="brand-caption">Мои инструменты</p></div>
     </header>
-    <!-- Новое приложение: добавьте li в нужную группу; внутри a.pad квадрат .app-icon и отдельная подпись .label. Порядок: marketing, sound, games, creative. Каждое приложение — <категория>/app-<имя>/index.html (games без префикса). -->
+    <!-- Новое приложение: добавьте tr в таблицу нужной категории; data-app-path должен совпадать с href действия «Открыть». Порядок: marketing, sound, games, creative. Каждое мини-приложение — категория/app-имя/index.html (games без префикса). -->
     <section aria-labelledby="marketing">
       <h2 id="marketing">Маркетинг</h2>
-      <ul class="pads">
-        <li><a class="pad" href="./marketing/app-funmel/" aria-label="Калькулятор воронки продаж">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M6 8h12"/></svg></span>
-          <span class="label">Воронка</span>
-        </a></li>
-        <li><a class="pad" href="./marketing/app-utm/" aria-label="Генератор UTM-меток">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2.2 2.2"/><path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2.2-2.2"/></svg></span>
-          <span class="label">UTM-метки</span>
-        </a></li>
-        <li><a class="pad" href="./marketing/app-kartinki/" aria-label="Картинки — оптимизация изображений для сайтов">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span>
-          <span class="label">Картинки</span>
-        </a></li>
-      </ul>
+      <div class="table-shell">
+        <table class="app-table" aria-labelledby="marketing">
+          <colgroup><col class="col-icon"><col><col class="col-open"><col class="col-copy"><col class="col-share"></colgroup>
+          <thead class="sr-only"><tr><th scope="col">Иконка</th><th scope="col">Приложение</th><th scope="col">Открыть</th><th scope="col">Ссылка</th><th scope="col">Поделиться</th></tr></thead>
+          <tbody>
+          <tr data-app-path="./marketing/app-funmel/" data-app-name="Воронка">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M6 8h12"/></svg></span></td>
+            <th scope="row" class="app-name" title="Калькулятор воронки продаж">Воронка</th>
+            <td><a class="action open" href="./marketing/app-funmel/" aria-label="Открыть: Калькулятор воронки продаж">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Калькулятор воронки продаж" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Калькулятор воронки продаж" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          <tr data-app-path="./marketing/app-utm/" data-app-name="UTM-метки">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2.2 2.2"/><path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2.2-2.2"/></svg></span></td>
+            <th scope="row" class="app-name" title="Генератор UTM-меток">UTM-метки</th>
+            <td><a class="action open" href="./marketing/app-utm/" aria-label="Открыть: Генератор UTM-меток">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Генератор UTM-меток" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Генератор UTM-меток" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          <tr data-app-path="./marketing/app-kartinki/" data-app-name="Картинки">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span></td>
+            <th scope="row" class="app-name" title="Картинки — оптимизация изображений для сайтов">Картинки</th>
+            <td><a class="action open" href="./marketing/app-kartinki/" aria-label="Открыть: Картинки — оптимизация изображений для сайтов">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Картинки — оптимизация изображений для сайтов" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Картинки — оптимизация изображений для сайтов" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section aria-labelledby="sound">
       <h2 id="sound">Музыка</h2>
-      <ul class="pads">
-        <li><a class="pad" href="./sound/app-mini-loop/" aria-label="MINI ∞ LOOP">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2.1-3.5-3.2-5-5.5-5A4.5 4.5 0 0 0 2 11.5 4.5 4.5 0 0 0 6.5 16c2.3 0 3.4-1.6 5.5-4s3.2-5 5.5-5A4.5 4.5 0 0 1 22 11.5a4.5 4.5 0 0 1-4.5 4.5c-2.3 0-3.4-1.5-5.5-4z"/></svg></span>
-          <span class="label">MINI LOOP</span>
-        </a></li>
-        <li><a class="pad" href="./sound/app-tuner/" aria-label="Any Key Tuner — музыкальный тюнер">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0v3H3zM12 16l4-6"/><path d="M6 13l1 .5M12 7v2M18 13l-1 .5"/><circle cx="12" cy="16" r="1"/></svg></span>
-          <span class="label">Тюнер</span>
-        </a></li>
-      </ul>
+      <div class="table-shell">
+        <table class="app-table" aria-labelledby="sound">
+          <colgroup><col class="col-icon"><col><col class="col-open"><col class="col-copy"><col class="col-share"></colgroup>
+          <thead class="sr-only"><tr><th scope="col">Иконка</th><th scope="col">Приложение</th><th scope="col">Открыть</th><th scope="col">Ссылка</th><th scope="col">Поделиться</th></tr></thead>
+          <tbody>
+          <tr data-app-path="./sound/app-mini-loop/" data-app-name="MINI LOOP">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2.1-3.5-3.2-5-5.5-5A4.5 4.5 0 0 0 2 11.5 4.5 4.5 0 0 0 6.5 16c2.3 0 3.4-1.6 5.5-4s3.2-5 5.5-5A4.5 4.5 0 0 1 22 11.5a4.5 4.5 0 0 1-4.5 4.5c-2.3 0-3.4-1.5-5.5-4z"/></svg></span></td>
+            <th scope="row" class="app-name" title="MINI ∞ LOOP">MINI LOOP</th>
+            <td><a class="action open" href="./sound/app-mini-loop/" aria-label="Открыть: MINI ∞ LOOP">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: MINI ∞ LOOP" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: MINI ∞ LOOP" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          <tr data-app-path="./sound/app-tuner/" data-app-name="Тюнер">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0v3H3zM12 16l4-6"/><path d="M6 13l1 .5M12 7v2M18 13l-1 .5"/><circle cx="12" cy="16" r="1"/></svg></span></td>
+            <th scope="row" class="app-name" title="Any Key Tuner — музыкальный тюнер">Тюнер</th>
+            <td><a class="action open" href="./sound/app-tuner/" aria-label="Открыть: Any Key Tuner — музыкальный тюнер">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Any Key Tuner — музыкальный тюнер" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Any Key Tuner — музыкальный тюнер" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          <tr data-app-path="./sound/app-voice/" data-app-name="Речь-8">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="13" rx="3"/><path d="M5.5 10v2a6.5 6.5 0 0 0 13 0v-2M12 18.5V22m-4 0h8M9 7h3m-3 3h3"/></svg></span></td>
+            <th scope="row" class="app-name" title="Речь-8 — восьмибитный синтезатор речи">Речь-8</th>
+            <td><a class="action open" href="./sound/app-voice/" aria-label="Открыть: Речь-8 — восьмибитный синтезатор речи">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Речь-8 — восьмибитный синтезатор речи" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Речь-8 — восьмибитный синтезатор речи" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section aria-labelledby="games">
       <h2 id="games">Игры</h2>
-      <ul class="pads">
-        <li><a class="pad" href="./games/dao/" aria-label="ДАО-ПЕЗДЫН — пиксельный файтинг">
-          <span class="app-icon" aria-hidden="true"><img class="game-icon" src="./games/dao/icon.webp" alt=""></span>
-          <span class="label">ДАО-ПЕЗДЫН</span>
-        </a></li>
-      </ul>
+      <div class="table-shell">
+        <table class="app-table" aria-labelledby="games">
+          <colgroup><col class="col-icon"><col><col class="col-open"><col class="col-copy"><col class="col-share"></colgroup>
+          <thead class="sr-only"><tr><th scope="col">Иконка</th><th scope="col">Приложение</th><th scope="col">Открыть</th><th scope="col">Ссылка</th><th scope="col">Поделиться</th></tr></thead>
+          <tbody>
+          <tr data-app-path="./games/dao/" data-app-name="ДАО-ПЕЗДЫН">
+            <td><span class="app-icon" aria-hidden="true"><img class="game-icon" src="./games/dao/icon.webp" alt=""></span></td>
+            <th scope="row" class="app-name" title="ДАО-ПЕЗДЫН — пиксельный файтинг">ДАО-ПЕЗДЫН</th>
+            <td><a class="action open" href="./games/dao/" aria-label="Открыть: ДАО-ПЕЗДЫН — пиксельный файтинг">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: ДАО-ПЕЗДЫН — пиксельный файтинг" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: ДАО-ПЕЗДЫН — пиксельный файтинг" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section aria-labelledby="creative">
       <h2 id="creative">Творчество</h2>
-      <ul class="pads">
-        <li><a class="pad" href="./creative/app-3dcalc/" aria-label="Калькулятор и 3D-визуализатор объёмных букв">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8"/></svg></span>
-          <span class="label">3D-буквы</span>
-        </a></li>
-        <li><a class="pad" href="./creative/app-makersmark/" aria-label="Генератор штампов и клейм для глины">
-          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V6a3 3 0 0 1 6 0v4l4 4v3H5v-3z"/><path d="M3 20h18M8 17h8"/></svg></span>
-          <span class="label">Клеймо</span>
-        </a></li>
-      </ul>
+      <div class="table-shell">
+        <table class="app-table" aria-labelledby="creative">
+          <colgroup><col class="col-icon"><col><col class="col-open"><col class="col-copy"><col class="col-share"></colgroup>
+          <thead class="sr-only"><tr><th scope="col">Иконка</th><th scope="col">Приложение</th><th scope="col">Открыть</th><th scope="col">Ссылка</th><th scope="col">Поделиться</th></tr></thead>
+          <tbody>
+          <tr data-app-path="./creative/app-3dcalc/" data-app-name="3D-буквы">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8"/></svg></span></td>
+            <th scope="row" class="app-name" title="Калькулятор и 3D-визуализатор объёмных букв">3D-буквы</th>
+            <td><a class="action open" href="./creative/app-3dcalc/" aria-label="Открыть: Калькулятор и 3D-визуализатор объёмных букв">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Калькулятор и 3D-визуализатор объёмных букв" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Калькулятор и 3D-визуализатор объёмных букв" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          <tr data-app-path="./creative/app-makersmark/" data-app-name="Клеймо">
+            <td><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V6a3 3 0 0 1 6 0v4l4 4v3H5v-3z"/><path d="M3 20h18M8 17h8"/></svg></span></td>
+            <th scope="row" class="app-name" title="Генератор штампов и клейм для глины">Клеймо</th>
+            <td><a class="action open" href="./creative/app-makersmark/" aria-label="Открыть: Генератор штампов и клейм для глины">Открыть<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Генератор штампов и клейм для глины" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="action-text">Ссылка</span></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Генератор штампов и клейм для глины" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg><span class="action-text">Поделиться</span></button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
+  <div id="copy-notice" class="notice" role="status" aria-live="polite"></div>
 <script>
   (() => {
     const app = window.Telegram?.WebApp;
@@ -338,6 +433,7 @@
       dao: './games/dao/',
       'mini-loop': './sound/app-mini-loop/',
       tuner: './sound/app-tuner/',
+      voice: './sound/app-voice/',
       funmel: './marketing/app-funmel/',
       utm: './marketing/app-utm/',
       kartinki: './marketing/app-kartinki/',
@@ -367,6 +463,75 @@
     const links = document.querySelectorAll('a[href="./sound/app-tuner/"], a[href="./games/dao/"]');
     for (const link of links) link.href = appURL(link.getAttribute('href')).href;
     if (typeof app.ready === 'function') app.ready();
+  })();
+</script>
+<script>
+  (() => {
+    const notice = document.getElementById('copy-notice');
+    let timer = 0;
+    function notify(text) {
+      clearTimeout(timer);
+      notice.textContent = text;
+      notice.classList.add('visible');
+      timer = setTimeout(() => notice.classList.remove('visible'), 2400);
+    }
+    function directURL(row) {
+      const url = new URL(row.dataset.appPath, location.href);
+      url.search = '';
+      url.hash = '';
+      return url.href;
+    }
+    async function copyURL(url, button, afterShare = false) {
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        const previous = document.activeElement;
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.readOnly = true;
+        field.className = 'ym-hide-content ym-disable-keys';
+        field.setAttribute('aria-hidden', 'true');
+        field.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
+        document.body.append(field);
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        try { copied = document.execCommand('copy'); } catch (_) {}
+        field.remove();
+        if (previous?.focus) previous.focus({preventScroll:true});
+      }
+      if (!copied) {
+        window.prompt('Скопируйте прямую ссылку:', url);
+        return;
+      }
+      button.classList.add('copied');
+      setTimeout(() => button.classList.remove('copied'), 1800);
+      notify(afterShare ? 'Ссылка скопирована для отправки' : 'Прямая ссылка скопирована');
+    }
+    document.querySelectorAll('tr[data-app-path]').forEach(row => {
+      const copy = row.querySelector('.copy');
+      const share = row.querySelector('.share');
+      copy.addEventListener('click', () => copyURL(directURL(row), copy));
+      share.addEventListener('click', async () => {
+        const url = directURL(row);
+        const data = {title: row.dataset.appName, url};
+        if (typeof navigator.share === 'function') {
+          try {
+            if (typeof navigator.canShare !== 'function' || navigator.canShare(data)) {
+              await navigator.share(data);
+              return;
+            }
+          } catch (error) {
+            if (error?.name === 'AbortError') return;
+          }
+        }
+        await copyURL(url, share, true);
+      });
+    });
   })();
 </script>
 <!-- Yandex.Metrika counter -->
