@@ -79,6 +79,7 @@
       touch-action: manipulation;
       overflow: hidden;
     }
+    .pad .game-icon { width: 92%; max-width: 90px; max-height: 48px; object-fit: contain; image-rendering: pixelated; }
     .pad svg {
       width: clamp(24px, 7vw, 36px);
       height: clamp(24px, 7vw, 36px);
@@ -280,6 +281,15 @@
         </a></li>
       </ul>
     </section>
+    <section aria-labelledby="games">
+      <h2 id="games">Игры</h2>
+      <ul class="pads">
+        <li><a class="pad" href="./games/dao/" aria-label="ДАО-ПЕЗДЫН — пиксельный файтинг">
+          <img class="game-icon" src="./games/dao/icon.webp" alt="">
+          <span class="label">ДАО-ПЕЗДЫН</span>
+        </a></li>
+      </ul>
+    </section>
   </main>
 <script>
   (() => {
@@ -287,8 +297,8 @@
     if (!app || !app.platform || app.platform === 'unknown') return;
     // Keep only non-sensitive client/platform information when opening the
     // tuner, so its SDK can request native fullscreen after page navigation.
-    const link = document.querySelector('a[href="./tuner.html"]');
-    if (link) {
+    const links = document.querySelectorAll('a[href="./tuner.html"], a[href="./games/dao/"]');
+    for (const link of links) {
       const url = new URL(link.getAttribute('href'), location.href);
       url.hash = new URLSearchParams({tgWebAppVersion: app.version, tgWebAppPlatform: app.platform}).toString();
       link.href = url.href;
