@@ -1,1 +1,0 @@
-window.DAO_EMBEDDED={};
