@@ -8,6 +8,7 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
  let hiddenAt=null;let audio=null,phase='idle',at=null,attemptAt=null,finished=false,serial=0,triedGesture=false,wasIncomplete=true,independentVisual=false;
  const elapsed=(start,t=now())=>start===null?0:Math.max(0,t-start);
  const clamp=v=>Math.max(0,Math.min(1,v));
+ const setVolume=v=>{audio.muted=clamp(v)===0;audio.volume=clamp(v);};
  function ensureAudio(){
    if(audio||!makeAudio)return audio;
    audio=makeAudio(asset);audio.preload='auto';audio.loop=false;
@@ -16,14 +17,14 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
  }
  function playMusic(){
    if(!makeAudio)return;
-   try{ensureAudio();audio.volume=clamp(musicVolume());audio.currentTime=boundary;phase='music';
+   try{ensureAudio();setVolume(musicVolume());audio.currentTime=boundary;phase='music';
     const token=++serial;Promise.resolve(audio.play()).catch(()=>{if(token===serial)phase='done'});}catch{phase='done'}
  }
  function finishIntro(){
    if(finished)return;
    finished=true;
    // The next sample in the SAME WAV already belongs to the title loop.
-   if(phase==='playing'&&audio&&!audio.ended){audio.volume=clamp(musicVolume());phase='music';}
+   if(phase==='playing'&&audio&&!audio.ended){setVolume(musicVolume());phase='music';}
    else {phase='done';if(triedGesture)playMusic();}
  }
  function attempt(gesture){
@@ -32,7 +33,7 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
    if(!makeAudio){phase='silent';return;}
    const token=++serial;
    try{
-     ensureAudio();audio.volume=clamp(volume());if(independentVisual&&gesture){try{audio.currentTime=Math.min(duration-1,elapsed(at))/1000;}catch{}}phase='attempting';
+     ensureAudio();setVolume(volume());if(independentVisual&&gesture){try{audio.currentTime=Math.min(duration-1,elapsed(at))/1000;}catch{}}phase='attempting';
      Promise.resolve(audio.play()).then(()=>{
        if(token!==serial)return;if(finished){audio.pause();return;}
        phase='playing';if(!independentVisual)at=now();else try{audio.currentTime=Math.min(duration-1,elapsed(at))/1000;}catch{}
@@ -45,7 +46,7 @@ function create({asset,manifest,volume=()=>1,musicVolume=()=>1,onEnter=()=>{},no
  }
  const self={
    begin(animateRegardlessOfAudio=false){if(phase!=='idle')return;independentVisual=animateRegardlessOfAudio;attempt(false);},
-   updateVolume(){if(audio)audio.volume=clamp(phase==='music'?musicVolume():volume());},
+   updateVolume(){if(audio)setVolume(phase==='music'?musicVolume():volume());},
    visibility(hidden){if(!audio)return;if(hidden){hiddenAt=now();audio.pause();}else if(hiddenAt!==null){if(at!==null)at+=now()-hiddenAt;hiddenAt=null;if(phase==='playing'||phase==='music')Promise.resolve(audio.play()).catch(()=>{});}},
    needsGesture(){return !finished&&!triedGesture&&(phase==='blocked'||phase==='attempting'||independentVisual&&phase==='silent')},
    activate(){if(self.needsGesture())attempt(true);},

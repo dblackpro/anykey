@@ -13,6 +13,7 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
  const bar=document.getElementById('game-utility');
  const audio=new Audio(url('cinematic-intro/audio/'+(mode==='handoff'?'game-intro.mp3':'showreel-mix.mp3')));
  audio.preload='auto';
+ const applyVolume=()=>{const v=Math.max(0,Math.min(1,volume()));audio.muted=v===0;audio.volume=v;};
  const visualTime=()=>Math.max(0,(performance.now()-startedAt)/1000);
  const blackStart=()=>timeline.shots.find(x=>x.kind==='black')?.start??timeline.titleStart-.4;
  function cleanup(){document.removeEventListener('visibilitychange',visibility);document.removeEventListener('dao:display-block',visibility);canvas.removeEventListener?.('click',canvasSound);}
@@ -33,7 +34,7 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
   if(!playing||finished||usingAudio||starting||blackSince!==null)return;
   starting=true;
   try{
-   audio.volume=Math.max(0,Math.min(1,volume()));
+   applyVolume();
    audio.currentTime=visualTime();
    await audio.play();
    if(finished||blackSince!==null){audio.pause();return;}
@@ -67,7 +68,7 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
   }catch(e){if(finished)return;if(status)status.textContent='Интро не загрузилось. Можно пропустить.';console.error(e);if(mode==='handoff')finish(true);}
  }
  if(skipButton)skipButton.onclick=()=>finish(true);
- return {prepare,start:()=>playing?enableSound():start(),needsSound:()=>!usingAudio,enableSound,setVolume:()=>{audio.volume=Math.max(0,Math.min(1,volume()));onAudioState();},skip:()=>finish(true),destroy:()=>{finished=true;playing=false;cancelAnimationFrame(raf);audio.pause();cleanup();}};
+ return {prepare,start:()=>playing?enableSound():start(),needsSound:()=>!usingAudio,enableSound,setVolume:()=>{applyVolume();onAudioState();},skip:()=>finish(true),destroy:()=>{finished=true;playing=false;cancelAnimationFrame(raf);audio.pause();cleanup();}};
 }
 function mount({assetBase,environment,language='ru',volume,onFinish,onAudioState=()=>{}}){
  const overlay=document.getElementById('cinematic-intro'),bar=document.getElementById('game-utility');if(!overlay)return null;

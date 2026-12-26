@@ -168,11 +168,11 @@ let env=null;const LOAD_SECONDS=3.4;const settings={master:8,music:7,sounds:8,vi
 try{Object.assign(settings,JSON.parse(localStorage.getItem('dao-settings')||'{}'))}catch{};
 for(const k of ['master','music','sounds'])settings[k]=Math.max(0,Math.min(10,Number.isFinite(settings[k])?settings[k]:8));
 Object.assign(s,{round:1,roundWins:0,roundLosses:0,roundIntroTime:null,roundPhase:-1,lastCountdown:-1,timeOut:false,gameOver:false,gameOverClock:0,arena:2,difficulty:1,difficultyFocus:1,camStep:0,pauseChoice:0,defeatChoice:0,settingsRow:0,settingsFrom:'menu',controlsFrom:'settings',arenaReturn:'enemy',arenaClock:0,loadingClock:0,loadProgress:1,loadReady:true,gameTime:0,resultTime:0,resultClock:0,pressAction:null,pressActionUntil:0,superEnergy:1,pendingButton:null,selectionDemo:null,touchControls:true});
-function saveSettings(){try{localStorage.setItem('dao-settings',JSON.stringify(settings))}catch{}applyVolume();updateAudioPanel();}
+function saveSettings(){if(settings.master>0)settings.lastMaster=settings.master;try{localStorage.setItem('dao-settings',JSON.stringify(settings))}catch{}applyVolume();updateAudioPanel();}
 // Audio state belongs to the prototype, not to the render loop. The approved WAVs
 // remain in the project asset bank; only the currently reachable cues are embedded.
 let cinematic=null,cinematicAudio=null;let startup=null,startupVisual=null,startupSampleRate=48000;function startTitle(){if(startup)startup.requestEnter();else requestStart()}
-let audio=null,startPending=false,oldMaster=8,trainPhase=null,cranePhase=-1;
+let audio=null,startPending=false,oldMaster=settings.master||Math.max(1,Math.min(10,Number(settings.lastMaster)||8)),trainPhase=null,cranePhase=-1;
 const INTRO_SECONDS=4.05;
 let roundPlayback=null;const roundIds=['announcer.round_one','announcer.round_two','announcer.round_three'];
 function timedCue(id,fallback){const silent=!audio?.status().unlocked;const cue={id,elapsed:0,duration:audio?.catalog?.[id]?.duration_seconds??fallback,done:silent,started:silent};if(audio)audio.play(id,{onStart:()=>cue.started=true}).then(()=>{cue.started=true;cue.done=true},()=>{cue.started=true;cue.done=true});return cue;}
@@ -189,7 +189,23 @@ function requestStart(){
  if(!audio.status().unlocked){startPending=true;beginSound().then(ok=>{if(!ok&&startPending&&s.scene==='title'){startPending=false;to('menu')}});return}
  if(audio.status().starting){startPending=true;return;}to('menu')
 }
-function updateAudioPanel(){const en=language==='en',status=audio?.status(),el=document.getElementById('audio-enable');if(!el)return;
+function updateSoundSwitches(){
+ const inIntro=!!cinematic,active=settings.master>0&&(inIntro?!cinematic.needsSound():!!audio?.status().unlocked);
+ const title=language==='en'?(active?'Mute sound':'Enable sound'):(active?'Выключить звук':'Включить звук');
+ for(const id of ['intro-sound','fight-sound']){
+  const el=document.getElementById(id);if(!el)continue;
+  el.hidden=id==='intro-sound'?!inIntro:inIntro||!['game','pause','controls'].includes(s.scene);
+  el.dataset.muted=String(!active);el.setAttribute('aria-pressed',String(active));el.setAttribute('aria-label',title);el.title=title;
+ }
+}
+function toggleGameSound(){
+ const locked=cinematic?cinematic.needsSound():!audio?.status().unlocked;
+ if(settings.master===0){settings.master=oldMaster||8;saveSettings();}
+ else if(!locked){oldMaster=settings.master;settings.master=0;saveSettings();return;}
+ if(cinematic){cinematic.enableSound();updateSoundSwitches();}
+ else beginSound();
+}
+function updateAudioPanel(){updateSoundSwitches();const en=language==='en',status=audio?.status(),el=document.getElementById('audio-enable');if(!el)return;
  const title=(!status?.unlocked?(en?'Enable sound':'Включить звук'):settings.master===0?(en?'Unmute':'Включить звук'):(en?'Mute':'Выключить звук'));
  if(el.textContent!==title)el.textContent=title;el.disabled=!!audio&&!audio.available;el.setAttribute('data-locked',String(!status?.unlocked));
  for(const [k,ru,eng] of [['master','Общая','Master'],['music','Музыка','Music'],['sounds','Эффекты','Effects']]){const n=settings[k],field=document.getElementById('audio-'+k),out=document.getElementById('out-'+k),label=document.getElementById('label-'+k);if(String(field.value)!==String(n))field.value=String(n);if(out.textContent!==n*10+'%')out.textContent=n*10+'%';if(label.textContent!==(en?eng:ru))label.textContent=en?eng:ru;}
@@ -570,6 +586,7 @@ touch.querySelectorAll('button').forEach(b=>b.onclick=()=>action(b.dataset.actio
 document.getElementById('language').onclick=()=>{beginSound();toggleLanguage();uiSound('ui.toggle')};
 const selectBtn=document.getElementById('overlay-select'),pauseBtn=document.getElementById('overlay-pause'),closeBtn=document.getElementById('technical-close');
 if(selectBtn){selectBtn.hidden=!DEVELOPER;selectBtn.disabled=!DEVELOPER;selectBtn.onclick=()=>{if(DEVELOPER)toggleTechnical()};}if(closeBtn)closeBtn.onclick=()=>toggleTechnical(false);if(pauseBtn)pauseBtn.onclick=()=>action('pause');
+for(const id of ['intro-sound','fight-sound']){const el=document.getElementById(id);if(el)el.onclick=toggleGameSound;}
 const lab=id=>document.getElementById('lab-'+id);let labLang=null;
 function startLab(h,e,close=true){s.hero=h;s.enemy=e;s.mode='free';const begin=()=>{if(s.hero!==h||s.enemy!==e)return;jumpScreen('game');s.roundPhase=3;s.roundIntroTime=INTRO_SECONDS;roundPlayback=null;if(close)toggleTechnical(false);render()};if(combatBank&&!fightAssetsReady()){loadFightAssets().then(begin).catch(e=>console.error('Fight assets:',e));}else begin();}
 function updateLab(){if(!lab('readout'))return;const en=language==='en';
@@ -602,7 +619,7 @@ window.DAO={introFrame:(id,clip,ms,loop=false)=>introFrame(byId[id],clip,ms,loop
 (async()=>{try{await loadFont('DAO UI','fonts/PressStart2P-Regular.ttf');const files={skin:'ui/metal-skin.webp',logoru:'ui/logo-ru.webp',logoen:'ui/logo-en.webp',titleBg:'ui/title-scene.webp',introBg:'ui/title-intro-background.webp',titleHeroes:'ui/title-heroes-layer.png',menuBg:'ui/menu-scene.webp',heroBg:'ui/hero-scene.webp',loadingBg:'ui/loading-scene.webp'};for(const r of data.roster){files['p'+r.id]='characters/'+r.portrait;files['s'+r.id]='characters/'+r.sprite;if(r.versus_sprite)files['v'+r.id]='characters/'+r.versus_sprite;if(r.team==='hero'){files['win'+r.id]='characters/results/'+r.id+'-victory.png';files['loss'+r.id]='characters/results/'+r.id+'-defeat.png';}}const getJSON=async path=>{if(resources[path])return resources[path];const res=await fetch(root+path);if(!res.ok&&res.ok!==undefined)throw Error('Asset HTTP '+res.status+': '+path);return await res.json()};await Promise.all([Promise.all(Object.entries(files).map(async([k,v])=>I[k]=await image(v))),DAO_ENV.create(getJSON,image).then(v=>env=v),loadIntro(getJSON),loadCombat(getJSON).catch(e=>{console.warn('Combat bank:',e);window.DAO_BOOT?.note('Боевой банк недоступен: '+e.message)}),Promise.all(DAO_AUDIO.manifests.map(getJSON)).then(m=>{audio=DAO_AUDIO.create(DAO_AUDIO.catalog(...m),getAudioBytes);applyVolume();}).catch(e=>{window.DAO_BOOT?.note('Звук недоступен: '+e.message);console.warn(e)})]);if(window.DAO_STARTUP&&typeof window.Audio==='function'){try{const manifest=await getJSON('audio/startup/manifest.json');startupVisual=manifest.visual;startupSampleRate=manifest.sample_rate;startup=window.DAO_STARTUP.create({asset:resources['audio/startup/startup-with-title.wav']||assetUrl('audio/startup/startup-with-title.wav'),manifest,volume:()=>settings.master*settings.sounds/100*.65,musicVolume:()=>settings.master*settings.music/100*.50,onEnter:()=>to('menu'),makeAudio:src=>{if(cinematicAudio){const reuse=cinematicAudio;cinematicAudio=null;reuse.src=src;return reuse;}return new Audio(src)}})}catch{startup=null}}ready=true;syncScene(null,'title');render();window.DAO_BOOT?.ready();
 const finishCinematic=result=>{cinematic=null;cinematicAudio=result?.audio||null;startup?.begin(true);render();c.focus?.({preventScroll:true});};
 if(window.DAO_DISPLAY?.blocked)await window.DAO_DISPLAY.waitLandscape();
-if(window.DAO_INTRO?.mount){cinematic=window.DAO_INTRO.mount({assetBase:root,environment:env,language,volume:()=>settings.master*settings.music/100,onFinish:finishCinematic});}
+if(window.DAO_INTRO?.mount){cinematic=window.DAO_INTRO.mount({assetBase:root,environment:env,language,volume:()=>settings.master*settings.music/100,onFinish:finishCinematic,onAudioState:updateSoundSwitches});updateSoundSwitches();}
 if(!cinematic)finishCinematic();requestAnimationFrame(pollPad);}catch(e){status.textContent='Asset error: '+e.message;window.DAO_BOOT?.error(e.message);console.error(e)}})();
 })();
 
