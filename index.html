@@ -332,7 +332,7 @@
   (() => {
     const app = window.Telegram?.WebApp;
     const inTelegram = !!(app && app.platform && app.platform !== 'unknown');
-    // Telegram ?startapp=KEY arrives as tgWebAppStartParam or SDK start_param.
+    // Telegram and MAX pass ?startapp=KEY as their respective query parameters or SDK start_param.
     // Stable app IDs only: never redirect to an arbitrary URL.
     const routes = {
       dao: './games/dao/',
@@ -344,8 +344,11 @@
       '3dcalc': './3dcalc.html',
       makersmark: './makersmark.html'
     };
-    const start = new URLSearchParams(location.search).get('tgWebAppStartParam')
-      || app?.initDataUnsafe?.start_param || '';
+    const params = new URLSearchParams(location.search);
+    const start = params.get('tgWebAppStartParam')
+      || params.get('WebAppStartParam')
+      || app?.initDataUnsafe?.start_param
+      || window.WebApp?.initDataUnsafe?.start_param || '';
     function appURL(path) {
       const url = new URL(path, location.href);
       // Do not forward initData, user information, or start parameters.
