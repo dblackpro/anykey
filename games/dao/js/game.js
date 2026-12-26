@@ -600,7 +600,7 @@ function showDefeat(){
  resultShell(T('defeat'),false);label(language==='ru'?'Поверженные,\nно непокорённые.':'Defeated, but\nunbowed.',493,94,290,91,{color:'#ffc7ad'});button(language==='ru'?'РЕВАНШ':'REMATCH',493,207,290,58,s.defeatChoice===0,()=>defeatChoice(0),'retry',false,{arrow:false});button(T('exit'),493,282,290,58,s.defeatChoice===1,()=>defeatChoice(1),'exit',false,{arrow:false});
 }
 function showCampaignWin(){stageArt(2,s.arenaClock,.13);frame('panel',205,62,590,400);screenHeader(T('campaignWin'),{rule:'#d4ad50',color:'#ffde65'});frame('panel',12,104,181,222);frame('cardSelected',23,113,159,164);colorRect(31,121,143,148,'#102331');resultFighter(heroes[s.hero],102,267,150,true);accentFrame(23,113,159,164,false,true);label(rivals?'18/18':'9/9',12.5,280,180,44,{color:'#ffe6a0'});tournamentGrid(true);frame('wide',205,410,590,52);label(name(heroes[s.hero]),215,413,570,46,{color:'#ffe6a0'});button(T('credits'),550,465,245,45,true,()=>to('credits'),'main',false,{arrow:false});}
-const buildCounts=[509, 189, 261, 1624];
+const buildCounts=[509, 189, 261, 1634];
 function showCredits(){background('introBg');darken(.66);const en=language==='en';screenHeader(null);frame('panel',205,62,590,400);
  label(en?'Idea and development:':'Идея и разработка:',215,87,570,36);
  label(en?'Dmitry Chyorny':'Дмитрий Черный',215,130,570,36,{color:'#ffd660'});
