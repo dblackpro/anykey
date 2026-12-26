@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="text-scale" content="scale"><meta name="theme-color" content="#181a17">
+<meta name="text-scale" content="scale"><meta name="theme-color" content="#10141e">
 <title>8bit speaker | AnyKey</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=glass1">
 <!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
 <style id="anykey-typography">
   /* Calibration-only subset of the bundled Roboto Bold (OFL; see ../app-tuner/fonts/OFL-tuner.txt). */
@@ -122,39 +122,41 @@
 <!-- /AnyKey typography normalization v1 -->
 </head><body>
 <main class="instrument">
-<header class="nameplate"><div class="brand"><div class="brand-name">ANY-KEY.[CLICK!]</div><h1>8BIT <span>SPEAKER</span></h1><p>NES DMC · СИНТЕЗАТОР РЕЧИ</p></div></header>
+<header class="nameplate"><div class="brand"><h1>8bit <span>speaker</span></h1><p>NES DMC · Синтезатор речи</p></div><a class="brand-name" href="../../" aria-label="Все приложения AnyKey">any-key.[click!]</a></header>
+<div class="console">
 <section class="screen" aria-label="Речевой терминал">
-<div class="screen-head"><span>TEXT INPUT / 48 kHz</span><span id="charcount">0 / 500</span></div>
-<textarea id="phrase" class="ym-disable-keys ym-hide-content" data-ym-disable-keys="true" rows="3" maxlength="500" spellcheck="false" aria-label="Текст для озвучивания">Round one. Fight!</textarea>
+<div class="screen-head"><span>Текст для озвучивания</span><span id="charcount">0 / 500</span></div>
+<textarea id="phrase" class="ym-disable-keys ym-hide-content" data-ym-disable-keys="true" rows="2" maxlength="500" spellcheck="false" aria-label="Текст для озвучивания">Round one. Fight!</textarea>
 <div class="screen-foot"><span id="status" role="status" aria-live="polite">ГОТОВ К РАБОТЕ</span><span id="duration">00.00 s</span></div>
 <canvas id="wave" width="640" height="70" aria-label="Форма сигнала"></canvas>
 </section>
 <section class="voice-select" aria-label="Режимы голоса">
-<label>ПРЕСЕТ<select id="preset"><option value="dao">DAO ANNOUNCER</option><option value="radio">РАДИО</option><option value="robot">РОБОТ</option><option value="low">БАС</option><option value="custom">СВОЙ ГОЛОС</option></select></label>
-<label>ЯЗЫК<select id="language"><option value="auto">АВТО · RU/EN</option><option value="ru">РУССКИЙ</option><option value="en">ENGLISH</option></select></label>
-<label>ГОЛОС<select id="variant"><option value="m3">M3 · ДИКТОР</option><option value="m1">M1 · МУЖСКОЙ</option><option value="m4">M4 · МУЖСКОЙ</option><option value="f3">F3 · ЖЕНСКИЙ</option></select></label>
+<label>Пресет<select id="preset"><option value="dao">DAO ANNOUNCER</option><option value="radio">РАДИО</option><option value="robot">РОБОТ</option><option value="low">БАС</option><option value="custom">СВОЙ ГОЛОС</option></select></label>
+<label>Язык<select id="language"><option value="auto">АВТО · RU/EN</option><option value="ru">РУССКИЙ</option><option value="en">ENGLISH</option></select></label>
+<label>Голос<select id="variant"><option value="m3">M3 · ДИКТОР</option><option value="m1">M1 · МУЖСКОЙ</option><option value="m4">M4 · МУЖСКОЙ</option><option value="f3">F3 · ЖЕНСКИЙ</option></select></label>
 </section>
 <div class="transport">
-<button id="synth" type="button" class="synth">ОЗВУЧИТЬ</button>
-<button id="play" type="button" disabled><span aria-hidden="true">▶</span> PLAY</button>
-<button id="stop" type="button" disabled><span aria-hidden="true">■</span> STOP</button>
+<button id="synth" type="button" class="synth"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg> Озвучить</button>
+<button id="play" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4L19 12z"/></svg> Play</button>
+<button id="stop" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg> Stop</button>
 </div>
-<section class="panel" aria-label="Настройки синтезатора">
-<div class="panel-heading"><span>НАСТРОЙКА ГОЛОСА</span><button type="button" class="tiny" id="reset">СБРОС</button></div>
+</div>
+<section class="panel controls" aria-label="Настройки синтезатора">
+<div class="panel-heading"><span>Настройка голоса</span><button type="button" class="tiny" id="reset">Сброс</button></div>
 <div class="knobs" id="knobs"></div>
 </section>
 <section class="panel output" aria-label="Экспорт и пресеты">
-<div class="panel-heading"><span>ЭКСПОРТ И ПРЕСЕТЫ</span><span>MONO · PCM 16</span></div>
+<div class="panel-heading"><span>Экспорт и пресеты</span><span>48 kHz · 16-bit</span></div>
 <div class="exports">
 <button id="wav" type="button" disabled>↓ WAV</button><button id="mp3" type="button" disabled>↓ MP3</button><button id="json" type="button">↓ JSON</button><button id="load" type="button">↑ JSON</button><input id="import" type="file" accept=".json,application/json" hidden>
 </div>
-<div class="preset-field"><label for="presetName">ИМЯ</label><input id="presetName" maxlength="64" value="Мой голос" class="ym-disable-keys ym-hide-content" aria-label="Название пресета"><button id="savePreset" type="button">СОХРАНИТЬ</button></div>
-<div class="preset-field secondary"><label for="saved">ГОЛОСА</label><select id="saved"><option value="">Не сохранено</option></select><button id="removePreset" type="button" disabled aria-label="Удалить выбранный пресет">УДАЛИТЬ</button></div>
-<p class="hint">JSON хранит фразу и параметры голоса. Обработка выполняется на устройстве, без сервера озвучки.</p>
+<div class="preset-field"><label for="presetName">Имя</label><input id="presetName" maxlength="64" value="Мой голос" class="ym-disable-keys ym-hide-content" aria-label="Название пресета"><button id="savePreset" type="button">Сохранить</button></div>
+<div class="preset-field secondary"><label for="saved">Голоса</label><select id="saved"><option value="">Не сохранено</option></select><button id="removePreset" type="button" disabled aria-label="Удалить выбранный пресет">Удалить</button></div>
+<p class="hint">JSON хранит фразу и настройки. Синтез выполняется на устройстве.</p>
 </section>
 <footer>© 2026 Any-Key.[click!] <a href="../../" class="anykey-home-link">← Все приложения</a></footer>
 </main>
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=glass1"></script>
 <!-- Yandex.Metrika counter: no Webvisor for the private speech editor -->
 <script>
 if(location.protocol==='https:'||location.protocol==='http:'){
