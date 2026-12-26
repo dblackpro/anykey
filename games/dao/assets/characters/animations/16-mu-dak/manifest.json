@@ -1114,6 +1114,142 @@
         94
       ],
       "index": 62
+    },
+    "run_v4_1": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        16,
+        7,
+        81,
+        94
+      ],
+      "index": 64
+    },
+    "run_v4_2": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        16,
+        11,
+        79,
+        94
+      ],
+      "index": 65
+    },
+    "run_v4_3": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        12,
+        9,
+        85,
+        93
+      ],
+      "index": 66
+    },
+    "run_v4_4": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        4,
+        12,
+        91,
+        87
+      ],
+      "index": 67
+    },
+    "run_v4_5": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        16,
+        7,
+        81,
+        94
+      ],
+      "index": 68
+    },
+    "run_v4_6": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        18,
+        12,
+        79,
+        94
+      ],
+      "index": 69
+    },
+    "run_v4_7": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        13,
+        8,
+        83,
+        93
+      ],
+      "index": 70
+    },
+    "run_v4_8": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        94
+      ],
+      "alpha_bounds": [
+        4,
+        14,
+        91,
+        87
+      ],
+      "index": 71
     }
   },
   "animations": {
@@ -1175,20 +1311,36 @@
     "dash": {
       "frames": [
         {
-          "pose": "sprint_v3_1",
-          "duration_ms": 85
+          "pose": "run_v4_1",
+          "duration_ms": 50
         },
         {
-          "pose": "sprint_v3_2",
-          "duration_ms": 85
+          "pose": "run_v4_2",
+          "duration_ms": 50
         },
         {
-          "pose": "sprint_v3_3",
-          "duration_ms": 85
+          "pose": "run_v4_3",
+          "duration_ms": 50
         },
         {
-          "pose": "sprint_v3_4",
-          "duration_ms": 85
+          "pose": "run_v4_4",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_5",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_6",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_7",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_8",
+          "duration_ms": 50
         }
       ],
       "loop": true
@@ -2000,7 +2152,7 @@
       ]
     }
   },
-  "notes": "Separate advance/retreat cycles, explicit left/right outward fall variants. For active fighter movement use direction rules; do not mirror fall variants again. Physics/gameplay is outside the sprite pack. Added two authored individual hip-throw turn and over poses for runtime fallback against arbitrary opponent, retaining approved paired_override and all prior canonical artwork. Final gait QA: dash uses 4 independently authored distinct forward lean sprint phases.",
+  "notes": "Separate advance/retreat cycles, explicit left/right outward fall variants. For active fighter movement use direction rules; do not mirror fall variants again. Physics/gameplay is outside the sprite pack. Added two authored individual hip-throw turn and over poses for runtime fallback against arbitrary opponent, retaining approved paired_override and all prior canonical artwork. Final gait QA: dash uses 4 independently authored distinct forward lean sprint phases. Revised dash: eight generated side-view gait phases, same anchor and native pixel scale.",
   "direction_rules": {
     "normal_pose": "mirror horizontally when facing differs from source_facing",
     "locomotion": {
@@ -2045,5 +2197,8 @@
     "attack": "jump_long_punch / jump_long_kick attack in late air; rear kick ONLY after landing and before turning"
   },
   "motion_profile": "../motion-profile.json",
-  "motion_controller": "../combat-motion.mjs"
+  "motion_controller": "../combat-motion.mjs",
+  "source_sheets": [
+    "../../../../design/animation-sources/run-v4-pair-3.webp"
+  ]
 }

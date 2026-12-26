@@ -1114,6 +1114,142 @@
         92
       ],
       "index": 62
+    },
+    "run_v4_1": {
+      "x": 0,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        9,
+        79,
+        92
+      ],
+      "index": 64
+    },
+    "run_v4_2": {
+      "x": 96,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        24,
+        11,
+        71,
+        92
+      ],
+      "index": 65
+    },
+    "run_v4_3": {
+      "x": 192,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        10,
+        76,
+        91
+      ],
+      "index": 66
+    },
+    "run_v4_4": {
+      "x": 288,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        10,
+        15,
+        87,
+        85
+      ],
+      "index": 67
+    },
+    "run_v4_5": {
+      "x": 384,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        9,
+        77,
+        92
+      ],
+      "index": 68
+    },
+    "run_v4_6": {
+      "x": 480,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        12,
+        70,
+        92
+      ],
+      "index": 69
+    },
+    "run_v4_7": {
+      "x": 576,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        10,
+        78,
+        91
+      ],
+      "index": 70
+    },
+    "run_v4_8": {
+      "x": 672,
+      "y": 768,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        13,
+        87,
+        85
+      ],
+      "index": 71
     }
   },
   "animations": {
@@ -1175,20 +1311,36 @@
     "dash": {
       "frames": [
         {
-          "pose": "run_1",
-          "duration_ms": 75
+          "pose": "run_v4_1",
+          "duration_ms": 50
         },
         {
-          "pose": "run_2",
-          "duration_ms": 75
+          "pose": "run_v4_2",
+          "duration_ms": 50
         },
         {
-          "pose": "run_3",
-          "duration_ms": 75
+          "pose": "run_v4_3",
+          "duration_ms": 50
         },
         {
-          "pose": "run_4",
-          "duration_ms": 75
+          "pose": "run_v4_4",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_5",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_6",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_7",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_8",
+          "duration_ms": 50
         }
       ],
       "loop": true,
@@ -1984,7 +2136,7 @@
       ]
     }
   },
-  "notes": "Original generated poses from canonical reference; exact original idle stance. Advance/retreat use dedicated right-facing gait poses. Direction and timing conventions match v6. Fall left/right are literal mirrored variants, selected without a further flip. Paired choreography can be synchronized using grab/throw and victim fall clips; dedicated paired art not generated for these enemies. Dedicated four-pose forward-leaning sprint cycle replaces walk-based dash. Dedicated identity-specific back-turned and forward follow-through throw key poses; use role-relative synchronized controller for a paired move.",
+  "notes": "Original generated poses from canonical reference; exact original idle stance. Advance/retreat use dedicated right-facing gait poses. Direction and timing conventions match v6. Fall left/right are literal mirrored variants, selected without a further flip. Paired choreography can be synchronized using grab/throw and victim fall clips; dedicated paired art not generated for these enemies. Dedicated four-pose forward-leaning sprint cycle replaces walk-based dash. Dedicated identity-specific back-turned and forward follow-through throw key poses; use role-relative synchronized controller for a paired move. Revised dash: eight generated side-view gait phases, same anchor and native pixel scale.",
   "direction_rules": {
     "normal_pose": "mirror horizontally when facing differs from source_facing",
     "locomotion": {
@@ -2032,7 +2184,8 @@
     "../../../../design/animation-sources/10-sha-kal/grid-A.webp",
     "../../../../design/animation-sources/10-sha-kal/grid-B.webp",
     "../../../../design/animation-sources/10-sha-kal/grid-run.webp",
-    "../../../../design/animation-sources/10-sha-kal/grid-throw.webp"
+    "../../../../design/animation-sources/10-sha-kal/grid-throw.webp",
+    "../../../../design/animation-sources/run-v4-pair-4.webp"
   ],
   "motion_profile": "../motion-profile.json",
   "motion_controller": "../combat-motion.mjs"

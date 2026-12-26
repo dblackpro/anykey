@@ -1395,6 +1395,142 @@
         86,
         92
       ]
+    },
+    "run_v4_1": {
+      "x": 0,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        17,
+        7,
+        79,
+        92
+      ],
+      "index": 80
+    },
+    "run_v4_2": {
+      "x": 96,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        14,
+        75,
+        92
+      ],
+      "index": 81
+    },
+    "run_v4_3": {
+      "x": 192,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        8,
+        77,
+        91
+      ],
+      "index": 82
+    },
+    "run_v4_4": {
+      "x": 288,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        8,
+        9,
+        87,
+        85
+      ],
+      "index": 83
+    },
+    "run_v4_5": {
+      "x": 384,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        9,
+        78,
+        92
+      ],
+      "index": 84
+    },
+    "run_v4_6": {
+      "x": 480,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        23,
+        15,
+        73,
+        92
+      ],
+      "index": 85
+    },
+    "run_v4_7": {
+      "x": 576,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        18,
+        11,
+        77,
+        91
+      ],
+      "index": 86
+    },
+    "run_v4_8": {
+      "x": 672,
+      "y": 960,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        7,
+        8,
+        89,
+        85
+      ],
+      "index": 87
     }
   },
   "animations": {
@@ -1456,20 +1592,36 @@
     "dash": {
       "frames": [
         {
-          "pose": "run_5",
-          "duration_ms": 90
+          "pose": "run_v4_1",
+          "duration_ms": 50
         },
         {
-          "pose": "run_6",
-          "duration_ms": 90
+          "pose": "run_v4_2",
+          "duration_ms": 50
         },
         {
-          "pose": "run_7",
-          "duration_ms": 90
+          "pose": "run_v4_3",
+          "duration_ms": 50
         },
         {
-          "pose": "run_8",
-          "duration_ms": 90
+          "pose": "run_v4_4",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_5",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_6",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_7",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_8",
+          "duration_ms": 50
         }
       ],
       "loop": true
@@ -2591,7 +2743,7 @@
       }
     }
   },
-  "notes": "Distinct original 4x4 basic and advanced action sheets, 4x2 hip throw/somersault sheet and 4x2 hero-specific super sheet. Idle uses canonical sprite. Direction-aware fall poses are horizontal mirrors of approved outward fall. Some shared timing aliases reuse authored poses; no fabricated intermediate motion. Source art preserved in design/animation-sources/06-di-mon. Runtime physics and coordinated defender choreography outside atlas. Revised independently authored sprint cycle; accepted hook_extend arc preserved pixel-for-pixel. Clone extends 4.78 seconds with ten individual alternating attacks and remains separate from the laptop hero. Disconnected white heel motion streaks removed from retreat_3; actual connected shoe pixels retained.",
+  "notes": "Distinct original 4x4 basic and advanced action sheets, 4x2 hip throw/somersault sheet and 4x2 hero-specific super sheet. Idle uses canonical sprite. Direction-aware fall poses are horizontal mirrors of approved outward fall. Some shared timing aliases reuse authored poses; no fabricated intermediate motion. Source art preserved in design/animation-sources/06-di-mon. Runtime physics and coordinated defender choreography outside atlas. Revised independently authored sprint cycle; accepted hook_extend arc preserved pixel-for-pixel. Clone extends 4.78 seconds with ten individual alternating attacks and remains separate from the laptop hero. Disconnected white heel motion streaks removed from retreat_3; actual connected shoe pixels retained. Revised dash: eight generated side-view gait phases, same anchor and native pixel scale.",
   "flip_pose_overrides": {
     "flip_three_quarter": {
       "pose": "flip_quarter",
@@ -2599,5 +2751,8 @@
     }
   },
   "motion_profile": "../motion-profile.json",
-  "motion_controller": "../combat-motion.mjs"
+  "motion_controller": "../combat-motion.mjs",
+  "source_sheets": [
+    "../../../../design/animation-sources/run-v4-pair-1.webp"
+  ]
 }

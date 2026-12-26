@@ -1706,6 +1706,142 @@
         48,
         92
       ]
+    },
+    "run_v4_1": {
+      "x": 0,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        19,
+        75,
+        92
+      ],
+      "index": 104
+    },
+    "run_v4_2": {
+      "x": 96,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        26,
+        22,
+        70,
+        92
+      ],
+      "index": 105
+    },
+    "run_v4_3": {
+      "x": 192,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        22,
+        19,
+        74,
+        91
+      ],
+      "index": 106
+    },
+    "run_v4_4": {
+      "x": 288,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        16,
+        27,
+        80,
+        85
+      ],
+      "index": 107
+    },
+    "run_v4_5": {
+      "x": 384,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        25,
+        20,
+        71,
+        92
+      ],
+      "index": 108
+    },
+    "run_v4_6": {
+      "x": 480,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        28,
+        25,
+        68,
+        92
+      ],
+      "index": 109
+    },
+    "run_v4_7": {
+      "x": 576,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        20,
+        19,
+        75,
+        91
+      ],
+      "index": 110
+    },
+    "run_v4_8": {
+      "x": 672,
+      "y": 1248,
+      "w": 96,
+      "h": 96,
+      "anchor": [
+        48,
+        92
+      ],
+      "alpha_bounds": [
+        14,
+        26,
+        81,
+        85
+      ],
+      "index": 111
     }
   },
   "animations": {
@@ -1765,23 +1901,39 @@
       "loop": true
     },
     "dash": {
-      "loop": false,
+      "loop": true,
       "frames": [
         {
-          "pose": "run_1",
-          "duration_ms": 72
+          "pose": "run_v4_1",
+          "duration_ms": 50
         },
         {
-          "pose": "run_2",
-          "duration_ms": 72
+          "pose": "run_v4_2",
+          "duration_ms": 50
         },
         {
-          "pose": "run_3",
-          "duration_ms": 72
+          "pose": "run_v4_3",
+          "duration_ms": 50
         },
         {
-          "pose": "run_4",
-          "duration_ms": 72
+          "pose": "run_v4_4",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_5",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_6",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_7",
+          "duration_ms": 50
+        },
+        {
+          "pose": "run_v4_8",
+          "duration_ms": 50
         }
       ],
       "events": [
@@ -1791,7 +1943,7 @@
           "sound_id": "step.concrete.v1"
         },
         {
-          "frame_index": 2,
+          "frame_index": 4,
           "event": "running_contact",
           "sound_id": "step.concrete.v1"
         }
@@ -3065,7 +3217,7 @@
       "prop_file": "props/fx_smoke_puff.png"
     }
   },
-  "notes": "Original individual keyframes generated from the latest approved 96px character reference; the canonical idle is unchanged. Contact/pass cycle repetition, somersault quarters and mirrored outward fall variants are derived from this character’s own frames. Position trajectory and attack windows are applied by the game. No shared character body or recoloring. Individual corrective true running cycle and deliberate beer / vodka drinking, cigarette inhale and visible grey smoke, six crossed-leg drunken approach frames, then four separate melee strike windows. Second correction: projectile release then distinct head contact after actual flight; slower drinks and smoke retained, broad authored windmill arm / sweeping leg attacks replacing short straight punches.",
+  "notes": "Original individual keyframes generated from the latest approved 96px character reference; the canonical idle is unchanged. Contact/pass cycle repetition, somersault quarters and mirrored outward fall variants are derived from this character’s own frames. Position trajectory and attack windows are applied by the game. No shared character body or recoloring. Individual corrective true running cycle and deliberate beer / vodka drinking, cigarette inhale and visible grey smoke, six crossed-leg drunken approach frames, then four separate melee strike windows. Second correction: projectile release then distinct head contact after actual flight; slower drinks and smoke retained, broad authored windmill arm / sweeping leg attacks replacing short straight punches. Revised dash: eight generated side-view gait phases, same anchor and native pixel scale.",
   "direction_rules": {
     "normal_pose": "mirror horizontally when facing differs from source_facing",
     "locomotion": {
@@ -3214,5 +3366,8 @@
     }
   },
   "motion_profile": "../motion-profile.json",
-  "motion_controller": "../combat-motion.mjs"
+  "motion_controller": "../combat-motion.mjs",
+  "source_sheets": [
+    "../../../../design/animation-sources/run-v4-pair-3.webp"
+  ]
 }
