@@ -23,40 +23,41 @@ const SUPER_MOVES=['super_mug','super_can','super_chain','super_football','super
 const moves=['idle','walk_forward','walk_backward','dash','crouch_idle','jump_takeoff','jump_long','punch','strong_punch','uppercut','crouch_punch','kick','high_kick','sweep','spin_kick','jump_punch','jump_kick','jump_long_punch','jump_long_kick','jump_back_kick','rear_kick_after_landing','block_high','block_low','throw','hit_high','hit_body','hit_low','hit_air','knockdown','grounded','get_up','dizzy','victory','defeat',...SUPER_MOVES];
 function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',training=false,width=466,ground=229.3,sound=()=>{},onEnd=()=>{}}){
  const C=g.DAO_CONTRACT;if(!C)throw Error('Missing motion contract');
- const options={immortal:training,ai:!training,speed:1,boxes:false,paused:false,difficulty:1,fps:false};
- let actors=[],pair=null,fx=null,acc=0,clock=0,ending=null,finished=false,stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9},rng=713;
+ const options={immortal:training,ai:!training,aiHero:false,speed:1,boxes:false,paused:false,difficulty:1,fps:false,seed:713};
+ let actors=[],pair=null,special=null,fx=null,acc=0,clock=0,ending=null,finished=false,stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9},rng=713;
  const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  const beep=id=>{if(id)sound(id)};const duration=clip=>clip.frames.reduce((t,f)=>t+f.duration_ms,0);
- const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0});
- function reset(){actors=[make(heroId,width*.34,'right'),make(enemyId,width*.665,'left')];pair=null;fx=null;acc=clock=0;ending=null;finished=false;stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9};return snapshot()}
+ const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0,velocity:0,grace:0,buffer:null,aiAt:0});
+ function reset(){actors=[make(heroId,width*.34,'right'),make(enemyId,width*.665,'left')];pair=null;special=null;fx=null;rng=options.seed>>>0;acc=clock=0;ending=null;finished=false;stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9};return snapshot()}
  reset();
  const set=(a,clip)=>{if(!a.manifest.animations[clip])return false;a.clip=clip;a.t=0;a.frame=-1;a.contacts=0;a.attackHit=false;a.guard=false;a.lockedFacing=a.facing;a.rotation=0;a.absolute=false;return true};
- const busy=a=>pair||a.hp<=0||jumpClips.has(a.clip)||ATTACKS[a.clip]||SUPER_MOVES.includes(a.clip)||['grab','throw','hit_high','hit_body','hit_low','hit_air','knockdown','grounded','get_up','dizzy','victory','defeat'].includes(a.clip);
+ const busy=a=>pair||special||a.hp<=0||jumpClips.has(a.clip)||ATTACKS[a.clip]||SUPER_MOVES.includes(a.clip)||['grab','throw','hit_high','hit_body','hit_low','hit_air','knockdown','grounded','get_up','dizzy','victory','defeat'].includes(a.clip);
  function held(a,k){return !!a.held[k]||(a.pulse[k]||0)>clock}
  const other=a=>actors[1-actors.indexOf(a)];
- function body(a){let h=training&&a===actors[1]&&['knockdown','grounded','get_up'].includes(a.clip)?24:a.clip.startsWith('crouch')||a.clip==='block_low'?53:81;return {x:a.x-21,y:a.y-h,w:42,h}}
+ function body(a){const p=a.manifest.poses[a.pose],idle=a.manifest.poses.idle_base,down=['knockdown','grounded'].includes(a.clip);let h=down?24:a.clip.startsWith('crouch')||a.clip==='block_low'?53:Math.min(86,idle?.alpha_bounds?idle.anchor[1]-idle.alpha_bounds[1]:81);const w=down?56:clamp((idle?.alpha_bounds?idle.alpha_bounds[2]-idle.alpha_bounds[0]:42)*.77,29,44);return {x:a.x-w/2,y:a.y-h,w,h}}
  function hitBox(a,spec){const d=sign(a.lockedFacing)*(spec.rear?-1:1),top=spec.zone==='low'?a.y-29:spec.zone==='high'?a.y-80:a.y-60;return {x:d>0?a.x+4:a.x-spec.reach,y:top,w:spec.reach-4,h:spec.zone==='low'?29:32}}
  const overlap=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
- function react(a,source,damage,zone,fall=false,force=false){if(a.hp<=0||ending)return false;
-  const front=(source.x-a.x)*sign(a.facing)>=0,blocking=a.grounded&&front&&(a.clip==='block_high'||a.clip==='block_low'||held(a,'C'));
-  const protectedZone=zone==='low'?a.clip==='block_low':a.clip!=='block_low'||zone==='body';
+ function react(a,source,damage,zone,fall=false,force=false){if(a.hp<=0||ending||!force&&(a.grace>clock||['knockdown','grounded','get_up'].includes(a.clip)))return false;
+  const front=(source.x-a.x)*sign(a.facing)>=0,blocking=a.grounded&&front&&(a.clip==='block_high'||a.clip==='block_low'||!busy(a)&&held(a,'C'));
+  const low=a.clip==='block_low'||held(a,'down');const protectedZone=zone==='low'?low:zone==='body'||!low;
   if(blocking&&protectedZone){beep(zone==='low'?'block.low':'block.high');a.hp=Math.max(1,a.hp-Math.ceil(damage*.12));a.energy=clamp(a.energy+4,0,100);return false}
-  a.hp=training&&a===actors[1]?100:Math.max(options.immortal?1:0,a.hp-damage);a.energy=clamp(a.energy+damage*.55,0,100);source.energy=clamp(source.energy+damage*.8,0,100);
+  damage=Math.round(damage*traits(source).power/traits(a).defense);a.hp=training&&a===actors[1]?100:Math.max(options.immortal?1:0,a.hp-damage);a.energy=clamp(a.energy+damage*.55,0,100);source.energy=clamp(source.energy+damage*1.1,0,100);
   if(source===actors[0]){stats.damage+=damage;stats.combo=clock-stats.lastHit<=950?stats.combo+1:1;stats.lastHit=clock;stats.maxCombo=Math.max(stats.maxCombo,stats.combo)}
-  a.facing=face(a,source);a.mirrorBasis=a.facing;a.head=a.x<source.x?'left':'right';a.y=ground;a.grounded=true;
-  if(a.hp===0||fall){set(a,'knockdown');beep('hit.knockdown');if(a.hp===0)endRound(source===actors[0]);}else{set(a,zone==='low'?'hit_low':zone==='high'?'hit_high':'hit_body');if(!(training&&a===actors[1]))a.x=clamp(a.x+sign(source.facing)*4,24,width-24)}
+  a.facing=face(a,source);a.mirrorBasis=a.facing;a.head=a.x<source.x?'left':'right';const airborne=!a.grounded;a.y=airborne?a.y:ground;a.grounded=!airborne;a.velocity=training&&a===actors[1]?0:sign(source.facing)*(fall?95:38);
+  if(a.hp===0||fall||airborne){set(a,'knockdown');beep('hit.knockdown');if(a.hp===0)endRound(source===actors[0]);}else{set(a,zone==='low'?'hit_low':zone==='high'?'hit_high':'hit_body');if(!(training&&a===actors[1]))a.x=clamp(a.x+sign(source.facing)*2,24,width-24)}
   return true;
  }
  function endRound(won){if(training||ending)return;ending={won,at:clock+1200};beep('round.ko')}
- function performHit(a,spec){if(a.attackHit)return;a.attackHit=true;const b=other(a);if(training&&b===actors[1]&&['knockdown','grounded','get_up'].includes(b.clip))return;if(overlap(hitBox(a,spec),body(b))){const hit=react(b,a,spec.damage,spec.zone,spec.fall);if(hit)beep(spec.hit)}}
- function startJump(a,clip){const b=other(a),d=sign(a.facing),moving=clip.includes('long')||clip==='jump_back_kick';set(a,clip);a.jump={startX:a.x,impactX:moving?clamp(a.x+d*profile.jump.long_travel_logical,24,width-24):clip==='jump_punch'||clip==='jump_kick'?clamp(b.x-d*32,24,width-24):a.x,impactY:ground-9};beep('move.jump');}
- function startThrow(a){const b=other(a);if(Math.abs(a.x-b.x)>57||!b.grounded||b.hp<=0||!a.grounded){set(a,'grab');return false}if(training){if(['knockdown','grounded','get_up'].includes(b.clip))return false;beep('attack.throw.grab');return set(a,'throw')}const damage=20,ko=!options.immortal&&b.hp<=damage;const plan=C.createThrowPlan({attacker:a,defender:b,attackerX:a.x,defenderX:b.x,groundY:ground,arenaMin:0,arenaMax:width,knockout:ko,pairedManifest:paired});a.x=plan.gripAttackerX;b.x=plan.gripDefenderX;pair={a,b,plan,t:0,impact:false,damage,sample:C.throwSample(plan,0)};beep('attack.throw.grab');return true}
+ function performHit(a,spec){if(a.attackHit)return;const b=other(a);if(training&&b===actors[1]&&['knockdown','grounded','get_up'].includes(b.clip))return;if(overlap(hitBox(a,spec),body(b))){a.attackHit=true;const hit=react(b,a,spec.damage,spec.zone,spec.fall);if(hit)beep(spec.hit)}}
+ function jumpTarget(a,b,base,limit){const d=sign(a.lockedFacing);return clamp(clamp(b.x-d*32,base+(d<0?-limit:0),base+(d>0?limit:0)),24,width-24)}
+ function startJump(a,clip){const b=other(a),d=sign(a.facing),moving=clip.includes('long')||clip==='jump_back_kick';set(a,clip);a.jump={startX:a.x,impactX:moving?clamp(a.x+d*profile.jump.long_travel_logical,24,width-24):clip==='jump_punch'||clip==='jump_kick'?jumpTarget(a,b,a.x,26):a.x,impactY:ground-9};beep('move.jump');}
+ function startThrow(a){const b=other(a);if(Math.abs(a.x-b.x)>57||!b.grounded||b.hp<=0||!a.grounded||b.grace>clock||['knockdown','grounded','get_up'].includes(b.clip)){set(a,'grab');return false}if(training){if(['knockdown','grounded','get_up'].includes(b.clip))return false;beep('attack.throw.grab');return set(a,'throw')}const damage=Math.round(17*traits(a).power/traits(b).defense),ko=!options.immortal&&b.hp<=damage;const plan=C.createThrowPlan({attacker:a,defender:b,attackerX:a.x,defenderX:b.x,groundY:ground,arenaMin:0,arenaMax:width,knockout:ko,pairedManifest:paired});a.x=plan.gripAttackerX;b.x=plan.gripDefenderX;pair={a,b,plan,t:0,impact:false,damage,sample:C.throwSample(plan,0)};beep('attack.throw.grab');return true}
  function start(a,k,force=false){
-  if(!a||finished||ending&&!force||pair||!force&&busy(a))return false;
-  const b=other(a);a.facing=face(a,b);a.mirrorBasis=a.facing;
-  if(k==='throw')return startThrow(a);
+  if(!a||finished||ending&&!force||pair||special||!force&&busy(a))return false;
+  const b=other(a);a.facing=k==='rear_kick_after_landing'?(a.lastLongFacing||face(b,a)):face(a,b);a.mirrorBasis=a.facing;
+  if(k==='throw'){startThrow(a);return true;}
   if(jumpClips.has(k)){startJump(a,k);return true;}
-  if(SUPER_MOVES.includes(k)){if(!a.manifest.animations[k]||(!force&&a.energy<99.99))return false;a.energy=0;set(a,k);a.superEvents=new Set();a.superApproach=false;a.superTargetX=b.x;a.groundProps=null;return true;}
+  if(SUPER_MOVES.includes(k))return beginSpecial(a,k,force);
   if(!set(a,k))return false;if(ATTACKS[k])beep(ATTACKS[k].whiff);return true
  }
  function action(a,k){
@@ -64,9 +65,9 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(k==='down'){a.sequence.push({k:'down',t:clock});beep('move.crouch');return}
   if(k==='up'){if(!busy(a))startJump(a,held(a,'left')||held(a,'right')?'jump_long':'jump_takeoff');return}
   if(k==='C')return;
-  if(k==='A'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){a.clip=a.clip==='jump_long'?'jump_long_punch':'jump_punch';a.jump.impactX=clamp(other(a).x-sign(a.lockedFacing)*32,24,width-24);beep('attack.air.whiff');return}
-  if(k==='B'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){const rear=a.clip==='jump_long'&&held(a,a.lockedFacing==='right'?'left':'right');a.clip=rear?'jump_back_kick':a.clip==='jump_long'?'jump_long_kick':'jump_kick';a.jump.impactX=clamp(other(a).x+sign(a.lockedFacing)*(rear?34:-32),24,width-24);beep('attack.air.whiff');return}
-  if(busy(a))return;
+  if(k==='A'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){a.clip=a.clip==='jump_long'?'jump_long_punch':'jump_punch';a.jump.impactX=jumpTarget(a,other(a),a.jump.startX,a.clip.includes('long')?profile.jump.long_travel_logical:26);beep('attack.air.whiff');return}
+  if(k==='B'&&['jump_takeoff','jump_long'].includes(a.clip)&&a.t<750){const rear=a.clip==='jump_long'&&held(a,a.lockedFacing==='right'?'left':'right');a.clip=rear?'jump_back_kick':a.clip==='jump_long'?'jump_long_kick':'jump_kick';if(!rear)a.jump.impactX=jumpTarget(a,other(a),a.jump.startX,a.clip.includes('long')?profile.jump.long_travel_logical:26);beep('attack.air.whiff');return}
+  if(busy(a)){if(['A','B','D'].includes(k)&&!special&&!pair)a.buffer={k,until:clock+170};return;}
   if(k==='D'){const seq=a.sequence.filter(z=>clock-z.t<1000).map(z=>z.k).join(',');const superMove=SUPER_MOVES.find(k=>a.manifest.animations[k]);if(seq.endsWith('down,forward,down')&&a.energy>=100&&superMove){start(a,superMove);a.sequence=[];}else start(a,'throw');return}
   const seq=a.sequence.filter(z=>clock-z.t<650).map(z=>z.k).join(',');
   if(k==='A')start(a,held(a,'down')?'crouch_punch':seq.endsWith('down,forward')?'uppercut':held(a,a.facing)?'strong_punch':'punch');
@@ -74,51 +75,33 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(k==='B')start(a,held(a,'down')?'sweep':held(a,a.facing)&&a.dashUntil>clock?'spin_kick':held(a,a.facing)?'high_kick':'kick');
  }
  function input(which,k,down=true,pulse=false){const a=actors[which];if(!a||training&&which===1)return;if(down){if((k==='left'||k==='right')&&k===a.facing)a.sequence.push({k:'forward',t:clock});if(pulse){a.pulse[k]=clock+(k==='left'||k==='right'||k==='C'||k==='down'?220:90);action(a,k)}else if(!a.held[k]){a.held[k]=true;action(a,k)}}else delete a.held[k];}
- function clear(){for(const a of actors){a.held={};a.pulse={};}}
- function ai(a,b){if(training||!options.ai||a.hp<=0||ending)return;const dist=Math.abs(a.x-b.x);if(clock<a.aiAt)return;a.aiAt=clock+[540,320,160][options.difficulty]+rand()*200; a.held={}; if(busy(a))return;
-  if(dist>57){a.held[face(a,b)]=true;return;}if(rand()<[.10,.22,.35][options.difficulty]&&ATTACKS[b.clip]){a.held.C=true;return;}const choices=['punch','kick','strong_punch','sweep','throw'];start(a,choices[Math.floor(rand()*choices.length)]);}
+ function clear(){for(const a of actors){a.held={};a.pulse={};a.buffer=null;}}
+ const fighterTraits=[
+ [1.05,1.04,'punch'],[1.10,1.11,'throw'],[1.02,1.01,'strong_punch'],[1,1,'kick'],[1.10,1.08,'high_kick'],[.95,.96,'sweep'],[1,.99,'punch'],[.98,.96,'spin_kick'],[1.02,.99,'sweep'],
+ [1,1,'punch'],[.98,.96,'kick'],[1.05,1.02,'strong_punch'],[1.02,.99,'sweep'],[.98,1.02,'high_kick'],[1.06,1.06,'throw'],[1.03,1.05,'punch'],[.96,.97,'kick'],[1.02,1.02,'strong_punch']];
+ function traits(a){const f=fighterTraits[parseInt(a.id)-1]||[1,1,'punch'];return {power:f[0],defense:f[1],favor:f[2]}}
+ function ai(a,b){if(training||!(a===actors[0]?options.aiHero:options.ai)||a.hp<=0||ending)return;
+   if(busy(a))return;
+   const level=clamp(Number(options.difficulty)||0,0,2),dist=Math.abs(a.x-b.x);
+   if(clock<a.aiAt){if(a.held[face(a,b)]&&dist<45)a.held={};return;}
+   a.aiAt=clock+[540,300,150][level]+rand()*[240,180,120][level];a.held={};
+   if(b.clip==='knockdown'||b.clip==='grounded'||b.clip==='get_up'){if(dist>60)a.held[face(a,b)]=true;return;}
+   if(dist>58){a.held[face(a,b)]=true;if(dist>100&&rand()<.16+level*.05)a.dashUntil=clock+300;return;}
+   if(ATTACKS[b.clip]&&rand()<[.10,.28,.52][level]){a.held.C=true;if(ATTACKS[b.clip].zone==='low')a.held.down=true;return;}
+   if(rand()<.11){a.held[face(b,a)]=true;return;}
+   const favorite=traits(a).favor,choices=dist>48?['kick','high_kick','sweep']:['punch','kick','strong_punch','sweep','throw',favorite,favorite];
+   const k=choices[Math.floor(rand()*choices.length)];start(a,k);
+ }
  function updateActor(a,b,dt){
-  if(pair)return;a.t+=dt;
+  if(pair||special)return;a.t+=dt;if(a.velocity){a.x=clamp(a.x+a.velocity*dt/1000,24,width-24);a.velocity*=Math.pow(.08,dt/1000);if(Math.abs(a.velocity)<2)a.velocity=0}if(!a.grounded&&!jumpClips.has(a.clip)){a.y=Math.min(ground,a.y+dt*.19);a.grounded=a.y>=ground}
   const c=a.clip,m=a.manifest;
-  if(jumpClips.has(c)){const j=C.jumpSample(profile,m,{clipName:c,time_ms:a.t,facing:a.lockedFacing,startX:a.jump.startX,impactX:a.jump.impactX,impactY:a.jump.impactY,groundY:ground});a.x=clamp(j.x,24,width-24);a.y=j.y;a.pose=j.pose;a.grounded=j.grounded;a.mirrorBasis=j.mirrorBasis;if(j.hit&&ATTACKS[c])performHit(a,ATTACKS[c]);if(a.t>=Math.max(j.land_ms+160,(j.impact_ms||0)+300)){beep('move.land.light');a.y=ground;a.grounded=true;if(c==='jump_long')a.lastLongLand=clock;set(a,'idle')}return;}
-  if(c==='super_mug'){
-   const f=C.clipFrame(m.animations[c],a.t,false);a.pose=f.pose;a.mirrorBasis=a.lockedFacing;
-   const events=m.animations[c].events||[];for(const e of events){if(e.frame_index>f.index||a.superEvents.has(e.event+e.frame_index))continue;a.superEvents.add(e.event+e.frame_index);
-    if(e.event==='prop_appear'||e.event==='pour_start')beep('super.pu_fu.mug');if(e.event==='drink')beep('super.pu_fu.drink');
-    if(e.event.startsWith('cartoon_')&&Math.abs(a.x-b.x)<65){react(b,a,e.event.includes('final')?20:11,'high',e.event.includes('final'));beep('super.pu_fu.mug_hit')}
-    if(e.event==='glass_shatter_fx'){beep('super.pu_fu.glass_break');fx={actor:a,x:b.x,y:b.y-70,t:clock}}}
-   if(f.pose==='super_dash')a.x=clamp(a.x+clamp(b.x-sign(a.lockedFacing)*43-a.x,-profile.locomotion.dash.stride_logical*dt/400,profile.locomotion.dash.stride_logical*dt/400),24,width-24);
-   if(a.t>=f.duration_total_ms)set(a,'idle');return;
-  }
-  if(SUPER_MOVES.includes(c)){
-   const f=C.clipFrame(m.animations[c],a.t,false);a.pose=f.pose;a.mirrorBasis=a.lockedFacing;
-   const events=m.animations[c].events||[];
-   if(a.superApproach){const dx=b.x-sign(a.lockedFacing)*38-a.x;a.x=clamp(a.x+clamp(dx,-dt*.23,dt*.23),24,width-24);}
-   for(let i=0;i<events.length;i++){const e=events[i];if(e.frame_index>f.index||a.superEvents.has(i))continue;a.superEvents.add(i);
-    if(e.sound_id)beep(e.sound_id);
-    if(e.event==='cans_appear')a.groundProps={start:clock,count:e.ground_can_count||6,picked:0,interval:e.spawn_interval_ms||90,x:a.x,d:sign(a.lockedFacing)};
-    if(e.event==='can_pickup'&&a.groundProps)a.groundProps.picked=e.can_number||a.groundProps.picked+1;
-    if(['dash','grab','drunken_approach_start','whisk_windup','roll_start','clone_spawn'].includes(e.event)){
-      if(e.event!=='clone_spawn')a.superApproach=true;
-      if(e.event==='grab')a.x=clamp(b.x-sign(a.lockedFacing)*36,24,width-24);
-    }
-    const projectile=e.prop_projectile||e.fx_clip;
-    const propPose=projectile&&(m.poses[projectile]?projectile:m.poses['fx_'+projectile]?'fx_'+projectile:null);
-    if(projectile&&(m.animations[projectile]||propPose)){fx={actor:a,x:b.x,y:b.y-(e.hit_region==='body'?45:65),t:clock,clip:m.animations[projectile]?projectile:null,pose:propPose,duration:e.flight_duration_ms||(m.animations[projectile]?duration(m.animations[projectile]):450),fromX:a.x,fromY:a.y-60,travel:!!e.prop_projectile||projectile.includes('car')};}
-    if(e.event==='ball_rebound'&&m.poses.fx_football)fx={actor:a,x:a.x,y:a.y-5,t:clock,pose:'fx_football',duration:e.flight_duration_ms||320,fromX:b.x,fromY:b.y-65,travel:true};
-    const hit=e.hit===true||e.hit_window===true||e.event==='hit_window'||e.event==='hit'||e.event==='slam_contact'||e.event==='comic_final_hit';
-    if(hit){const range=['super_can','super_football','super_digital_double','super_test_drive','super_drunken_master'].includes(c)?width:68;
-      if(Math.abs(a.x-b.x)<=range){const zone=['head','high'].includes(e.hit_region)?'high':e.hit_region==='low'?'low':'body',damage=e.strength==='strong'?15:e.strength==='medium'?10:e.event==='car_contact'?30:7,fall=!!e.knockdown||e.final===true||['slam_contact','car_contact','comic_final_hit'].includes(e.event);react(b,a,damage,zone,fall);if(!e.sound_id)beep('attack.punch.heavy.hit.v1');}
-    }
-   }
-   if(a.t>=f.duration_total_ms){a.y=ground;a.grounded=true;a.groundProps=null;set(a,'idle')}return;
-  }
-  if(ATTACKS[c]){const f=C.clipFrame(m.animations[c],a.t,false);a.pose=f.pose;a.mirrorBasis=a.lockedFacing;if(f.index>=ATTACKS[c].frame)performHit(a,ATTACKS[c]);if(a.t>=f.duration_total_ms)set(a,'idle');return;}
-  if(['knockdown','grounded','get_up','defeat'].includes(c)){const f=C.clipFrame(m.animations[c],a.t,false),p=f.pose;const head=a.head|| (a.x<b.x?'left':'right');a.pose=m.poses[p+'_head_'+head]?p+'_head_'+head:p;a.absolute=!!m.poses[p+'_head_'+head];if(a.hp===0){if(a.t>=f.duration_total_ms&&c!=='grounded')set(a,'grounded');return}if(a.t>=f.duration_total_ms){set(a,c==='knockdown'?'get_up':'idle');if(c==='get_up')beep('hit.get_up')}return}
+  if(jumpClips.has(c)){const j=C.jumpSample(profile,m,{clipName:c,time_ms:a.t,facing:a.lockedFacing,startX:a.jump.startX,impactX:a.jump.impactX,impactY:a.jump.impactY,groundY:ground});a.x=clamp(j.x,24,width-24);a.y=j.y;a.pose=j.pose;a.grounded=j.grounded;a.mirrorBasis=j.mirrorBasis;if(j.hit&&ATTACKS[c])performHit(a,ATTACKS[c]);if(a.t>=Math.max(j.land_ms+160,(j.impact_ms||0)+300)){beep('move.land.light');a.y=ground;a.grounded=true;if(c==='jump_long'){a.lastLongLand=clock;a.lastLongFacing=a.lockedFacing;}set(a,'idle')}return;}
+  if(ATTACKS[c]){const f=C.clipFrame(m.animations[c],a.t,false);a.pose=f.pose;a.mirrorBasis=a.lockedFacing;const spec=ATTACKS[c];const event=m.animations[c].events?.find(e=>e.event.includes('window'));const impact=event?.frame_index??spec.frame;if(f.index===impact)performHit(a,spec);if(a.t>=f.duration_total_ms)set(a,'idle');return;}
+  if(['knockdown','grounded','get_up','defeat'].includes(c)){const f=C.clipFrame(m.animations[c],a.t,false),p=f.pose;const head=a.head|| (a.x<b.x?'left':'right');a.pose=m.poses[p+'_head_'+head]?p+'_head_'+head:p;a.absolute=!!m.poses[p+'_head_'+head];if(a.hp===0){if(a.t>=f.duration_total_ms&&c!=='grounded')set(a,'grounded');return}if(a.t>=f.duration_total_ms){set(a,c==='knockdown'?'get_up':'idle');if(c==='get_up'){a.grace=clock+280;beep('hit.get_up')}}return}
   if(['grab','throw','hit_high','hit_body','hit_low','hit_air','dizzy','victory'].includes(c)){const f=C.clipFrame(m.animations[c],a.t,false);a.pose=f.pose;if(training&&a===actors[0]&&c==='throw'&&!a.attackHit&&a.t>=Math.min(400,f.duration_total_ms*.55)){a.attackHit=true;react(b,a,20,'body',true);beep('attack.throw.impact')}if(a.t>=f.duration_total_ms&&c!=='victory')set(a,'idle');return;}
   if(training&&a===actors[1]){a.facing=face(a,b);a.mirrorBasis=a.facing;a.pose=C.clipFrame(m.animations.idle,a.t,true).pose;return}
   if(ending){a.held={};set(a,'idle');return}
-  a.absolute=false;a.facing=face(a,b);a.mirrorBasis=a.facing;
+  if(a.buffer){const q=a.buffer;a.buffer=null;if(q.until>=clock){action(a,q.k);if(busy(a))return}}a.absolute=false;a.facing=face(a,b);a.mirrorBasis=a.facing;
   let next='idle',dir=held(a,'right')?1:held(a,'left')?-1:0;
   if(held(a,'C'))next=held(a,'down')?'block_low':'block_high';
   else if(held(a,'down'))next='crouch_idle';
@@ -127,17 +110,95 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(profile.locomotion[next]){const v=C.locomotionSample(profile,m,next,a.t,a.facing);const desired=clamp(a.x+v.speed*dt/1000,24,width-24);if(Math.abs(desired-b.x)>=31||!b.grounded||Math.abs(desired-b.x)>Math.abs(a.x-b.x)){a.x=desired;if(v.contact_count>a.contacts)beep('move.land.light')}a.contacts=v.contact_count;a.pose=v.pose}
   else a.pose=C.clipFrame(m.animations[next],a.t,true).pose;
  }
+ // All choreography uses the approved frame/event data, not a generic hit loop.
+ const specialDamage=[39,44,40,42,46,40,42,43,44];
+ const specialRange=[165,200,125,240,175,240,105,240,210];
+ const lerp=(a,b,t)=>a+(b-a)*clamp(t,0,1),progress=(t,a,b)=>clamp((t-a)/Math.max(1,b-a),0,1);
+ const eventHit=e=>e.hit===true||e.hit_window===true||['hit','hit_window','slam_contact','comic_final_hit','cartoon_hit','cartoon_final_hit_head','super_contact','down'].includes(e.event);
+ const poseOf=(a,k)=>a.manifest.poses[k]?k:a.manifest.animations[k]?.frames[0]?.pose||'idle_base';
+ const timed=(clip,events)=>{let t=0;const starts=clip.frames.map(f=>{let at=t;t+=f.duration_ms;return at});return {starts,total:t,events:events.map(e=>({...e,at:starts[e.frame_index]}))}};
+ const prop=(s,key,x,y,extra={})=>({id:s.a.id,key,pose:s.a.manifest.props?.[key]?.pose||key,x,y,facing:s.a.lockedFacing,...extra});
+ function beginSpecial(a,k,force){
+   const b=other(a),idx=SUPER_MOVES.indexOf(k),d=sign(a.facing);
+   if(!a.manifest.animations[k]||!force&&(a.energy<99.99||!a.grounded||!b.grounded||b.hp<=0||['knockdown','grounded','get_up'].includes(b.clip)||Math.abs(a.x-b.x)>specialRange[idx]))return false;
+   a.energy=0;set(a,k);set(b,'idle');b.held={};b.pulse={};b.facing=face(b,a);b.mirrorBasis=b.facing;
+   const chain=k==='super_chain'?paired?.super_pairs?.find(p=>p.attacker_id===a.id):null;
+   const exact=chain?.defender_id===b.id;const clip=chain?.animations[k]||a.manifest.animations[k];
+   const timeline=timed(clip,chain?.events||clip.events||[]);
+   const hits=timeline.events.filter(eventHit),weights=hits.map(e=>e.strength==='strong'||e.event==='slam_contact'||e.event==='down'||e.event.includes('final')?3:e.strength==='weak'||e.strength==='light'?1:2),sum=weights.reduce((a,b)=>a+b,0);
+   let dealt=0;hits.forEach((e,i)=>{const target=Math.round(specialDamage[idx]*weights.slice(0,i+1).reduce((a,b)=>a+b,0)/sum);e.damage=target-dealt;dealt=target;});
+   special={a,b,k,idx,d,x:a.x,bx:b.x,t:0,clip,chain,exact,...timeline,hits:0,next:0,props:[],clone:null,paired:null,lastHit:null,finalHit:false};
+   return true;
+ }
+ function relativeFall(b,d){const head=d>0?'right':'left';const p=b.manifest.animations.knockdown?.frames.at(-1)?.pose||'idle_base';b.pose=b.manifest.poses[p+'_head_'+head]?p+'_head_'+head:p;b.absolute=!!b.manifest.poses[p+'_head_'+head];b.head=head;}
+ function specialTick(dt){
+   const s=special,{a,b,k,d,x,bx,starts,clip}=s;s.t=Math.min(s.total,s.t+dt);const t=s.t,f=C.clipFrame(clip,t,false),q=(i,j)=>progress(t,starts[i],starts[j]),push=(i,j,px)=>px*q(i,j);
+   a.t=t;a.pose=poseOf(a,f.pose);a.mirrorBasis=a.lockedFacing;a.x=x;a.y=ground;b.x=bx;b.y=ground;b.absolute=false;b.tint=null;b.squash=1;b.pose=C.clipFrame(b.manifest.animations.idle,t,true).pose;s.props=[];s.clone=null;
+   const melee=clamp(bx-d*41,24,width-24),approach=(i,j)=>a.x=lerp(x,melee,q(i,j));
+   if(k==='super_mug')approach(9,11);
+   if(k==='super_kick_flurry')approach(5,14);
+   if(k==='super_bath_whisks')approach(1,5);
+   if(k==='super_drunken_master'){approach(15,21);if(f.index>=15&&f.index<=20)a.x+=Math.sin(t/85)*2;}
+   if(k==='super_can'){
+     const picked=s.events.filter(e=>e.event==='can_pickup'&&e.at<=t),slot=i=>clamp(x+d*(22+i*12),8,width-8);
+     for(let i=0;i<6;i++)if(t>=starts[1]+i*90&&(!picked[i]||t<picked[i].at+145)){const u=picked[i]?progress(t,picked[i].at,picked[i].at+145):0;s.props.push(prop(s,'beer_can',lerp(slot(i),x+d*25,u),lerp(ground-7,ground-36,u),{behind:true}));}
+     if(f.index>=28&&f.index<=31)a.x=x+d*(f.index%2?3:-3);
+     if(f.index>=33){approach(33,46);for(const [i,j,height] of [[38,42,18],[42,45,38],[45,46,70]])if(f.index>=i&&f.index<j)a.y=ground-height*Math.sin(Math.PI*q(i,j));if(f.index>=46){a.x=lerp(melee,x,q(46,48));b.squash=f.index===46?.48:1;}}
+   }
+   if(k==='super_football'){
+     const ball=(xx,yy)=>s.props.push(prop(s,'football',xx,yy));
+     if(f.index===3)ball(x+d*21,lerp(ground-52,ground-8,q(3,4)));
+     if([4,9,14,15,16].includes(f.index)){const begin=f.index===4?4:f.index===9?9:14,end=f.index===4?5:f.index===9?10:17;ball(x+d*23,lerp(ground-8,ground-60,q(begin,end)));}
+     for(const i of [8,13])if(f.index===i)ball(lerp(bx,x+d*22,q(i,i+1)),lerp(ground-65,ground-8,q(i,i+1))-12*Math.sin(Math.PI*q(i,i+1)));
+   }
+   if(k==='super_chain'){
+     // Use the actually approved paired sheet for Mu Dak. Other opponents keep their own identity.
+     const center=clamp((x+bx)/2,120,width-120);
+     if(s.exact){s.paired={mode:'paired',atlas:s.chain.atlas,frame:s.chain.poses[f.pose],x:center,y:ground,mirror:d<0,overlay:s.chain.visual_overlays?.[f.pose]};}
+     const map=['idle_base','chain_hold','chain_lift','chain_step','chain_open','chain_reach','chain_pull','chain_pull','chain_return','chain_return','chain_return','chain_wear','chain_wear'];
+     a.pose=poseOf(a,map[f.index]);approach(2,6);
+     if(f.index>=6&&f.index<=8){b.pose=poseOf(b,f.index===8?'dizzy':'hit_body');b.tint=f.index>=7?'#8b49ad':null;if(!s.exact&&f.index<=7)s.props.push({line:true,x:a.x+d*21,y:ground-64,x2:b.x-d*13,y2:ground-65});}
+     if(f.index===9||f.index===10){b.pose=poseOf(b,'crouch');b.tint='#8b49ad';}
+     if(f.index>=11)relativeFall(b,d);
+   }
+   if(k==='super_digital_double'&&f.index>=6&&f.index<=28){
+     const hit=s.events.filter(e=>e.attacker==='clone'&&e.at<=t).at(-1);let p=hit&&t-hit.at<180?hit.clone_pose:'idle_base';if(!b.manifest.poses[p]&&hit)p=b.manifest.animations[hit.attack_clip]?.frames[1]?.pose||'idle_base';
+     s.clone={id:b.id,pose:poseOf(b,p),x:lerp(x+d*35,bx-d*39,q(6,9)),y:ground,facing:a.lockedFacing,mirrorBasis:a.lockedFacing,tint:'#29c8e3',opacity:f.index===28?1-q(28,29):Math.max(.15,q(6,8)),pixels:f.index===6||f.index===28};
+   }
+   if(k==='super_test_drive'&&f.index>=6&&f.index<=12){
+     const h=112;a.y=ground-h*(f.index===6?q(6,7):f.index<=8?1:f.index===9?1-q(9,10):0);a.grounded=a.y>=ground;
+     const cX=f.index<8?lerp(d>0?-105:width+105,bx-d*58,q(6,8)):lerp(bx-d*58,d>0?width+105:-105,q(8,12));
+     const bump=f.index>=9&&f.index<11?Math.sin(Math.PI*q(9,11))*9:0;
+     s.props.push(prop(s,f.index===6?'fx_car_arrive':f.index===10?'fx_car_brake':f.index===12?'fx_car_disappear':'fx_car_speed',cX,ground-bump,{behind:true}));
+     if(f.index>=8)b.x=clamp(bx+d*45*q(8,9),24,width-24);
+   }
+   for(const e of s.events){const elapsed=t-e.at;if(elapsed<0)continue;
+     if(e.prop_projectile&&e.flight_duration_ms&&elapsed<e.flight_duration_ms){const u=elapsed/e.flight_duration_ms,low=k==='super_can';s.props.push(prop(s,e.prop_projectile,lerp(a.x+d*27,bx,u),lerp(ground-(low?48:63),ground-(low?43:68),u)-Math.sin(Math.PI*u)*(low?7:13),{rotation:low?u*300:k==='super_drunken_master'?u*360:0}));}
+     if(e.steam_fx&&elapsed<e.steam_fx.total_ms){let n=0,r=elapsed;while(n<e.steam_fx.frames.length-1&&r>=e.steam_fx.durations_ms[n]){r-=e.steam_fx.durations_ms[n++]}s.props.push(prop(s,e.steam_fx.frames[n],bx-d*14,ground-(e.hit_region==='head'?68:e.hit_region==='low'?20:43)+6,{opacity:1-.35*elapsed/e.steam_fx.total_ms}));}
+     if(k==='super_drunken_master'&&e.event==='drunken_approach_start'&&t<starts[21])for(let n=0;n<6;n++){const age=t-starts[15]-n*280;if(age>=0&&age<550)s.props.push(prop(s,'fx_smoke_puff',lerp(x,melee,n/6)-d*15,ground-82-age*.015,{opacity:1-age/550,behind:true}));}
+     if(k==='super_mug'&&e.event==='glass_shatter_fx'&&elapsed<350&&a.manifest.animations.fx_glass_shatter)s.props.push(prop(s,C.clipFrame(a.manifest.animations.fx_glass_shatter,elapsed,false).pose,bx,ground-65));
+   }
+   while(s.next<s.events.length&&s.events[s.next].at<=t){const e=s.events[s.next++];let sound=e.sound_id;
+     if(k==='super_mug')sound=({prop_appear:'super.pu_fu.mug',pour_start:'super.pu_fu.mug',drink:'super.pu_fu.drink',cartoon_hit:'super.pu_fu.mug_hit',cartoon_final_hit_head:'super.pu_fu.mug_hit',glass_shatter_fx:'super.pu_fu.glass_break'})[e.event];
+     if(k==='super_chain')sound=({chain_removed:'super.sega.chain_rattle',chain_arc:'super.sega.chain_rattle',super_contact:'super.sega.chain_tension',down:'hit.knockdown',chain_reworn:'super.sega.chain_rattle'})[e.event];
+     if(sound)beep(sound);
+     if(e.damage){const damage=e.damage;b.hp=training&&b===actors[1]?100:Math.max(options.immortal?1:0,b.hp-damage);b.energy=clamp(b.energy+damage*.55,0,100);s.hits++;s.lastHit=e;s.finalHit=s.hits===s.events.filter(z=>z.damage).length;if(a===actors[0]){stats.damage+=damage;stats.combo=s.hits;stats.maxCombo=Math.max(stats.maxCombo,s.hits);stats.lastHit=clock;}}
+   }
+   if(k!=='super_chain'&&s.lastHit){if(s.finalHit&&t-s.lastHit.at>=100){relativeFall(b,d);b.x=clamp(b.x+d*(k==='super_test_drive'?0:15*progress(t,s.lastHit.at,s.lastHit.at+300)),24,width-24);}else if(t-s.lastHit.at<200){b.pose=poseOf(b,s.lastHit.hit_region==='low'?'hit_low':s.lastHit.hit_region==='head'||s.lastHit.hit_region==='high'?'hit_high':'hit_body');b.x=clamp(b.x+d*3,24,width-24);}}
+   if(t>=s.total){a.y=ground;a.grounded=true;set(a,'idle');b.tint=null;b.squash=1;b.y=ground;b.grounded=true;b.head=d>0?'right':'left';set(b,b.hp<=0?'grounded':'knockdown');if(b.hp<=0)endRound(a===actors[0]);special=null;}
+ }
+
  function tick(dt=STEP){if(finished)return;clock+=dt;
-  if(pair){let p=pair;p.t+=dt;p.sample=C.throwSample(p.plan,p.t);if(!p.impact&&p.t>=p.plan.duration*.69){p.impact=true;beep('attack.throw.impact');{p.b.hp=Math.max(options.immortal?1:0,p.b.hp-p.damage);p.a.energy=clamp(p.a.energy+18,0,100);if(p.a===actors[0]){stats.damage+=p.damage;stats.maxCombo=Math.max(1,stats.maxCombo)}}}
-   if(p.sample.done){Object.assign(p.a,{x:p.sample.finalAttacker.x,y:ground,facing:p.sample.finalAttacker.facing});Object.assign(p.b,{x:p.sample.finalDefender.x,y:ground,facing:p.sample.finalDefender.facing,head:p.sample.finalDefender.head||null});set(p.a,'idle');set(p.b,p.b.hp<=0?'grounded':'idle');if(p.b.hp<=0)endRound(p.a===actors[0]);pair=null;} }
-  else{ai(actors[1],actors[0]);updateActor(actors[0],actors[1],dt);if(!pair)updateActor(actors[1],actors[0],dt);}
+  if(special){specialTick(dt)}else if(pair){let p=pair;p.t+=dt;p.sample=C.throwSample(p.plan,p.t);if(!p.impact&&p.t>=p.plan.duration*.69){p.impact=true;beep('attack.throw.impact');{p.b.hp=Math.max(options.immortal?1:0,p.b.hp-p.damage);p.a.energy=clamp(p.a.energy+18,0,100);if(p.a===actors[0]){stats.damage+=p.damage;stats.maxCombo=Math.max(1,stats.maxCombo)}}}
+   if(p.sample.done){Object.assign(p.a,{x:p.sample.finalAttacker.x,y:ground,facing:p.sample.finalAttacker.facing});Object.assign(p.b,{x:p.sample.finalDefender.x,y:ground,facing:p.sample.finalDefender.facing,head:p.sample.finalDefender.head||null});set(p.a,'idle');set(p.b,p.b.hp<=0?'grounded':'get_up');if(p.b.hp<=0)endRound(p.a===actors[0]);pair=null;} }
+  else{ai(actors[0],actors[1]);ai(actors[1],actors[0]);updateActor(actors[0],actors[1],dt);if(!pair)updateActor(actors[1],actors[0],dt);}
   if(ending&&clock>=ending.at&&!pair&&actors.every(a=>!SUPER_MOVES.includes(a.clip))){finished=true;onEnd(ending.won)}
  }
  function advance(ms){if(options.paused)return;acc+=Math.min(250,Math.max(0,ms))*options.speed;while(acc+1e-8>=STEP){acc-=STEP;tick();if(finished)break}}
  function step(){tick();}
- function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing);op.x=clamp(width/2+d*22,24,width-24);who.x=clamp(width/2-d*22,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashUntil=clock+1400}return true}return start(who,move,true);}
- function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),pair:pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null,fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:actors.flatMap(a=>{const p=a.groundProps;if(!p||a.clip!=='super_can')return [];return Array.from({length:Math.min(p.count,1+Math.floor((clock-p.start)/p.interval))},(_,i)=>i).filter(i=>i>=p.picked).map(i=>({id:a.id,pose:'fx_beer_can',x:clamp(p.x+p.d*(22+i*12),10,width-10),y:ground-7}));}),stats:{...stats},options:{...options},finished}}
- return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>actors[0].energy=100,finishByTime:()=>{if(!ending)endRound(actors[0].hp>=actors[1].hp)},moves};
+ function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||special||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.velocity=op.velocity=0;who.grace=op.grace=0;who.y=op.y=ground;who.grounded=op.grounded=true;who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing);op.x=clamp(width/2+d*22,24,width-24);who.x=clamp(width/2-d*22,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashUntil=clock+1400}return true}return start(who,move,true);}
+ function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,tint:a.tint,squash:a.squash,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),special:special?{key:special.k,elapsed:special.t,duration:special.total,hits:special.hits,frame:C.clipFrame(special.clip,special.t,false).index}:null,clone:special?.clone||null,pair:special?.paired|| (pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null),fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:special?.props||[],stats:{...stats},options:{...options},finished}}
+ return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>actors[0].energy=100,finishByTime:()=>{if(!ending&&!special)endRound(actors[0].hp>=actors[1].hp)},moves};
 }
 g.DAO_COMBAT={create,moves,STEP};
 })(typeof window!=='undefined'?window:globalThis);
