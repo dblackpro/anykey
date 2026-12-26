@@ -425,25 +425,26 @@ function tournamentGrid(completed=false){
   else{colorRect(x+8,y+8,166,92,done?'#a7a9a3':'#d7d2c4');if(done){ctx.save();ctx.filter='grayscale(1)'}portrait(bracket()[i],x+40,y+7,105,92);if(done){ctx.restore();checkIcon(x+147,y+65,26)}else{accentFrame(x,y,182,108,false,true);hit(x,y,182,108,mapGo,'campaignCurrent');}}
  }
 }
-function showMap(){stageArt(2,0,.13);frame('panel',205,62,590,400);screenHeader(rivals?(language==='ru'?'ТУРНИР MAD':'MAD TOURNAMENT'):T('map'),rivals?{color:'#ff8276'}:{});identityCard(heroes[s.hero],'left',(s.camStep+1)+'/9');
+const reflectionTitle=()=>language==='ru'?'БУ ХОЙ':'BOO KHOY';
+function showMap(){stageArt(2,0,.13);frame('panel',205,62,590,400);screenHeader(rivals?(language==='ru'?'ТУРНИР '+reflectionTitle():reflectionTitle()+' TOURNAMENT'):T('map'),rivals?{color:'#ff8276'}:{});identityCard(heroes[s.hero],'left',(s.camStep+1)+'/9');
  tournamentGrid();
- frame('wide',205,410,590,52);label((s.camStep+1)+'/9 '+(rivals?'MAD ':'')+name(bracket()[s.camStep]),215,413,570,46);
+ frame('wide',205,410,590,52);label((s.camStep+1)+'/9 '+(rivals?reflectionTitle()+' ':'')+name(bracket()[s.camStep]),215,413,570,46);
  button(T('nextFight'),550,465,245,45,true,mapGo,'continue',false,{arrow:false});if(!rivals&&s.camStep===0)button(T('back'),205,480,190,30,false,back,'back',false,{arrow:false})
 }
 function streaks(x,y,w,h,c){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();for(let i=0;i<50;i++){let p=((i*91)%w),yy=y+((i*37)%h),l=40+(i*19)%120;ctx.fillStyle=i%4===0?c:'#091120';ctx.globalAlpha=.35+(i%5)*.11;ctx.beginPath();ctx.moveTo(x+p,yy);ctx.lineTo(x+p+l,yy-75);ctx.lineTo(x+p+l+14,yy-75);ctx.lineTo(x+p+7,yy+11);ctx.fill()}ctx.restore()}
 const VS_ENTER=1.64,VS_IMPACT=1.18,VS_HOLD=2;
 const vsImpact=()=>audio?.catalog?.['match.versus.rise']?.impact_seconds??VS_IMPACT;
 function matchupId(){if(foe().shadow)return 'name.'+heroes[s.hero].id;return 'matchup.'+heroes[s.hero].id+'--'+foe().id}
-function beginVS(){const id=matchupId();s.vs={id,clock:0,announced:false,phase:0,hold:0,cue:timedCue('match.versus.rise',VS_ENTER)};audio?.preload(foe().shadow?[id,'mad.'+foe().id]:[id]);}
+function beginVS(){const id=matchupId();s.vs={id,clock:0,announced:false,phase:0,hold:0,cue:timedCue('match.versus.rise',VS_ENTER)};audio?.preload(foe().shadow?[id,'boo-khoy.'+foe().id]:[id]);}
 function updateVS(dt){
  const v=s.vs;if(!v)return;if(v.cue?.started||v.phase!==0)v.clock+=dt;
  if(v.phase===0&&cueComplete(v.cue,dt)){v.announced=true;v.phase=1;v.cue=timedCue(v.id,foe().shadow?1.1:2.4);}
- else if(v.phase===1&&cueComplete(v.cue,dt)){if(foe().shadow&&!v.second){v.second=true;v.cue=timedCue('mad.'+foe().id,1.6)}else{v.phase=2;v.hold=0;}}
+ else if(v.phase===1&&cueComplete(v.cue,dt)){if(foe().shadow&&!v.second){v.second=true;v.cue=timedCue('boo-khoy.'+foe().id,1.6)}else{v.phase=2;v.hold=0;}}
  else if(v.phase===2){v.hold+=dt;if(v.hold+1e-8>=VS_HOLD){startLoading();}}
 }
-function showVS(){stageArt(s.arena,0,.18);ctx.save();ctx.translate(0,-32);frame('panel',10,151,980,238);const v=s.vs||{clock:0},t=Math.min(1,v.clock/vsImpact()),ease=1-Math.pow(1-t,3),off=(1-ease)*520;
- ctx.save();clipChamfer(22,159,956,221,14);colorRect(22,159,478,221,'#103a53');colorRect(500,159,478,221,'#5e1524');streaks(22,159,478,221,'#218ca8');streaks(500,159,478,221,'#c82b36');if(t<1){introDraw(heroes[s.hero],242-off,374,221,'right','dash',v.clock*1000,true);introDraw(foe(),758+off,374,221,'left','dash',v.clock*1000,true)}else{fighter(heroes[s.hero],242,380,221,'right',true);fighter(foe(),758,380,221,'left',true);}ctx.restore();
- if(v.announced||v.clock>=vsImpact()){frame('wide',205,389,285,46);label(name(heroes[s.hero]),211,391,273,42);frame('wide',510,389,285,46);label(name(foe()),516,391,273,42);if(foe().shadow){frame('wide',570,242,104,42);label('MAD',571,243,102,40,{color:'#ff6a62'})}frame('selected',455,236,90,54);label('VS',461,239,78,48,{color:'#ffd044'});}
+function showVS(){stageArt(s.arena,0,.18);ctx.save();ctx.translate(0,-32);frame('panel',10,151,980,238);const v=s.vs||{clock:0},t=Math.min(1,v.clock/vsImpact()),ease=1-Math.pow(1-t,3),off=(1-ease)*520,foeX=foe().shadow?817:758;
+ ctx.save();clipChamfer(22,159,956,221,14);colorRect(22,159,478,221,'#103a53');colorRect(500,159,478,221,'#5e1524');streaks(22,159,478,221,'#218ca8');streaks(500,159,478,221,'#c82b36');if(t<1){introDraw(heroes[s.hero],242-off,374,221,'right','dash',v.clock*1000,true);introDraw(foe(),foeX+off,374,221,'left','dash',v.clock*1000,true)}else{fighter(heroes[s.hero],242,380,221,'right',true);fighter(foe(),foeX,380,221,'left',true);}ctx.restore();
+ if(v.announced||v.clock>=vsImpact()){frame('wide',205,389,285,46);label(name(heroes[s.hero]),211,391,273,42);frame('wide',510,389,285,46);label(name(foe()),516,391,273,42);if(foe().shadow){frame('wide',554,242,190,42);label(reflectionTitle(),564,243,170,40,{color:'#ff6a62'})}frame('selected',455,236,90,54);label('VS',461,239,78,48,{color:'#ffd044'});}
  frame('wide',205,439,590,36);multiline(arenaName(),215,441,570,32,14);ctx.restore();titleSizeLogo();
  button(T('back'),400,480,200,30,false,back,'back',false,{arrow:false});}
 function segmentBar(x,y,w,h,p,color='#f4bf27',count=14,reverse=false){frame('wide',x,y,w,h);const pad=12,cell=(w-2*pad)/count;for(let i=0;i<count;i++){const active=reverse?i>=count-Math.round(count*p):i<Math.round(count*p),xx=x+pad+i*cell;ctx.fillStyle=active?color:'#273542';ctx.fillRect(Math.round(xx)+1,y+8,Math.max(1,Math.floor(cell)-3),h-16);if(active){ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(Math.round(xx)+2,y+9,Math.max(1,Math.floor(cell)-5),2)}}}
@@ -506,7 +507,8 @@ const showTouchControls=()=>!DEVELOPER||s.touchControls;
 function drawHUD(interactive=true){
  const training=s.mode==='training',opponent=training?dummy:foe();hudPortrait(heroes[s.hero],12*U,9*U,52*U);hudPortrait(opponent,576*U,9*U,52*U);
  if(DEVELOPER&&labEditFighters&&interactive&&battle&&!technicalOpen&&!labPickerRole){for(const [role,x] of [['hero',12*U],['enemy',576*U]]){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.strokeRect(x-2,9*U-2,52*U+4,52*U+4);hit(x,9*U,52*U,52*U,()=>openLabPicker(role),'lab-avatar-'+role);}}
- label(name(heroes[s.hero]),73*U,7*U,211*U,20*U,{align:'left'});label((opponent.shadow?'MAD ':'')+name(opponent),356*U,7*U,211*U,20*U,{align:'right'});
+ label(name(heroes[s.hero]),73*U,7*U,211*U,20*U,{align:'left'});label(name(opponent),356*U,7*U,211*U,20*U,{align:'right'});
+ if(opponent.shadow){const x=356*U,y=52*U,w=width(reflectionTitle())+16; colorRect(x,y,w,28,'rgba(24,7,12,.87)');label(reflectionTitle(),x+8,y,w-16,28,{color:'#ff8276'})}
  const live=battle?.snapshot();const bars=[[73*U,false,(live?.actors[0].energy??100)/100,(live?.actors[0].hp??100)/100]];if(!training)bars.push([356*U,true,(live?.actors[1].energy??100)/100,(live?.actors[1].hp??100)/100]);for(const [x,reverse,energy,hp] of bars){
   hudBar(x,28*U,211*U,13*U,hp,reverse,'#e7cb62','#e7c56e');hudBar(x,45*U,211*U,5*U,energy,reverse,'#61cbd5','#7094a1')
  }
@@ -598,7 +600,7 @@ function showDefeat(){
  resultShell(T('defeat'),false);label(language==='ru'?'Поверженные,\nно непокорённые.':'Defeated, but\nunbowed.',493,94,290,91,{color:'#ffc7ad'});button(language==='ru'?'РЕВАНШ':'REMATCH',493,207,290,58,s.defeatChoice===0,()=>defeatChoice(0),'retry',false,{arrow:false});button(T('exit'),493,282,290,58,s.defeatChoice===1,()=>defeatChoice(1),'exit',false,{arrow:false});
 }
 function showCampaignWin(){stageArt(2,s.arenaClock,.13);frame('panel',205,62,590,400);screenHeader(T('campaignWin'),{rule:'#d4ad50',color:'#ffde65'});frame('panel',12,104,181,222);frame('cardSelected',23,113,159,164);colorRect(31,121,143,148,'#102331');resultFighter(heroes[s.hero],102,267,150,true);accentFrame(23,113,159,164,false,true);label(rivals?'18/18':'9/9',12.5,280,180,44,{color:'#ffe6a0'});tournamentGrid(true);frame('wide',205,410,590,52);label(name(heroes[s.hero]),215,413,570,46,{color:'#ffe6a0'});button(T('credits'),550,465,245,45,true,()=>to('credits'),'main',false,{arrow:false});}
-const buildCounts=[509, 189, 261, 1622];
+const buildCounts=[509, 189, 261, 1624];
 function showCredits(){background('introBg');darken(.66);const en=language==='en';screenHeader(null);frame('panel',205,62,590,400);
  label(en?'Idea and development:':'Идея и разработка:',215,87,570,36);
  label(en?'Dmitry Chyorny':'Дмитрий Черный',215,130,570,36,{color:'#ffd660'});
