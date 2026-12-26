@@ -60,29 +60,52 @@
       padding: 0;
     }
     .pads li { min-width: 0; }
+    /* iPhone-style launcher: the square icon and its caption are independent. */
     .pad {
-      aspect-ratio: 1;
       display: grid;
-      grid-template-rows: 1fr minmax(25px, auto);
+      grid-template-rows: auto auto;
       justify-items: center;
-      align-items: center;
-      padding: 8px 4px 7px;
+      align-content: start;
+      gap: 7px;
+      padding: 0;
       width: 100%;
+      min-width: 0;
       color: var(--white);
       text-decoration: none;
+      text-align: center;
+      touch-action: manipulation;
+      overflow: visible;
+    }
+    .app-icon {
+      aspect-ratio: 1;
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      place-items: center;
+      width: 100%;
+      max-width: 88px;
+      min-width: 0;
+      padding: 10px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 22%;
       background: linear-gradient(155deg, #253247 0%, var(--pad) 65%, #1c2533 100%);
       box-shadow: inset 0 1px 0 #ffffff0e, 0 2px 4px #00000028;
-      text-align: center;
       transition: background .15s, border-color .15s, box-shadow .15s;
-      touch-action: manipulation;
       overflow: hidden;
     }
-    .pad .game-icon { width: 92%; max-width: 90px; max-height: 48px; object-fit: contain; image-rendering: pixelated; }
-    .pad svg {
-      width: clamp(24px, 7vw, 36px);
-      height: clamp(24px, 7vw, 36px);
+    .app-icon .game-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .app-icon svg {
+      width: 48%;
+      max-width: 39px;
+      height: auto;
+      aspect-ratio: 1;
       fill: none;
       stroke: currentColor;
       stroke-width: 1.6;
@@ -91,23 +114,30 @@
     }
     .label {
       display: block;
-      font-size: clamp(10px, 2.8vw, 13px);
-      line-height: 1.15;
-      font-weight: 550;
-      overflow-wrap: normal;
+      width: 100%;
       max-width: 100%;
+      min-width: 0;
+      font-size: clamp(11px, 2.8vw, 13px);
+      line-height: 1.25;
+      font-weight: 550;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      text-wrap: pretty;
     }
     @media (hover: hover) {
-      .pad:hover { border-color: #91a7c7; background: #2a384d; }
+      .pad:hover .app-icon { border-color: #91a7c7; background: #2a384d; }
     }
-    .pad:active { background: #304867; border-color: #91baff; box-shadow: inset 0 2px 6px #00000038; }
-    .pad:focus-visible { outline: 2px solid #91baff; outline-offset: 3px; }
+    .pad:active .app-icon { background: #304867; border-color: #91baff; box-shadow: inset 0 2px 6px #00000038; }
+    .pad:focus-visible { outline: none; }
+    .pad:focus-visible .app-icon { outline: 2px solid #91baff; outline-offset: 3px; }
     @media (max-width: 350px) {
       main { padding-inline: 12px; }
       .pads { gap: 7px; }
-      .pad { padding: 6px 3px 5px; border-radius: 10px; }
+      .app-icon { padding: 8px; }
+      .pad { gap: 6px; }
     }
-    @media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .app-icon { transition: none; } }
   </style>
 <!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
 <style id="anykey-typography">
@@ -237,34 +267,21 @@
       </span>
       <div><h1>Any-Key.[click!]</h1><p class="brand-caption">Мои инструменты</p></div>
     </header>
-    <!-- Новое приложение: добавьте li с относительной ссылкой на HTML-файл в нужную группу. -->
+    <!-- Новое приложение: добавьте li в нужную группу; внутри a.pad квадрат .app-icon и отдельная подпись .label. Порядок: marketing, music, games, creative. -->
     <section aria-labelledby="marketing">
       <h2 id="marketing">Маркетинг</h2>
       <ul class="pads">
         <li><a class="pad" href="./funmel.html" aria-label="Калькулятор воронки продаж">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M6 8h12"/></svg>
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M6 8h12"/></svg></span>
           <span class="label">Воронка</span>
         </a></li>
         <li><a class="pad" href="./utm.html" aria-label="Генератор UTM-меток">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2.2 2.2"/><path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2.2-2.2"/></svg>
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2.2 2.2"/><path d="M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2.2-2.2"/></svg></span>
           <span class="label">UTM-метки</span>
         </a></li>
         <li><a class="pad" href="./kartinki.html" aria-label="Картинки — оптимизация изображений для сайтов">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span>
           <span class="label">Картинки</span>
-        </a></li>
-      </ul>
-    </section>
-    <section aria-labelledby="creative">
-      <h2 id="creative">Творчество</h2>
-      <ul class="pads">
-        <li><a class="pad" href="./3dcalc.html" aria-label="Калькулятор и 3D-визуализатор объёмных букв">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8"/></svg>
-          <span class="label">3D-буквы</span>
-        </a></li>
-        <li><a class="pad" href="./makersmark.html" aria-label="Генератор штампов и клейм для глины">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V6a3 3 0 0 1 6 0v4l4 4v3H5v-3z"/><path d="M3 20h18M8 17h8"/></svg>
-          <span class="label">Клеймо</span>
         </a></li>
       </ul>
     </section>
@@ -272,11 +289,11 @@
       <h2 id="music">Музыка</h2>
       <ul class="pads">
         <li><a class="pad" href="./mini-loop.html" aria-label="MINI ∞ LOOP">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2.1-3.5-3.2-5-5.5-5A4.5 4.5 0 0 0 2 11.5 4.5 4.5 0 0 0 6.5 16c2.3 0 3.4-1.6 5.5-4s3.2-5 5.5-5A4.5 4.5 0 0 1 22 11.5a4.5 4.5 0 0 1-4.5 4.5c-2.3 0-3.4-1.5-5.5-4z"/></svg>
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2.1-3.5-3.2-5-5.5-5A4.5 4.5 0 0 0 2 11.5 4.5 4.5 0 0 0 6.5 16c2.3 0 3.4-1.6 5.5-4s3.2-5 5.5-5A4.5 4.5 0 0 1 22 11.5a4.5 4.5 0 0 1-4.5 4.5c-2.3 0-3.4-1.5-5.5-4z"/></svg></span>
           <span class="label">MINI LOOP</span>
         </a></li>
         <li><a class="pad" href="./tuner.html" aria-label="Any Key Tuner — музыкальный тюнер">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0v3H3zM12 16l4-6"/><path d="M6 13l1 .5M12 7v2M18 13l-1 .5"/><circle cx="12" cy="16" r="1"/></svg>
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0v3H3zM12 16l4-6"/><path d="M6 13l1 .5M12 7v2M18 13l-1 .5"/><circle cx="12" cy="16" r="1"/></svg></span>
           <span class="label">Тюнер</span>
         </a></li>
       </ul>
@@ -285,8 +302,21 @@
       <h2 id="games">Игры</h2>
       <ul class="pads">
         <li><a class="pad" href="./games/dao/" aria-label="ДАО-ПЕЗДЫН — пиксельный файтинг">
-          <img class="game-icon" src="./games/dao/icon.webp" alt="">
+          <span class="app-icon" aria-hidden="true"><img class="game-icon" src="./games/dao/icon.webp" alt=""></span>
           <span class="label">ДАО-ПЕЗДЫН</span>
+        </a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="creative">
+      <h2 id="creative">Творчество</h2>
+      <ul class="pads">
+        <li><a class="pad" href="./3dcalc.html" aria-label="Калькулятор и 3D-визуализатор объёмных букв">
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8"/></svg></span>
+          <span class="label">3D-буквы</span>
+        </a></li>
+        <li><a class="pad" href="./makersmark.html" aria-label="Генератор штампов и клейм для глины">
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V6a3 3 0 0 1 6 0v4l4 4v3H5v-3z"/><path d="M3 20h18M8 17h8"/></svg></span>
+          <span class="label">Клеймо</span>
         </a></li>
       </ul>
     </section>
