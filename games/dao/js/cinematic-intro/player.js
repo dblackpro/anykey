@@ -17,10 +17,10 @@ function createPlayer({canvas,startButton,skipButton,status,onFinish=()=>{},mode
  const blackStart=()=>timeline.shots.find(x=>x.kind==='black')?.start??timeline.titleStart-.4;
  function cleanup(){document.removeEventListener('visibilitychange',visibility);document.removeEventListener('dao:display-block',visibility);canvas.removeEventListener?.('click',canvasSound);}
  function finish(skipped){if(finished)return;finished=true;playing=false;cancelAnimationFrame(raf);audio.pause();cleanup();onFinish({skipped,mode,audio:usingAudio?audio:null});}
- function frame(now){if(!playing||finished||hiddenAt!==null)return;
+ function frame(){if(!playing||finished||hiddenAt!==null)return;const now=performance.now();
   // The actual cinematic concludes on pure black; the game title belongs to a different renderer.
   // Hold a visible black frame for 850 ms even if the device dropped frames.
-  const elapsed=usingAudio&&!audio.ended?audio.currentTime:(now-startedAt)/1000;
+  const elapsed=Math.max(0,usingAudio&&!audio.ended?audio.currentTime:visualTime());
   if(mode==='handoff'&&(blackSince!==null||elapsed>=blackStart())){
    if(blackSince===null){blackSince=now;audio.pause();const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);if(startButton)startButton.hidden=true;if(skipButton)skipButton.hidden=true;if(bar)bar.dataset.black='true';}
    if(now-blackSince>=850){finish(false);return;}raf=requestAnimationFrame(frame);return;
