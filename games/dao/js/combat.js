@@ -27,12 +27,14 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  let actors=[],pair=null,special=null,fx=null,acc=0,clock=0,ending=null,finished=false,stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9},rng=713;
  const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  const beep=id=>{if(id)sound(id)};const duration=clip=>clip.frames.reduce((t,f)=>t+f.duration_ms,0);
- const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0,velocity:0,grace:0,buffer:null,aiAt:0});
+ const make=(id,x,facing)=>({id,manifest:manifests[id],x,y:ground,facing,mirrorBasis:facing,hp:100,energy:0,clip:'idle',pose:'idle_base',t:0,held:{},pulse:{},lastDirection:{},dashUntil:0,dashDirection:null,contacts:0,attackHit:false,frame:-1,grounded:true,aiAt:0,aiHoldUntil:0,head:null,guard:false,sequence:[],lockedFacing:facing,rotation:0,velocity:0,grace:0,buffer:null,aiAt:0});
  function reset(){actors=[make(heroId,width*.34,'right'),make(enemyId,width*.665,'left')];pair=null;special=null;fx=null;rng=options.seed>>>0;acc=clock=0;ending=null;finished=false;stats={damage:0,combo:0,maxCombo:0,lastHit:-1e9};return snapshot()}
  reset();
  const set=(a,clip)=>{if(!a.manifest.animations[clip])return false;a.clip=clip;a.t=0;a.frame=-1;a.contacts=0;a.attackHit=false;a.guard=false;a.lockedFacing=a.facing;a.rotation=0;a.absolute=false;return true};
  const busy=a=>pair||special||a.hp<=0||jumpClips.has(a.clip)||ATTACKS[a.clip]||SUPER_MOVES.includes(a.clip)||['grab','throw','hit_high','hit_body','hit_low','hit_air','knockdown','grounded','get_up','dizzy','victory','defeat'].includes(a.clip);
  function held(a,k){return !!a.held[k]||(a.pulse[k]||0)>clock}
+ // A human sprint lasts as long as the second forward press is held. AI retains its timed bursts.
+ const running=a=>(a.dashDirection===a.facing&&held(a,a.facing))||a.dashUntil>clock;
  const other=a=>actors[1-actors.indexOf(a)];
  function body(a){const p=a.manifest.poses[a.pose],idle=a.manifest.poses.idle_base,down=['knockdown','grounded'].includes(a.clip);let h=down?24:a.clip.startsWith('crouch')||a.clip==='block_low'?53:Math.min(86,idle?.alpha_bounds?idle.anchor[1]-idle.alpha_bounds[1]:81);const w=down?56:clamp((idle?.alpha_bounds?idle.alpha_bounds[2]-idle.alpha_bounds[0]:42)*.77,29,44);return {x:a.x-w/2,y:a.y-h,w,h}}
  function hitBox(a,spec){const d=sign(a.lockedFacing)*(spec.rear?-1:1),top=spec.zone==='low'?a.y-29:spec.zone==='high'?a.y-80:a.y-60;return {x:d>0?a.x+4:a.x-spec.reach,y:top,w:spec.reach-4,h:spec.zone==='low'?29:32}}
@@ -61,7 +63,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(!set(a,k))return false;if(ATTACKS[k])beep(ATTACKS[k].whiff);return true
  }
  function action(a,k){
-  if(k==='left'||k==='right'){if(clock-(a.lastDirection[k]??-1e9)<260)a.dashUntil=clock+850;a.lastDirection[k]=clock;return;}
+  if(k==='left'||k==='right'){const forward=k===a.facing;if(forward&&clock-(a.lastDirection[k]??-1e9)<=350)a.dashDirection=k;else if(a.dashDirection!==k)a.dashDirection=null;a.lastDirection[k]=clock;return;}
   if(k==='down'){a.sequence.push({k:'down',t:clock});beep('move.crouch');return}
   if(k==='up'){if(!busy(a))startJump(a,held(a,'left')||held(a,'right')?'jump_long':'jump_takeoff');return}
   if(k==='C')return;
@@ -72,10 +74,10 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   const seq=a.sequence.filter(z=>clock-z.t<650).map(z=>z.k).join(',');
   if(k==='A')start(a,held(a,'down')?'crouch_punch':seq.endsWith('down,forward')?'uppercut':held(a,a.facing)?'strong_punch':'punch');
   if(k==='B'&&a.lastLongLand&&clock-a.lastLongLand<450&&held(a,a.facing==='right'?'left':'right')){start(a,'rear_kick_after_landing');return;}
-  if(k==='B')start(a,held(a,'down')?'sweep':held(a,a.facing)&&a.dashUntil>clock?'spin_kick':held(a,a.facing)?'high_kick':'kick');
+  if(k==='B')start(a,held(a,'down')?'sweep':held(a,a.facing)&&running(a)?'spin_kick':held(a,a.facing)?'high_kick':'kick');
  }
- function input(which,k,down=true,pulse=false){const a=actors[which];if(!a||training&&which===1)return;if(down){if((k==='left'||k==='right')&&k===a.facing)a.sequence.push({k:'forward',t:clock});if(pulse){a.pulse[k]=clock+(k==='left'||k==='right'||k==='C'||k==='down'?220:90);action(a,k)}else if(!a.held[k]){a.held[k]=true;action(a,k)}}else delete a.held[k];}
- function clear(){for(const a of actors){a.held={};a.pulse={};a.buffer=null;}}
+ function input(which,k,down=true,pulse=false){const a=actors[which];if(!a||training&&which===1)return;if(down){if((k==='left'||k==='right')&&k===a.facing)a.sequence.push({k:'forward',t:clock});if(pulse){a.pulse[k]=clock+(k==='left'||k==='right'||k==='C'||k==='down'?220:90);action(a,k)}else if(!a.held[k]){a.held[k]=true;action(a,k)}}else{delete a.held[k];if(a.dashDirection===k)a.dashDirection=null;}}
+ function clear(){for(const a of actors){a.held={};a.pulse={};a.buffer=null;a.dashDirection=null;a.dashUntil=0;a.lastDirection={};}}
  const fighterTraits=[
  [1.05,1.04,'punch'],[1.10,1.11,'throw'],[1.02,1.01,'strong_punch'],[1,1,'kick'],[1.10,1.08,'high_kick'],[.95,.96,'sweep'],[1,.99,'punch'],[.98,.96,'spin_kick'],[1.02,.99,'sweep'],
  [1,1,'punch'],[.98,.96,'kick'],[1.05,1.02,'strong_punch'],[1.02,.99,'sweep'],[.98,1.02,'high_kick'],[1.06,1.06,'throw'],[1.03,1.05,'punch'],[.96,.97,'kick'],[1.02,1.02,'strong_punch']];
@@ -102,12 +104,12 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
   if(training&&a===actors[1]){a.facing=face(a,b);a.mirrorBasis=a.facing;a.pose=C.clipFrame(m.animations.idle,a.t,true).pose;return}
   if(ending){a.held={};set(a,'idle');return}
   if(a.buffer){const q=a.buffer;a.buffer=null;if(q.until>=clock){action(a,q.k);if(busy(a))return}}a.absolute=false;a.facing=face(a,b);a.mirrorBasis=a.facing;
-  let next='idle',dir=held(a,'right')?1:held(a,'left')?-1:0;
+  let next='idle',dir=held(a,'right')?1:held(a,'left')?-1:0;if(a.dashDirection&&(!held(a,a.dashDirection)||a.dashDirection!==a.facing))a.dashDirection=null;
   if(held(a,'C'))next=held(a,'down')?'block_low':'block_high';
   else if(held(a,'down'))next='crouch_idle';
-  else if(dir){next=dir===sign(a.facing)?(a.dashUntil>clock?'dash':'walk_forward'):'walk_backward'}
+  else if(dir){next=dir===sign(a.facing)?(running(a)?'dash':'walk_forward'):'walk_backward'}
   if(c!==next){set(a,next);a.t=dt}
-  if(profile.locomotion[next]){const v=C.locomotionSample(profile,m,next,a.t,a.facing);const desired=clamp(a.x+v.speed*dt/1000,24,width-24);if(Math.abs(desired-b.x)>=31||!b.grounded||Math.abs(desired-b.x)>Math.abs(a.x-b.x)){a.x=desired;if(v.contact_count>a.contacts)beep('move.land.light')}a.contacts=v.contact_count;a.pose=v.pose}
+  if(profile.locomotion[next]){const v=C.locomotionSample(profile,m,next,a.t,a.facing);const desired=clamp(a.x+v.speed*dt/1000,24,width-24);if(Math.abs(desired-a.x)>1e-6&&(Math.abs(desired-b.x)>=31||!b.grounded||Math.abs(desired-b.x)>Math.abs(a.x-b.x))){a.x=desired;if(v.contact_count>a.contacts)beep('move.land.light');a.contacts=v.contact_count;a.pose=v.pose}else{set(a,'idle');a.pose=C.clipFrame(m.animations.idle,0,true).pose}}
   else a.pose=C.clipFrame(m.animations[next],a.t,true).pose;
  }
  // All choreography uses the approved frame/event data, not a generic hit loop.
@@ -196,7 +198,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
  }
  function advance(ms){if(options.paused)return;acc+=Math.min(250,Math.max(0,ms))*options.speed;while(acc+1e-8>=STEP){acc-=STEP;tick();if(finished)break}}
  function step(){tick();}
- function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||special||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.velocity=op.velocity=0;who.grace=op.grace=0;who.y=op.y=ground;who.grounded=op.grounded=true;who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing);op.x=clamp(width/2+d*22,24,width-24);who.x=clamp(width/2-d*22,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashUntil=clock+1400}return true}return start(who,move,true);}
+ function force(which,move){if(training&&which===1)return false;const a=actors[which],b=actors[1-which];if(!moves.includes(move)||!a.manifest.animations[move]&&!jumpClips.has(move)&&move!=='throw')return false; if(pair||special||finished||ending)reset();const who=actors[which],op=actors[1-which];clear();set(who,'idle');set(op,'idle');who.velocity=op.velocity=0;who.grace=op.grace=0;who.y=op.y=ground;who.grounded=op.grounded=true;who.facing=face(who,op);if(move==='throw'||ATTACKS[move]||SUPER_MOVES.includes(move)){const d=sign(who.facing);op.x=clamp(width/2+d*22,24,width-24);who.x=clamp(width/2-d*22,24,width-24)}if(['walk_forward','walk_backward','dash','crouch_idle','block_high','block_low'].includes(move)){if(move==='crouch_idle')who.pulse.down=clock+1600;else if(move.startsWith('block')){who.pulse.C=clock+1600;if(move==='block_low')who.pulse.down=clock+1600}else{who.pulse[move==='walk_backward'?(who.facing==='right'?'left':'right'):who.facing]=clock+1400;if(move==='dash')who.dashDirection=who.facing}return true}return start(who,move,true);}
  function snapshot(){return {clock,training,actors:actors.map(a=>({id:a.id,x:a.x,y:a.y,pose:a.pose,facing:a.facing,mirrorBasis:a.mirrorBasis,absolute:a.absolute,rotation:a.rotation,tint:a.tint,squash:a.squash,hp:a.hp,energy:a.energy,clip:a.clip,t:a.t,grounded:a.grounded,body:body(a),hitbox:ATTACKS[a.clip]&&!a.attackHit?hitBox(a,ATTACKS[a.clip]):null})),special:special?{key:special.k,elapsed:special.t,duration:special.total,hits:special.hits,frame:C.clipFrame(special.clip,special.t,false).index}:null,clone:special?.clone||null,pair:special?.paired|| (pair?{...pair.sample,attackerId:pair.a.id,defenderId:pair.b.id}:null),fx:fx&&clock-fx.t<(fx.duration||450)?{id:fx.actor.id,x:fx.travel?fx.fromX+(fx.x-fx.fromX)*Math.min(1,(clock-fx.t)/fx.duration):fx.x,y:fx.travel?fx.fromY+(fx.y-fx.fromY)*Math.min(1,(clock-fx.t)/fx.duration):fx.y,pose:fx.pose||C.clipFrame(fx.actor.manifest.animations[fx.clip||'fx_glass_shatter'],clock-fx.t,false).pose}:null,props:special?.props||[],stats:{...stats},options:{...options},finished}}
  return {reset,input,clear,advance,step,force,snapshot,options,fill:()=>actors[0].energy=100,finishByTime:()=>{if(!ending&&!special)endRound(actors[0].hp>=actors[1].hp)},moves};
 }
