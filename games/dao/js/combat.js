@@ -171,7 +171,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      for(let i=0;i<6;i++){
        const appeared=starts[1]+i*55;
        if(t>=appeared&&(!picked[i]||t<picked[i].at+145)){
-         const u=picked[i]?progress(t,picked[i].at,picked[i].at+145):0,xx=clamp(x+d*(19+(i%3)*7),8,width-8),yy=ground-5-Math.floor(i/3)*8;
+         const u=picked[i]?progress(t,picked[i].at,picked[i].at+145):0,packX=clamp(x+d*21,d>0?8:36,d>0?width-36:width-8),xx=packX+d*(i%3)*14,yy=ground-12-Math.floor(i/3)*24;
          s.props.push(prop(s,'beer_can',lerp(xx,x+d*25,u),lerp(yy,ground-36,u),{behind:false}));
        }
        if(t>=appeared&&!(s.cansPlayed||[]).includes(i)){(s.cansPlayed??=[]).push(i);beep('super.fao.can_appear');}
@@ -179,12 +179,29 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      if(f.index>=28&&f.index<=31)a.x=x+d*(f.index%2?3:-3);
      if(f.index>=33){approach(33,46);for(const [i,j,height] of [[38,42,18],[42,45,38],[45,46,70]])if(f.index>=i&&f.index<j)a.y=ground-height*Math.sin(Math.PI*q(i,j));if(f.index>=46){a.x=lerp(melee,x,q(46,48));b.squash=f.index===46?.48:1;}}
    }
-   if(k==='super_football'){
-     const ball=(xx,yy)=>s.props.push(prop(s,'football',xx,yy));
-     if(f.index===3)ball(x+d*21,lerp(ground-52,ground-8,q(3,4)));
-     if([4,9,14,15,16].includes(f.index)){const begin=f.index===4?4:f.index===9?9:14,end=f.index===4?5:f.index===9?10:17;ball(x+d*23,lerp(ground-8,ground-60,q(begin,end)));}
-     for(const i of [6,11,18])if(f.index===i)ball(lerp(x+d*21,bx-d*10,q(i,i+1)),lerp(ground-18,ground-64,q(i,i+1))-9*Math.sin(Math.PI*q(i,i+1)));
-     for(const i of [8,13])if(f.index===i)ball(lerp(bx,x+d*22,q(i,i+1)),lerp(ground-65,ground-8,q(i,i+1))-12*Math.sin(Math.PI*q(i,i+1)));
+   if(k==='super_football'&&f.index>=1){
+     // The football is one independently rendered object for the entire trick.
+     // Each arc starts exactly where the previous arc ends, including contact.
+     const reach=Math.abs(bx-x),handX=x+d*Math.min(26,reach*.32),dropX=x+d*Math.min(21,reach*.27),kickX=x+d*Math.min(37,reach*.42);
+     const idle=b.manifest.poses.idle_base,headHeight=clamp(idle.anchor[1]-idle.alpha_bounds[1]-10,54,78);
+     const hand=[handX,ground-69],lower=[dropX,ground-42],floor=[dropX,ground-8],kick=[kickX,ground-64],head=[bx-d*8,ground-headHeight];
+     const landing=[clamp(bx+d*32,8,width-8),ground-8],exit=[d>0?width+9:-9,ground-8];
+     let ball=hand;
+     const arc=(i,j,from,to,bend=0)=>{const u=q(i,j);return [lerp(from[0],to[0],u),lerp(from[1],to[1],u)+Math.sin(Math.PI*u)*bend];};
+     if(f.index===1)ball=arc(1,2,hand,lower);
+     else if(f.index===2)ball=lower;
+     else if(f.index===3)ball=arc(3,4,lower,floor);
+     else if(f.index===4)ball=arc(4,5,floor,kick);
+     else if(f.index<=6)ball=arc(5,7,kick,head,-10);
+     else if(f.index<=8)ball=arc(7,9,head,floor,17);
+     else if(f.index===9)ball=arc(9,10,floor,kick);
+     else if(f.index<=11)ball=arc(10,12,kick,head,-10);
+     else if(f.index<=13)ball=arc(12,14,head,floor,17);
+     else if(f.index<=16)ball=arc(14,17,floor,kick,-12);
+     else if(f.index<=18)ball=arc(17,19,kick,head,-14);
+     else if(f.index===19)ball=arc(19,20,head,landing,9);
+     else {const u=progress(t,starts[20],s.total);ball=[lerp(landing[0],exit[0],u),landing[1]];}
+     s.props.push(prop(s,'football',ball[0],ball[1]));
    }
    if(k==='super_chain'){
      // Pair the approved individual Sega poses with the real opposing fighter.
@@ -221,7 +238,7 @@ function create({manifests,profile,paired,heroId='01-pu-fu',enemyId='16-mu-dak',
      if(f.index>=8)b.x=clamp(bx+d*45*q(8,9),24,width-24);
    }
    for(const e of s.events){const elapsed=t-e.at;if(elapsed<0)continue;
-     if(e.prop_projectile&&e.flight_duration_ms&&elapsed<e.flight_duration_ms){const u=elapsed/e.flight_duration_ms,low=k==='super_can';s.props.push(prop(s,e.prop_projectile,lerp(a.x+d*27,bx,u),lerp(ground-(low?48:63),ground-(low?43:68),u)-Math.sin(Math.PI*u)*(low?7:13),{rotation:low?u*300:k==='super_drunken_master'?u*360:0}));}
+     if(k!=='super_football'&&e.prop_projectile&&e.flight_duration_ms&&elapsed<e.flight_duration_ms){const u=elapsed/e.flight_duration_ms,low=k==='super_can';s.props.push(prop(s,e.prop_projectile,lerp(a.x+d*27,bx,u),lerp(ground-(low?48:63),ground-(low?43:68),u)-Math.sin(Math.PI*u)*(low?7:13),{rotation:low?u*300:k==='super_drunken_master'?u*360:0}));}
      if(e.steam_fx&&elapsed<e.steam_fx.total_ms){let n=0,r=elapsed;while(n<e.steam_fx.frames.length-1&&r>=e.steam_fx.durations_ms[n]){r-=e.steam_fx.durations_ms[n++]}s.props.push(prop(s,e.steam_fx.frames[n],bx-d*14,ground-(e.hit_region==='head'?68:e.hit_region==='low'?20:43)+6,{opacity:1-.35*elapsed/e.steam_fx.total_ms}));}
 
      if(k==='super_mug'&&e.event==='glass_shatter_fx'&&elapsed<350&&a.manifest.animations.fx_glass_shatter)s.props.push(prop(s,C.clipFrame(a.manifest.animations.fx_glass_shatter,elapsed,false).pose,bx,ground-65));
