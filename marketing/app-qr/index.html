@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ru" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR-кодер — Any-Key.[click!]</title>
+    <meta name="description" content="Бесплатный генератор QR-кодов для ссылок, контактов, Wi-Fi, текста и UTM-меток.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            bgLight: '#F5F5F7',
+                            cardLight: '#FFFFFF',
+                            borderLight: '#E5E5EA',
+                            bgDark: '#0D0D0E',
+                            cardDark: '#1C1C1E',
+                            borderDark: '#2C2C2E',
+                            accent: '#0071E3',
+                            accentDark: '#2997FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Библиотека генерации QR-кодов с поддержкой UTF-8 (кириллицы) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Скрытие полосы прокрутки для горизонтального меню вкладок */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Плавное появление уведомлений */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            to { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
+        }
+        .toast-enter {
+            animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: toastOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Стилизация color picker */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+        }
+        .dark input[type="color"]::-webkit-color-swatch {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        /* Скрытие дефолтного стрелочного маркера details */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] .chevron-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-apple-bgLight text-zinc-900 dark:bg-apple-bgDark dark:text-zinc-100 min-h-screen flex flex-col">
+
+    <!-- Верхняя панель -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-apple-bgLight/80 dark:bg-apple-bgDark/80 border-b border-apple-borderLight/80 dark:border-apple-borderDark/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M20 14h1v1"></path>
+                        <path d="M20 20h1v1"></path>
+                        <path d="M14 20h3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-semibold tracking-tight leading-tight">QR-кодер</h1>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight hidden sm:block">Any-Key.[click!] · Генератор QR-кодов</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Кнопка очистки текущей формы -->
+                <button id="clearFormBtn" type="button" title="Очистить поля" class="p-2 rounded-xl text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/80 transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                    </svg>
+                </button>
+                <!-- Переключатель темы -->
+                <button id="themeToggle" type="button" aria-label="Переключить тему" class="p-2 rounded-xl text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-800/80 transition-colors">
+                    <!-- Иконка Луны (для светлой темы) -->
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                    <!-- Иконка Солнца (для темной темы) -->
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="ym-hide-content ym-disable-keys flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Панель выбора типа QR-кода -->
+        <div class="mb-6">
+            <div role="tablist" aria-label="Тип QR-кода" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 bg-zinc-200/70 dark:bg-zinc-900/90 border border-apple-borderLight/60 dark:border-apple-borderDark rounded-2xl w-full sm:w-fit">
+                <button type="button" data-tab="url" class="tab-btn active-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    <span>Ссылка</span>
+                </button>
+                <button type="button" data-tab="utm" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path><path d="M7 7h.01"></path></svg>
+                    <span>UTM-ссылка</span>
+                </button>
+                <button type="button" data-tab="vcard" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><circle cx="8" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h4"></path></svg>
+                    <span>Визитка</span>
+                </button>
+                <button type="button" data-tab="geo" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <span>Адрес / Карта</span>
+                </button>
+                <button type="button" data-tab="wifi" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" x2="12.01" y1="20" y2="20"></line></svg>
+                    <span>Wi-Fi</span>
+                </button>
+                <button type="button" data-tab="text" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6.1H3"></path><path d="M21 12.1H3"></path><path d="M15.1 18H3"></path></svg>
+                    <span>Текст</span>
+                </button>
+                <button type="button" data-tab="contact" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                    <span>Email / Тел / SMS</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Двуколоночная сетка -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- ЛЕВАЯ КОЛОНКА: Форма ввода и настройки -->
+            <div class="lg:col-span-7 space-y-5">
+                <!-- Карточка формы -->
+                <section class="bg-apple-cardLight dark:bg-apple-cardDark border border-apple-borderLight dark:border-apple-borderDark rounded-3xl p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none transition-colors">
+                    
+                    <!-- 1. Ссылка (URL) -->
+                    <div id="panel-url" class="tab-panel space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Обычная ссылка</h2>
+                            <span class="text-xs font-medium text-zinc-400">URL</span>
+                        </div>
+                        <div>
+                            <label for="url-input" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Адрес сайта</label>
+                            <input type="text" id="url-input" placeholder="example.com или https://example.com" class="form-input w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            <p id="url-hint" class="mt-2 text-xs text-zinc-400">Если протокол не указан, автоматически добавится <code class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">https://</code></p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Ссылка с UTM -->
+                    <div id="panel-utm" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Ссылка с UTM-метками</h2>
+                            <span class="text-xs font-medium text-zinc-400">Аналитика</span>
+                        </div>
+                        <div>
+                            <label for="utm-url" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Базовый URL <span class="text-rose-500">*</span></label>
+                            <input type="text" id="utm-url" placeholder="https://example.com/promo" class="form-input w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="utm-source" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Источник (utm_source)</label>
+                                <input type="text" id="utm-source" placeholder="telegram, qr, flyer" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="utm-medium" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Канал (utm_medium)</label>
+                                <input type="text" id="utm-medium" placeholder="offline, cpc, banner" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="utm-campaign" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Кампания (utm_campaign)</label>
+                                <input type="text" id="utm-campaign" placeholder="spring_sale_2027" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="utm-term" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Ключевое слово (utm_term)</label>
+                                <input type="text" id="utm-term" placeholder="необязательно" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="utm-content" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Содержание / объявление (utm_content)</label>
+                            <input type="text" id="utm-content" placeholder="table_tent_01" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                        </div>
+                        <!-- Предпросмотр собранного URL -->
+                        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">Итоговая ссылка</div>
+                            <p id="utm-preview" class="text-xs font-mono break-all text-zinc-600 dark:text-zinc-300 leading-relaxed">Введите базовый URL для сборки ссылки...</p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Визитка (vCard) -->
+                    <div id="panel-vcard" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Визитная карточка</h2>
+                            <span class="text-xs font-medium text-zinc-400">vCard 3.0</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="vc-first" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Имя</label>
+                                <input type="text" id="vc-first" placeholder="Иван" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="vc-last" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Фамилия</label>
+                                <input type="text" id="vc-last" placeholder="Петров" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="vc-phone" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Телефон</label>
+                                <input type="tel" id="vc-phone" placeholder="+7 999 123-45-67" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="vc-email" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Email</label>
+                                <input type="email" id="vc-email" placeholder="ivan@company.ru" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="vc-org" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Компания</label>
+                                <input type="text" id="vc-org" placeholder="Студия Дизайна" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="vc-title" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Должность</label>
+                                <input type="text" id="vc-title" placeholder="Арт-директор" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="vc-url" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Сайт</label>
+                            <input type="text" id="vc-url" placeholder="https://company.ru" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                        </div>
+                        <div>
+                            <label for="vc-address" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Адрес</label>
+                            <input type="text" id="vc-address" placeholder="г. Москва, ул. Тверская, д. 1" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                        </div>
+                    </div>
+
+                    <!-- 4. Адрес / Карта -->
+                    <div id="panel-geo" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Адрес и координаты</h2>
+                            <span class="text-xs font-medium text-zinc-400">Карты</span>
+                        </div>
+                        <!-- Переключатель режима ввода -->
+                        <div class="grid grid-cols-2 gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl">
+                            <button type="button" data-geo-mode="address" class="geo-mode-btn py-2 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all">По адресу</button>
+                            <button type="button" data-geo-mode="coords" class="geo-mode-btn py-2 text-xs font-medium rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">По координатам</button>
+                        </div>
+
+                        <div id="geo-address-fields" class="space-y-3.5">
+                            <div>
+                                <label for="geo-street" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Улица, дом</label>
+                                <input type="text" id="geo-street" placeholder="Невский проспект, 28" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="geo-city" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Город</label>
+                                    <input type="text" id="geo-city" placeholder="Санкт-Петербург" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                                </div>
+                                <div>
+                                    <label for="geo-zip" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Индекс</label>
+                                    <input type="text" id="geo-zip" placeholder="191186" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="geo-coords-fields" class="hidden grid grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="geo-lat" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Широта (lat)</label>
+                                <input type="text" id="geo-lat" placeholder="55.7558" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="geo-lng" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Долгота (lng)</label>
+                                <input type="text" id="geo-lng" placeholder="37.6173" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Формат ссылки</label>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                    <input type="radio" name="geo-format" value="google" checked class="accent-apple-accent w-4 h-4">
+                                    <span>Google Maps</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                    <input type="radio" name="geo-format" value="geo" class="accent-apple-accent w-4 h-4">
+                                    <span>Нативный <code class="text-xs text-zinc-500">geo:</code></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Wi-Fi -->
+                    <div id="panel-wifi" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Подключение к Wi-Fi</h2>
+                            <span class="text-xs font-medium text-zinc-400">Сеть</span>
+                        </div>
+                        <div>
+                            <label for="wifi-ssid" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Название сети (SSID) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="wifi-ssid" placeholder="MyHomeWiFi" class="form-input w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="wifi-enc" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Тип шифрования</label>
+                                <select id="wifi-enc" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                                    <option value="WPA">WPA / WPA2 / WPA3</option>
+                                    <option value="WEP">WEP</option>
+                                    <option value="nopass">Без пароля</option>
+                                </select>
+                            </div>
+                            <div id="wifi-pass-wrap">
+                                <label for="wifi-pass" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Пароль</label>
+                                <input type="text" id="wifi-pass" placeholder="••••••••" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center gap-2.5 text-sm text-zinc-600 dark:text-zinc-300 cursor-pointer pt-1">
+                            <input type="checkbox" id="wifi-hidden" class="w-4 h-4 rounded accent-apple-accent">
+                            <span>Скрытая сеть (не отображается в списке)</span>
+                        </label>
+                    </div>
+
+                    <!-- 6. Текст -->
+                    <div id="panel-text" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Произвольный текст</h2>
+                            <span id="text-counter" class="text-xs font-medium text-zinc-400">0 симв.</span>
+                        </div>
+                        <div>
+                            <label for="text-input" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Сообщение или заметка</label>
+                            <textarea id="text-input" rows="4" placeholder="Введите любой текст, промокод или сообщение..." class="form-input w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all resize-y"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 7. Email / Телефон / SMS -->
+                    <div id="panel-contact" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Быстрый контакт</h2>
+                            <span class="text-xs font-medium text-zinc-400">Действие</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl">
+                            <button type="button" data-contact-mode="email" class="contact-mode-btn py-2 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all">Email</button>
+                            <button type="button" data-contact-mode="tel" class="contact-mode-btn py-2 text-xs font-medium rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Телефон</button>
+                            <button type="button" data-contact-mode="sms" class="contact-mode-btn py-2 text-xs font-medium rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">SMS</button>
+                        </div>
+
+                        <!-- Email поля -->
+                        <div id="contact-email-fields" class="space-y-3.5">
+                            <div>
+                                <label for="em-to" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Кому (Email)</label>
+                                <input type="email" id="em-to" placeholder="hello@example.com" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="em-subject" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Тема письма</label>
+                                <input type="text" id="em-subject" placeholder="Вопрос по заказу" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="em-body" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Текст письма</label>
+                                <textarea id="em-body" rows="2" placeholder="Здравствуйте!" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Телефон поля -->
+                        <div id="contact-tel-fields" class="hidden space-y-3.5">
+                            <div>
+                                <label for="tel-number" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Номер телефона</label>
+                                <input type="tel" id="tel-number" placeholder="+7 999 000-00-00" class="form-input w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                        </div>
+
+                        <!-- SMS поля -->
+                        <div id="contact-sms-fields" class="hidden space-y-3.5">
+                            <div>
+                                <label for="sms-number" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Номер телефона</label>
+                                <input type="tel" id="sms-number" placeholder="+7 999 000-00-00" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all">
+                            </div>
+                            <div>
+                                <label for="sms-body" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Текст сообщения</label>
+                                <textarea id="sms-body" rows="2" placeholder="Перезвоните мне, пожалуйста" class="form-input w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40 focus:border-apple-accent transition-all resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Настройки внешнего вида (свернутый блок) -->
+                <details class="group bg-apple-cardLight dark:bg-apple-cardDark border border-apple-borderLight dark:border-apple-borderDark rounded-3xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none transition-colors">
+                    <summary class="flex items-center justify-between px-5 sm:px-7 py-4 cursor-pointer select-none hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-4 h-4 text-zinc-500 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                            <span class="text-sm font-semibold">Внешний вид и параметры</span>
+                        </div>
+                        <svg class="chevron-icon w-4 h-4 text-zinc-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </summary>
+
+                    <div class="px-5 sm:px-7 pb-6 pt-2 border-t border-apple-borderLight/60 dark:border-apple-borderDark/60 space-y-5">
+                        <!-- Цвета и палитры -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Цвет кода</label>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="color" id="qr-fg" value="#111111" class="w-10 h-10 shrink-0">
+                                    <input type="text" id="qr-fg-hex" value="#111111" maxlength="7" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Цвет фона</label>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="color" id="qr-bg" value="#FFFFFF" class="w-10 h-10 shrink-0">
+                                    <input type="text" id="qr-bg-hex" value="#FFFFFF" maxlength="7" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Быстрые палитры -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Быстрые палитры</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-fg="#111111" data-bg="#FFFFFF" class="palette-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#111111] border border-zinc-300"></span>Классика
+                                </button>
+                                <button type="button" data-fg="#0071E3" data-bg="#F4F9FF" class="palette-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#0071E3]"></span>Океан
+                                </button>
+                                <button type="button" data-fg="#1E3A2F" data-bg="#F5F8F6" class="palette-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1E3A2F]"></span>Лес
+                                </button>
+                                <button type="button" data-fg="#4A3F35" data-bg="#FAF7F2" class="palette-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#4A3F35]"></span>Сканди
+                                </button>
+                                <button type="button" data-fg="#FFFFFF" data-bg="#111113" class="palette-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-white border border-zinc-400"></span>Инверсия
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Размер и уровень коррекции ошибок -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="qr-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Размер при скачивании</label>
+                                <select id="qr-size" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                    <option value="256">256 × 256 px (малый)</option>
+                                    <option value="512" selected>512 × 512 px (стандарт)</option>
+                                    <option value="1024">1024 × 1024 px (высокий)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="qr-ec" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Коррекция ошибок</label>
+                                <select id="qr-ec" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                    <option value="L">L — Низкий (7%)</option>
+                                    <option value="M" selected>M — Средний (15%)</option>
+                                    <option value="Q">Q — Высокий (25%)</option>
+                                    <option value="H">H — Максимальный (30%)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- ПРАВАЯ КОЛОНКА: Закрепленный предпросмотр QR-кода -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <section class="bg-apple-cardLight dark:bg-apple-cardDark border border-apple-borderLight dark:border-apple-borderDark rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none flex flex-col items-center transition-colors">
+                    
+                    <!-- Контейнер с QR-кодом или заглушкой -->
+                    <div id="qr-preview-box" class="w-full aspect-square max-w-[300px] rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 flex items-center justify-center p-4 overflow-hidden transition-all">
+                        <!-- Заглушка (когда пусто) -->
+                        <div id="qr-placeholder" class="text-center px-4">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                    <path d="M14 14h3v3h-3z"></path>
+                                    <path d="M19 19h2v2"></path>
+                                </svg>
+                            </div>
+                            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Введите данные</p>
+                            <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">QR-код появится автоматически</p>
+                        </div>
+
+                        <!-- Canvas для рендера QR-кода -->
+                        <canvas id="qr-canvas" class="hidden w-full h-full object-contain rounded-xl"></canvas>
+                    </div>
+
+                    <!-- Информация о кодируемых данных -->
+                    <div class="w-full mt-4 flex items-center justify-between text-xs text-zinc-400 dark:text-zinc-500 px-1">
+                        <span id="qr-status-label">Ожидание ввода</span>
+                        <span id="qr-size-label">512×512 · M</span>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="w-full mt-5 space-y-2.5">
+                        <button id="downloadBtn" type="button" disabled class="w-full py-3 px-4 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                            <span>Скачать PNG</span>
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="copyImgBtn" type="button" disabled class="py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                                <span>Копировать QR</span>
+                            </button>
+                            <button id="copyTextBtn" type="button" disabled class="py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect></svg>
+                                <span>Копировать данные</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+        <a href="../../" class="inline-flex items-center gap-2 min-h-[44px] px-3 font-semibold text-zinc-800 dark:text-zinc-200 hover:text-apple-accent dark:hover:text-apple-accentDark" aria-label="Any Key — все приложения">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            ← Все приложения
+        </a>
+        <p>© 2026 Any-Key.[click!] · <a href="../../" class="hover:underline">any-key.click</a></p>
+    </footer>
+
+    <!-- Контейнер для уведомлений (Toast) -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <script>
+        // Включаем поддержку UTF-8 (кириллицы) в qrcode-generator
+        if (typeof qrcode !== 'undefined') {
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        }
+
+        // Состояние приложения
+        const state = {
+            activeTab: 'url',
+            geoMode: 'address',
+            contactMode: 'email',
+            currentPayload: '',
+            fgColor: '#111111',
+            bgColor: '#FFFFFF',
+            size: 512,
+            ecLevel: 'M'
+        };
+
+        // Элементы DOM
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        const canvas = document.getElementById('qr-canvas');
+        const placeholder = document.getElementById('qr-placeholder');
+        const previewBox = document.getElementById('qr-preview-box');
+        const statusLabel = document.getElementById('qr-status-label');
+        const sizeLabel = document.getElementById('qr-size-label');
+
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyImgBtn = document.getElementById('copyImgBtn');
+        const copyTextBtn = document.getElementById('copyTextBtn');
+
+        // Переключение темы (с сохранением в localStorage)
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlEl = document.documentElement;
+
+        function initTheme() {
+            const saved = localStorage.getItem('qr-coder-theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+                htmlEl.classList.remove('light');
+            } else {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+            }
+        }
+        initTheme();
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = htmlEl.classList.toggle('dark');
+            htmlEl.classList.toggle('light', !isDark);
+            localStorage.setItem('qr-coder-theme', isDark ? 'dark' : 'light');
+        });
+
+        // Стили активной вкладки
+        function updateTabStyles() {
+            tabButtons.forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                if (isActive) {
+                    btn.className = 'tab-btn active-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+                }
+            });
+            tabPanels.forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `panel-${state.activeTab}`);
+            });
+        }
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.activeTab = btn.dataset.tab;
+                updateTabStyles();
+                updateQR();
+            });
+        });
+
+        // Переключатели подрежимов (Адрес/Координаты)
+        document.querySelectorAll('.geo-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.geoMode = btn.dataset.geoMode;
+                document.querySelectorAll('.geo-mode-btn').forEach(b => {
+                    const active = b.dataset.geoMode === state.geoMode;
+                    b.className = active
+                        ? 'geo-mode-btn py-2 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all'
+                        : 'geo-mode-btn py-2 text-xs font-medium rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+                });
+                document.getElementById('geo-address-fields').classList.toggle('hidden', state.geoMode !== 'address');
+                document.getElementById('geo-coords-fields').classList.toggle('hidden', state.geoMode !== 'coords');
+                updateQR();
+            });
+        });
+
+        // Переключатели подрежимов (Email / Тел / SMS)
+        document.querySelectorAll('.contact-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.contactMode = btn.dataset.contactMode;
+                document.querySelectorAll('.contact-mode-btn').forEach(b => {
+                    const active = b.dataset.contactMode === state.contactMode;
+                    b.className = active
+                        ? 'contact-mode-btn py-2 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all'
+                        : 'contact-mode-btn py-2 text-xs font-medium rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+                });
+                document.getElementById('contact-email-fields').classList.toggle('hidden', state.contactMode !== 'email');
+                document.getElementById('contact-tel-fields').classList.toggle('hidden', state.contactMode !== 'tel');
+                document.getElementById('contact-sms-fields').classList.toggle('hidden', state.contactMode !== 'sms');
+                updateQR();
+            });
+        });
+
+        // Скрытие поля пароля для Wi-Fi без пароля
+        const wifiEncSelect = document.getElementById('wifi-enc');
+        const wifiPassWrap = document.getElementById('wifi-pass-wrap');
+        wifiEncSelect.addEventListener('change', () => {
+            wifiPassWrap.style.opacity = wifiEncSelect.value === 'nopass' ? '0.4' : '1';
+            document.getElementById('wifi-pass').disabled = wifiEncSelect.value === 'nopass';
+            updateQR();
+        });
+
+        // Нормализация URL (автодобавление https://)
+        function normalizeUrl(raw) {
+            const trimmed = raw.trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        // Экранирование спецсимволов для Wi-Fi формата
+        function escapeWifi(str) {
+            return str.replace(/([\\;,:"])/g, '\\$1');
+        }
+
+        // Сборка полезной нагрузки (payload) по активной вкладке
+        function buildPayload() {
+            switch (state.activeTab) {
+                case 'url': {
+                    return normalizeUrl(document.getElementById('url-input').value);
+                }
+                case 'utm': {
+                    const baseRaw = document.getElementById('utm-url').value.trim();
+                    const previewEl = document.getElementById('utm-preview');
+                    if (!baseRaw) {
+                        previewEl.textContent = 'Введите базовый URL для сборки ссылки...';
+                        return '';
+                    }
+                    try {
+                        const urlObj = new URL(normalizeUrl(baseRaw));
+                        const params = [
+                            ['utm_source', document.getElementById('utm-source').value.trim()],
+                            ['utm_medium', document.getElementById('utm-medium').value.trim()],
+                            ['utm_campaign', document.getElementById('utm-campaign').value.trim()],
+                            ['utm_term', document.getElementById('utm-term').value.trim()],
+                            ['utm_content', document.getElementById('utm-content').value.trim()]
+                        ];
+                        params.forEach(([k, v]) => {
+                            if (v) urlObj.searchParams.set(k, v);
+                        });
+                        const finalUrl = urlObj.toString();
+                        previewEl.textContent = finalUrl;
+                        return finalUrl;
+                    } catch {
+                        previewEl.textContent = 'Некорректный формат URL';
+                        return '';
+                    }
+                }
+                case 'vcard': {
+                    const first = document.getElementById('vc-first').value.trim();
+                    const last = document.getElementById('vc-last').value.trim();
+                    const phone = document.getElementById('vc-phone').value.trim();
+                    const email = document.getElementById('vc-email').value.trim();
+                    const org = document.getElementById('vc-org').value.trim();
+                    const title = document.getElementById('vc-title').value.trim();
+                    const url = document.getElementById('vc-url').value.trim();
+                    const addr = document.getElementById('vc-address').value.trim();
+
+                    if (!first && !last && !phone && !email && !org && !title && !url && !addr) {
+                        return '';
+                    }
+                    const lines = [
+                        'BEGIN:VCARD',
+                        'VERSION:3.0',
+                        `N:${last};${first};;;`,
+                        `FN:${[first, last].filter(Boolean).join(' ') || org || 'Контакт'}`
+                    ];
+                    if (org) lines.push(`ORG:${org}`);
+                    if (title) lines.push(`TITLE:${title}`);
+                    if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
+                    if (email) lines.push(`EMAIL:${email}`);
+                    if (url) lines.push(`URL:${normalizeUrl(url)}`);
+                    if (addr) lines.push(`ADR;TYPE=WORK:;;${addr};;;;`);
+                    lines.push('END:VCARD');
+                    return lines.join('\n');
+                }
+                case 'geo': {
+                    const format = document.querySelector('input[name="geo-format"]:checked').value;
+                    if (state.geoMode === 'address') {
+                        const parts = [
+                            document.getElementById('geo-street').value.trim(),
+                            document.getElementById('geo-city').value.trim(),
+                            document.getElementById('geo-zip').value.trim()
+                        ].filter(Boolean);
+                        if (!parts.length) return '';
+                        const query = encodeURIComponent(parts.join(', '));
+                        return format === 'geo'
+                            ? `geo:0,0?q=${query}`
+                            : `https://www.google.com/maps/search/?api=1&query=${query}`;
+                    } else {
+                        const lat = document.getElementById('geo-lat').value.trim().replace(',', '.');
+                        const lng = document.getElementById('geo-lng').value.trim().replace(',', '.');
+                        if (!lat || !lng) return '';
+                        return format === 'geo'
+                            ? `geo:${lat},${lng}`
+                            : `https://www.google.com/maps?q=${lat},${lng}`;
+                    }
+                }
+                case 'wifi': {
+                    const ssid = document.getElementById('wifi-ssid').value.trim();
+                    if (!ssid) return '';
+                    const enc = document.getElementById('wifi-enc').value;
+                    const pass = enc === 'nopass' ? '' : document.getElementById('wifi-pass').value;
+                    const hidden = document.getElementById('wifi-hidden').checked ? 'true' : 'false';
+                    return `WIFI:T:${enc};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
+                }
+                case 'text': {
+                    const val = document.getElementById('text-input').value;
+                    document.getElementById('text-counter').textContent = `${val.length} симв.`;
+                    return val.trim();
+                }
+                case 'contact': {
+                    if (state.contactMode === 'email') {
+                        const to = document.getElementById('em-to').value.trim();
+                        const subj = document.getElementById('em-subject').value.trim();
+                        const body = document.getElementById('em-body').value.trim();
+                        if (!to && !subj && !body) return '';
+                        const params = new URLSearchParams();
+                        if (subj) params.set('subject', subj);
+                        if (body) params.set('body', body);
+                        const qs = params.toString();
+                        return `mailto:${to}${qs ? '?' + qs : ''}`;
+                    }
+                    if (state.contactMode === 'tel') {
+                        const num = document.getElementById('tel-number').value.trim();
+                        return num ? `tel:${num.replace(/[^\d+]/g, '')}` : '';
+                    }
+                    if (state.contactMode === 'sms') {
+                        const num = document.getElementById('sms-number').value.trim().replace(/[^\d+]/g, '');
+                        const body = document.getElementById('sms-body').value.trim();
+                        if (!num && !body) return '';
+                        return body ? `sms:${num}?body=${encodeURIComponent(body)}` : `sms:${num}`;
+                    }
+                }
+                default:
+                    return '';
+            }
+        }
+
+        // Отрисовка QR-кода на canvas с четкими границами и отступом (quiet zone)
+        function renderQRToCanvas(payload, targetCanvas, pixelSize, fg, bg, ecLevel) {
+            const qr = qrcode(0, ecLevel);
+            qr.addData(payload);
+            qr.make();
+
+            const moduleCount = qr.getModuleCount();
+            const marginModules = 2;
+            const totalModules = moduleCount + marginModules * 2;
+            const cellSize = pixelSize / totalModules;
+
+            targetCanvas.width = pixelSize;
+            targetCanvas.height = pixelSize;
+            const ctx = targetCanvas.getContext('2d');
+
+            // Фон
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, pixelSize, pixelSize);
+
+            // Модули QR-кода
+            ctx.fillStyle = fg;
+            for (let row = 0; row < moduleCount; row++) {
+                for (let col = 0; col < moduleCount; col++) {
+                    if (qr.isDark(row, col)) {
+                        const x = Math.floor((col + marginModules) * cellSize);
+                        const y = Math.floor((row + marginModules) * cellSize);
+                        const w = Math.ceil((col + marginModules + 1) * cellSize) - x;
+                        const h = Math.ceil((row + marginModules + 1) * cellSize) - y;
+                        ctx.fillRect(x, y, w, h);
+                    }
+                }
+            }
+        }
+
+        // Обновление предпросмотра
+        function updateQR() {
+            const payload = buildPayload();
+            state.currentPayload = payload;
+            sizeLabel.textContent = `${state.size}×${state.size} · ${state.ecLevel}`;
+
+            if (!payload) {
+                canvas.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                previewBox.classList.add('border-dashed');
+                previewBox.style.backgroundColor = '';
+                statusLabel.textContent = 'Ожидание ввода';
+                downloadBtn.disabled = true;
+                copyImgBtn.disabled = true;
+                copyTextBtn.disabled = true;
+                return;
+            }
+
+            try {
+                // Рендерим в хорошем качестве для предпросмотра
+                renderQRToCanvas(payload, canvas, Math.max(512, state.size), state.fgColor, state.bgColor, state.ecLevel);
+                placeholder.classList.add('hidden');
+                canvas.classList.remove('hidden');
+                previewBox.classList.remove('border-dashed');
+                previewBox.style.backgroundColor = state.bgColor;
+                statusLabel.textContent = `Готово (${payload.length} симв.)`;
+                downloadBtn.disabled = false;
+                copyImgBtn.disabled = false;
+                copyTextBtn.disabled = false;
+            } catch (err) {
+                statusLabel.textContent = 'Слишком большой объём данных';
+                downloadBtn.disabled = true;
+                copyImgBtn.disabled = true;
+                copyTextBtn.disabled = true;
+            }
+        }
+
+        // Показать красивое уведомление (Toast)
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast-enter px-4 py-2.5 rounded-2xl text-xs font-medium shadow-lg backdrop-blur-md flex items-center gap-2 ${
+                isError
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-zinc-900/95 text-white dark:bg-white/95 dark:text-zinc-900'
+            }`;
+            toast.innerHTML = isError
+                ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${message}</span>`
+                : `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 220);
+            }, 2200);
+        }
+
+        // Настройка слушателей для всех полей формы
+        document.querySelectorAll('.form-input, input[name="geo-format"], #wifi-hidden').forEach(el => {
+            el.addEventListener('input', updateQR);
+            el.addEventListener('change', updateQR);
+        });
+
+        // Синхронизация пикеров цвета и hex-полей
+        const fgPicker = document.getElementById('qr-fg');
+        const fgHex = document.getElementById('qr-fg-hex');
+        const bgPicker = document.getElementById('qr-bg');
+        const bgHex = document.getElementById('qr-bg-hex');
+
+        function applyColors(fg, bg) {
+            state.fgColor = fg;
+            state.bgColor = bg;
+            fgPicker.value = fg;
+            fgHex.value = fg.toUpperCase();
+            bgPicker.value = bg;
+            bgHex.value = bg.toUpperCase();
+            updateQR();
+        }
+
+        fgPicker.addEventListener('input', e => applyColors(e.target.value, state.bgColor));
+        bgPicker.addEventListener('input', e => applyColors(state.fgColor, e.target.value));
+        fgHex.addEventListener('input', e => {
+            if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+                state.fgColor = e.target.value;
+                fgPicker.value = e.target.value;
+                updateQR();
+            }
+        });
+        bgHex.addEventListener('input', e => {
+            if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+                state.bgColor = e.target.value;
+                bgPicker.value = e.target.value;
+                updateQR();
+            }
+        });
+
+        // Быстрые палитры
+        document.querySelectorAll('.palette-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyColors(btn.dataset.fg, btn.dataset.bg);
+                showToast('Палитра применена');
+            });
+        });
+
+        // Размер и коррекция ошибок
+        document.getElementById('qr-size').addEventListener('change', e => {
+            state.size = parseInt(e.target.value, 10);
+            updateQR();
+        });
+        document.getElementById('qr-ec').addEventListener('change', e => {
+            state.ecLevel = e.target.value;
+            updateQR();
+        });
+
+        // Скачать PNG в выбранном разрешении
+        downloadBtn.addEventListener('click', () => {
+            if (!state.currentPayload) return;
+            const exportCanvas = document.createElement('canvas');
+            renderQRToCanvas(state.currentPayload, exportCanvas, state.size, state.fgColor, state.bgColor, state.ecLevel);
+            const link = document.createElement('a');
+            link.download = `qr-${state.activeTab}-${state.size}px.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+            showToast(`PNG (${state.size}×${state.size}) скачан`);
+        });
+
+        // Копировать изображение в буфер обмена
+        copyImgBtn.addEventListener('click', async () => {
+            if (!state.currentPayload) return;
+            try {
+                const exportCanvas = document.createElement('canvas');
+                renderQRToCanvas(state.currentPayload, exportCanvas, state.size, state.fgColor, state.bgColor, state.ecLevel);
+                exportCanvas.toBlob(async blob => {
+                    if (!blob) {
+                        showToast('Не удалось создать изображение', true);
+                        return;
+                    }
+                    try {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                        showToast('Изображение QR скопировано');
+                    } catch {
+                        showToast('Браузер ограничил копирование картинки', true);
+                    }
+                }, 'image/png');
+            } catch {
+                showToast('Ошибка при копировании', true);
+            }
+        });
+
+        // Копировать текстовое содержимое / ссылку
+        copyTextBtn.addEventListener('click', () => {
+            if (!state.currentPayload) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = state.currentPayload;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Данные скопированы в буфер');
+            } catch {
+                showToast('Не удалось скопировать текст', true);
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // Очистка полей текущей вкладки
+        document.getElementById('clearFormBtn').addEventListener('click', () => {
+            const panel = document.getElementById(`panel-${state.activeTab}`);
+            panel.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"], textarea').forEach(el => {
+                el.value = '';
+            });
+            panel.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+            updateQR();
+            showToast('Поля очищены');
+        });
+
+        // Инициализация стилей вкладок
+        updateTabStyles();
+    </script>
+<!-- Yandex.Metrika counter -->
+<script>
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  (function (window, document, source) {
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = Date.now();
+    if (Array.from(document.scripts).some(script => script.src === source)) return;
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = source;
+    document.head.append(tag);
+  })(window, document, 'https://mc.yandex.ru/metrika/tag.js?id=114366607');
+  ym(114366607, 'init', {
+    ssr: true, webvisor: false, clickmap: false,
+    referrer: document.referrer, url: location.origin + location.pathname, accurateTrackBounce: true, trackLinks: false
+  });
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114366607" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
