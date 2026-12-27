@@ -61,6 +61,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .screen.chosen .question{font-size:23px;font-weight:750;margin:18px 0 7px;line-height:1.28}
 .screen.chosen .statement{font-size:18px;font-weight:400;line-height:1.45;margin:0 0 17px;color:var(--fg)}
 .screen.chosen .choice.not-applicable{margin-top:5px;color:var(--muted);background:transparent}
+
+/* Decorative pulse monitor, shown only on the introduction. */
+.pulse-monitor{position:relative;overflow:hidden;isolation:isolate;width:100%;margin:16px 0 2px;border:1px solid #293d57;border-radius:13px;background:radial-gradient(ellipse at 50% 46%,#142b44 0%,#0b1727 74%);box-shadow:inset 0 1px 0 #ffffff08,inset 0 0 18px #0005}
+.pulse-monitor svg{display:block;width:100%;height:auto;overflow:hidden}
+.pulse-monitor path.pulse-base,.pulse-monitor path.pulse-glow,.pulse-monitor path.pulse-trace{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pulse-base{stroke:#608fc6;stroke-width:1.55;opacity:.46}
+.pulse-glow{stroke:#73aaff;stroke-width:7;opacity:.25;filter:blur(3px)}
+.pulse-trace{stroke:#a8d5ff;stroke-width:2.4}
+.pulse-spark{filter:drop-shadow(0 0 4px #73aaff)}
+@media(prefers-reduced-motion:reduce){.pulse-animated{display:none}.pulse-base{opacity:.9;stroke-width:2}}
 </style><!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
 <style id="anykey-typography">
   /* Calibration-only subset of the bundled Roboto Bold (OFL; see sound/app-tuner/fonts/OFL-tuner.txt). */
@@ -253,10 +263,10 @@ const steps=[
   ],
   [
    "Товарная матрица",
-   "Знаю, какие товары или услуги востребованы больше остальных."
+   "Знаю, какие мои товары и услуги востребованы больше других."
   ],
   [
-   "Прибыльность",
+   "Маржинальность",
    "Знаю, на каких товарах и услугах зарабатываю больше всего."
   ]
  ],
@@ -408,7 +418,7 @@ const demoScores=data.map(d=>d[1]);let answers=Array(TOTAL).fill(undefined),idx=
 const grid=document.querySelector("#grid");document.querySelector(".boardhead").remove();document.querySelector(".board").classList.add("individual","selected");
 const brand=()=>'<div class="brand"><div class="brandmark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156"><polygon fill="#FF0009" points="0,156 104,0 156,78 104,156"/><path fill="#B40000" d="M52 78l10 -16 -20 0 10 16zm21 -31l10 -16 -62 0 10 16 42 0zm20 -31l11 -16 -104 0 10 16 83 0z"/></svg></div>ТВОЙ ОНЛАЙН</div>';
 const shell=(body,cls="quiz")=>{grid.innerHTML='<section class="option"><article class="screen dark chosen '+cls+'">'+brand()+body+'</article></section>';window.scrollTo(0,0)};
-function home(){view="home";shell('<h1 class="title">Пульс деловой активности</h1><p class="intro-copy">Ответьте на 33 вопроса и оцените состояние своего бизнеса по четырем направлениям: упаковка, трафик, продажи и управление. Определите, что уже работает, где есть слабые места и на чём стоит сосредоточиться в следующем месяце.</p><div class="actions"><button class="cta" data-action="start">Начать диагностику</button><p class="foot">Без регистрации и отправки анкеты</p></div>','quiz pulse-home')}
+function home(){view="home";shell('<div class="pulse-monitor" aria-hidden="true"><svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet" focusable="false"><defs><pattern id="pulse-minor" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#73aaff" stroke-opacity=".065" stroke-width="1"/></pattern><pattern id="pulse-major" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#pulse-minor)"/><path d="M60 0H0V60" fill="none" stroke="#73aaff" stroke-opacity=".13" stroke-width="1"/></pattern></defs><rect width="480" height="120" fill="url(#pulse-major)"/><path d="M0 65 H24 L32 61 L38 65 H52 L60 72 L69 22 L77 96 L86 65 H99 Q107 65 113 55 Q119 49 125 59 Q130 65 142 65 H172 L179 61 L185 65 H202 L210 72 L219 22 L227 96 L236 65 H249 Q257 65 263 55 Q269 49 275 59 Q280 65 292 65 H322 L329 61 L335 65 H350 L358 72 L367 22 L375 96 L384 65 H397 Q405 65 411 55 Q417 49 423 59 Q428 65 440 65 H480" class="pulse-base"/><g class="pulse-animated"><path d="M0 65 H24 L32 61 L38 65 H52 L60 72 L69 22 L77 96 L86 65 H99 Q107 65 113 55 Q119 49 125 59 Q130 65 142 65 H172 L179 61 L185 65 H202 L210 72 L219 22 L227 96 L236 65 H249 Q257 65 263 55 Q269 49 275 59 Q280 65 292 65 H322 L329 61 L335 65 H350 L358 72 L367 22 L375 96 L384 65 H397 Q405 65 411 55 Q417 49 423 59 Q428 65 440 65 H480" pathLength="1000" class="pulse-glow" stroke-dasharray="105 895" stroke-dashoffset="105"><animate attributeName="stroke-dashoffset" from="105" to="-895" dur="5.6s" repeatCount="indefinite"/></path><path d="M0 65 H24 L32 61 L38 65 H52 L60 72 L69 22 L77 96 L86 65 H99 Q107 65 113 55 Q119 49 125 59 Q130 65 142 65 H172 L179 61 L185 65 H202 L210 72 L219 22 L227 96 L236 65 H249 Q257 65 263 55 Q269 49 275 59 Q280 65 292 65 H322 L329 61 L335 65 H350 L358 72 L367 22 L375 96 L384 65 H397 Q405 65 411 55 Q417 49 423 59 Q428 65 440 65 H480" pathLength="1000" class="pulse-trace" stroke-dasharray="105 895" stroke-dashoffset="105"><animate attributeName="stroke-dashoffset" from="105" to="-895" dur="5.6s" repeatCount="indefinite"/></path><g class="pulse-spark"><circle r="9" fill="#73aaff" opacity=".14"/><circle r="5" fill="#a5ceff" opacity=".3"/><circle r="2.6" fill="#eaf7ff"/><animateMotion path="M0 65 H24 L32 61 L38 65 H52 L60 72 L69 22 L77 96 L86 65 H99 Q107 65 113 55 Q119 49 125 59 Q130 65 142 65 H172 L179 61 L185 65 H202 L210 72 L219 22 L227 96 L236 65 H249 Q257 65 263 55 Q269 49 275 59 Q280 65 292 65 H322 L329 61 L335 65 H350 L358 72 L367 22 L375 96 L384 65 H397 Q405 65 411 55 Q417 49 423 59 Q428 65 440 65 H480" dur="5.6s" repeatCount="indefinite" calcMode="paced"/></g></g></svg></div><h1 class="title">Пульс деловой активности</h1><p class="intro-copy">Ответьте на 33 вопроса и оцените состояние своего бизнеса по четырем направлениям: упаковка, трафик, продажи и управление. Определите, что уже работает, где есть слабые места и на чём стоит сосредоточиться в следующем месяце.</p><div class="actions"><button class="cta" data-action="start">Начать диагностику</button><p class="foot">Без регистрации и отправки анкеты</p></div>','quiz pulse-home')}
 function question(){view="quiz";let q=questions[idx],i=q.sector,g=Math.floor(i/2),val=answers[idx];shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="'+TOTAL+'"><i style="width:'+idx/TOTAL*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span><span>'+ (idx+1) +' / '+TOTAL+'</span></div><h2 class="question">'+(idx+1)+'. '+q.title+'</h2><p class="statement">'+q.statement+'</p><div class="choices">'+opts.map(([v,t],n)=>'<button class="choice'+(v===null?' not-applicable':'')+'" data-choice="'+n+'" aria-pressed="'+(val!==undefined&&val===v)+'"><i></i>'+t+'</button>').join("")+'</div><div class="quiznav"><button data-action="back">← Назад</button><button class="next" data-action="next" '+(val===undefined?"disabled":"")+'>'+(idx===TOTAL-1?'Показать результат':'Далее →')+'</button></div><p class="foot">Отвечайте так, как обстоят дела сейчас.</p>')}
 const ranked=()=>data.map((d,i)=>({i,score:d[1]})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||a.i-b.i);
 function insight(r){
