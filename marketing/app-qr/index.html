@@ -177,6 +177,10 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" x2="12.01" y1="20" y2="20"></line></svg>
                     <span>Wi-Fi</span>
                 </button>
+                <button type="button" data-tab="vpn" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S4 18 4 11V5l8-3 8 3v6c0 7-8 11-8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>VPN</span>
+                </button>
                 <button type="button" data-tab="text" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6.1H3"></path><path d="M21 12.1H3"></path><path d="M15.1 18H3"></path></svg>
                     <span>Текст</span>
@@ -338,6 +342,10 @@
                                     <span>Google Maps</span>
                                 </label>
                                 <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                    <input type="radio" name="geo-format" value="yandex" class="accent-apple-accent w-4 h-4">
+                                    <span>Яндекс Карты</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-sm cursor-pointer">
                                     <input type="radio" name="geo-format" value="geo" class="accent-apple-accent w-4 h-4">
                                     <span>Нативный <code class="text-xs text-zinc-500">geo:</code></span>
                                 </label>
@@ -376,6 +384,22 @@
                     </div>
 
                     <!-- 6. Текст -->
+                    <div id="panel-vpn" class="tab-panel hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-semibold tracking-tight">Конфигурация VPN</h2>
+                            <span class="text-xs font-medium text-zinc-400">VPN</span>
+                        </div>
+                        <div>
+                            <label for="vpn-input" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Ссылка подключения или конфигурация</label>
+                            <textarea id="vpn-input" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="vless://… или [Interface]&#10;[Peer]" class="form-input w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-apple-accent/40 resize-y"></textarea>
+                            <p class="mt-2 text-xs text-zinc-400">WireGuard, VLESS, VMess, Shadowsocks, Trojan, OpenVPN и другие ссылки или текстовые конфигурации. Импорт зависит от приложения VPN.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-apple-accent dark:text-apple-accentDark">
+                            <input type="file" id="vpn-file" accept=".conf,.txt,.ovpn,.json,text/plain,application/json" class="sr-only">
+                            Загрузить файл конфигурации
+                        </label>
+                    </div>
+
                     <div id="panel-text" class="tab-panel hidden space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold tracking-tight">Произвольный текст</h2>
@@ -488,6 +512,27 @@
                             </div>
                         </div>
 
+                        <div class="space-y-2">
+                            <label for="qr-shape" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Форма точек</label>
+                            <select id="qr-shape" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                <option value="square">■ Квадрат</option>
+                                <option value="circle">● Круг</option>
+                                <option value="dot">• Точка</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="qr-logo" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Логотип в центре</label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm font-medium cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800">
+                                    <input type="file" id="qr-logo" accept="image/*" class="sr-only">
+                                    Загрузить логотип
+                                </label>
+                                <button type="button" id="qr-logo-remove" disabled class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm disabled:opacity-40">Удалить</button>
+                                <span id="qr-logo-name" class="text-xs text-zinc-500 dark:text-zinc-400 break-all"></span>
+                            </div>
+                            <p class="text-xs text-zinc-400">Цвет логотипа совпадает с цветом QR-кода. С логотипом включается коррекция H.</p>
+                        </div>
+
                         <!-- Размер и уровень коррекции ошибок -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
@@ -497,6 +542,7 @@
                                     <option value="512" selected>512 × 512 px (стандарт)</option>
                                     <option value="1024">1024 × 1024 px (высокий)</option>
                                 </select>
+                                <p class="mt-1.5 text-xs text-zinc-400">Для длинных конфигураций и плотных QR-кодов лучше 1024 px.</p>
                             </div>
                             <div>
                                 <label for="qr-ec" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Коррекция ошибок</label>
@@ -591,7 +637,10 @@
             fgColor: '#111111',
             bgColor: '#FFFFFF',
             size: 512,
-            ecLevel: 'M'
+            ecLevel: 'M',
+            shape: 'square',
+            logo: null,
+            previousEcLevel: 'M'
         };
 
         // Элементы DOM
@@ -778,6 +827,7 @@
                         ].filter(Boolean);
                         if (!parts.length) return '';
                         const query = encodeURIComponent(parts.join(', '));
+                        if (format === 'yandex') return `https://yandex.ru/maps/?text=${query}`;
                         return format === 'geo'
                             ? `geo:0,0?q=${query}`
                             : `https://www.google.com/maps/search/?api=1&query=${query}`;
@@ -785,6 +835,7 @@
                         const lat = document.getElementById('geo-lat').value.trim().replace(',', '.');
                         const lng = document.getElementById('geo-lng').value.trim().replace(',', '.');
                         if (!lat || !lng) return '';
+                        if (format === 'yandex') return `https://yandex.ru/maps/?pt=${encodeURIComponent(lng)},${encodeURIComponent(lat)}&z=16&l=map`;
                         return format === 'geo'
                             ? `geo:${lat},${lng}`
                             : `https://www.google.com/maps?q=${lat},${lng}`;
@@ -797,6 +848,10 @@
                     const pass = enc === 'nopass' ? '' : document.getElementById('wifi-pass').value;
                     const hidden = document.getElementById('wifi-hidden').checked ? 'true' : 'false';
                     return `WIFI:T:${enc};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
+                }
+                case 'vpn': {
+                    const config = document.getElementById('vpn-input').value;
+                    return config.trim() ? config : '';
                 }
                 case 'text': {
                     const val = document.getElementById('text-input').value;
@@ -831,37 +886,98 @@
             }
         }
 
-        // Отрисовка QR-кода на canvas с четкими границами и отступом (quiet zone)
+        // Монохром: прозрачные изображения сохраняют альфа-силуэт;
+        // для непрозрачных изображений фон определяется по углам.
+        function makeLogoMask(img) {
+            const mask = document.createElement('canvas');
+            const scale = 256 / Math.max(img.naturalWidth, img.naturalHeight);
+            mask.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            mask.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = mask.getContext('2d', {willReadFrequently: true});
+            ctx.drawImage(img, 0, 0, mask.width, mask.height);
+            const pixels = ctx.getImageData(0, 0, mask.width, mask.height);
+            const d = pixels.data;
+            const lum = i => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+            let transparent = 0;
+            for (let i=3;i<d.length;i+=4) if (d[i]<128) transparent++;
+            const useAlpha = transparent > (d.length/4)*0.01;
+            const corners = [0,(mask.width-1)*4,(mask.height-1)*mask.width*4,(mask.width*mask.height-1)*4];
+            const darkBackground = corners.reduce((sum,i)=>sum+lum(i),0)/4 < 128;
+            for (let i=0;i<d.length;i+=4) {
+                const strength = darkBackground ? lum(i) : 255-lum(i);
+                d[i+3] = useAlpha ? d[i+3] : Math.round(d[i+3]*Math.max(0,Math.min(1,(strength-32)/160)));
+                d[i]=d[i+1]=d[i+2]=0;
+            }
+            ctx.putImageData(pixels,0,0);
+            return mask;
+        }
+
         function renderQRToCanvas(payload, targetCanvas, pixelSize, fg, bg, ecLevel) {
-            const qr = qrcode(0, ecLevel);
+            let qr = qrcode(0, ecLevel);
             qr.addData(payload);
             qr.make();
-
-            const moduleCount = qr.getModuleCount();
-            const marginModules = 2;
-            const totalModules = moduleCount + marginModules * 2;
-            const cellSize = pixelSize / totalModules;
-
-            targetCanvas.width = pixelSize;
-            targetCanvas.height = pixelSize;
+            if (state.logo && qr.getModuleCount() < 29) {
+                qr = qrcode(3, 'H');
+                qr.addData(payload); qr.make();
+            }
+            const n = qr.getModuleCount();
+            const marginModules = 4;
+            const cell = pixelSize / (n + marginModules * 2);
+            const version = (n-17)/4;
+            targetCanvas.width = targetCanvas.height = pixelSize;
             const ctx = targetCanvas.getContext('2d');
-
-            // Фон
             ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, pixelSize, pixelSize);
+            ctx.fillRect(0,0,pixelSize,pixelSize);
 
-            // Модули QR-кода
-            ctx.fillStyle = fg;
-            for (let row = 0; row < moduleCount; row++) {
-                for (let col = 0; col < moduleCount; col++) {
-                    if (qr.isDark(row, col)) {
-                        const x = Math.floor((col + marginModules) * cellSize);
-                        const y = Math.floor((row + marginModules) * cellSize);
-                        const w = Math.ceil((col + marginModules + 1) * cellSize) - x;
-                        const h = Math.ceil((row + marginModules + 1) * cellSize) - y;
-                        ctx.fillRect(x, y, w, h);
-                    }
+            // Поисковые, синхронизирующие и выравнивающие маркеры остаются квадратными.
+            const align = [];
+            if (version >= 2) {
+                const count = Math.floor(version/7)+2;
+                const step = version === 32 ? 26 : Math.ceil((n-13)/(2*(count-1)))*2;
+                align.push(6);
+                for(let i=count-2;i>=0;i--) align.push(n-7-i*step);
+            }
+            function fixed(r,c) {
+                if ((r<9&&c<9)||(r<9&&c>=n-8)||(r>=n-8&&c<9)||r===6||c===6) return true;
+                if(version>=7&&((r<6&&c>=n-11)||(c<6&&r>=n-11)))return true;
+                return align.some(y=>align.some(x=>Math.abs(r-y)<=2&&Math.abs(c-x)<=2&&
+                    !((y===6&&(x===6||x===n-7))||(y===n-7&&x===6))));
+            }
+            function paint(r,c,forceSquare=false) {
+                const x=(c+marginModules)*cell, y=(r+marginModules)*cell;
+                const isDark=qr.isDark(r,c);
+                if (!isDark && !forceSquare) return;
+                ctx.fillStyle=isDark?fg:bg;
+                if (forceSquare||state.shape==='square'||fixed(r,c)) {
+                    ctx.fillRect(Math.round(x),Math.round(y),Math.round(x+cell)-Math.round(x),Math.round(y+cell)-Math.round(y));
+                }else{
+                    ctx.beginPath();
+                    ctx.arc(x+cell/2,y+cell/2,cell*(state.shape==='circle'?.48:.35),0,Math.PI*2);
+                    ctx.fill();
                 }
+            }
+            for(let r=0;r<n;r++)for(let c=0;c<n;c++)paint(r,c);
+
+            if(state.logo) {
+                // Ограниченная центральная площадка; H компенсирует перекрытие модулей.
+                let side=Math.max(3,Math.min(11,Math.round(n*.17)));
+                if(side%2===0)side--;
+                const start=(n-side)/2;
+                const left=(start+marginModules)*cell;
+                const area=side*cell;
+                ctx.fillStyle=bg;
+                const edge=Math.round(left), width=Math.round(left+area)-edge;
+                ctx.fillRect(edge,edge,width,width);
+                const logo=state.logo;
+                const tint=document.createElement('canvas');
+                tint.width=logo.width;tint.height=logo.height;
+                const tc=tint.getContext('2d');
+                tc.drawImage(logo,0,0);
+                tc.globalCompositeOperation='source-in';tc.fillStyle=fg;tc.fillRect(0,0,tint.width,tint.height);
+                const factor=(area-cell*.65)/Math.max(tint.width,tint.height);
+                const w=tint.width*factor,h=tint.height*factor;
+                ctx.drawImage(tint,(pixelSize-w)/2,(pixelSize-h)/2,w,h);
+                // Поисковые маркеры остаются вне центральной площадки.
             }
         }
 
@@ -895,6 +1011,9 @@
                 copyImgBtn.disabled = false;
                 copyTextBtn.disabled = false;
             } catch (err) {
+                canvas.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                previewBox.style.backgroundColor = '';
                 statusLabel.textContent = 'Слишком большой объём данных';
                 downloadBtn.disabled = true;
                 copyImgBtn.disabled = true;
@@ -968,6 +1087,46 @@
                 applyColors(btn.dataset.fg, btn.dataset.bg);
                 showToast('Палитра применена');
             });
+        });
+
+        // Дополнительные параметры оформления и локальная загрузка.
+        const logoInput=document.getElementById('qr-logo');
+        const logoRemove=document.getElementById('qr-logo-remove');
+        const logoName=document.getElementById('qr-logo-name');
+        const ecSelect=document.getElementById('qr-ec');
+        let logoRequest=0;
+        document.getElementById('qr-shape').addEventListener('change', e=>{
+            state.shape=e.target.value; updateQR();
+        });
+        logoInput.addEventListener('change', async ()=>{
+            const file=logoInput.files[0]; if(!file)return;
+            const request=++logoRequest;
+            const url=URL.createObjectURL(file);
+            try {
+                const img=new Image();
+                await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+                if(request!==logoRequest)return;
+                const mask=makeLogoMask(img);
+                if(!state.logo)state.previousEcLevel=state.ecLevel;
+                state.logo=mask; state.ecLevel='H'; ecSelect.value='H'; ecSelect.disabled=true;
+                logoRemove.disabled=false; logoName.textContent=file.name;
+                updateQR();
+            } catch { if(request===logoRequest)showToast('Не удалось открыть логотип',true); }
+            finally { URL.revokeObjectURL(url); logoInput.value=''; }
+        });
+        logoRemove.addEventListener('click',()=>{
+            ++logoRequest;state.logo=null;state.ecLevel=state.previousEcLevel;
+            ecSelect.disabled=false;ecSelect.value=state.ecLevel;logoInput.value='';
+            logoName.textContent='';logoRemove.disabled=true;updateQR();
+        });
+        document.getElementById('vpn-file').addEventListener('change',async e=>{
+            const file=e.target.files[0]; if(!file)return;
+            try {
+                if(file.size>65536)throw Error('large');
+                document.getElementById('vpn-input').value=(await file.text()).replace(/^\uFEFF/,'');
+                updateQR();
+            }catch{showToast('Не удалось прочитать конфигурацию или файл слишком большой',true);}
+            finally{e.target.value='';}
         });
 
         // Размер и коррекция ошибок
