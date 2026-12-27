@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="text-scale" content="scale" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#101010" />
@@ -714,6 +714,15 @@
       }
     }
   </style>
+<style id="anykey-viewport">
+/* Keep the browser viewport at device scale; never zoom when a mobile form gets focus. */
+html { touch-action: manipulation; }
+@media (max-width: 767px), (pointer: coarse) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"],
+  input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
+}
+</style>
 </head>
 <body>
   <div class="tuner-stage" id="tunerStage"><div class="tuner-panel" id="tunerPanel">

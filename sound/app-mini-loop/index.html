@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="text-scale" content="scale">
   <title>MINI ∞ LOOP</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -319,7 +319,7 @@
 
     .roll-head { position:absolute; z-index:1; top:0; bottom:0; left:0; width:1px; background:#b3f4cd; box-shadow:0 0 7px #65dd9c; pointer-events:none; }
     .roll-head::before { content:""; position:absolute; right:0; width:32px; inset-block:0; background:linear-gradient(to right,transparent,#58ac7a60); }
-    .lead-editor { box-sizing:border-box; width:min(calc(100vw - 8px), 820px); max-width:none; padding:5px; color:#e6e9f2; background:#151b27; border:1px solid #36445c; border-radius:14px; max-height:calc(100dvh - 8px); }
+    .lead-editor { box-sizing:border-box; width:min(calc(100vw - 8px), 820px); max-width:none; padding:5px; color:#e6e9f2; background:#151b27; border:1px solid #36445c; border-radius:14px; max-height:calc(100svh - 8px); }
     .lead-editor::backdrop { background:#06090dd9; }
     .lead-editor[open] { display:flex; flex-direction:column; overflow:hidden; }
     .lead-editor-header { --editor-button-width:clamp(29px,9vw,44px); display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; padding:4px; flex:none; background:#151b27; }
@@ -490,6 +490,15 @@
 })();
 </script>
 <!-- /AnyKey typography normalization v1 -->
+<style id="anykey-viewport">
+/* Keep the browser viewport at device scale; never zoom when a mobile form gets focus. */
+html { touch-action: manipulation; }
+@media (max-width: 767px), (pointer: coarse) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"],
+  input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
+}
+</style>
 </head>
 <body class="min-h-screen pb-10">
   <div class="w-full max-w-md mx-auto px-3 pt-3">

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="text-scale" content="scale">
     <title>UTM Builder — Быстрый генератор UTM-меток</title>
     <style>
@@ -30,7 +30,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            min-height: 100vh; min-height:100svh;
             padding: 20px;
         }
 
@@ -348,6 +348,15 @@
 })();
 </script>
 <!-- /AnyKey typography normalization v1 -->
+<style id="anykey-viewport">
+/* Keep the browser viewport at device scale; never zoom when a mobile form gets focus. */
+html { touch-action: manipulation; }
+@media (max-width: 767px), (pointer: coarse) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"],
+  input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
+}
+</style>
 </head>
 <body>
 

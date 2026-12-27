@@ -2,7 +2,7 @@
 <html lang="ru" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
     <title>QR-кодер — Any-Key.[click!]</title>
     <meta name="description" content="Бесплатный генератор QR-кодов для ссылок, контактов, Wi-Fi, текста и UTM-меток.">
     <!-- Tailwind CSS -->
@@ -95,7 +95,21 @@
         details[open] .chevron-icon {
             transform: rotate(180deg);
         }
+        main, main > div, main section { min-width:0; }
+        #qr-preview-box { position:relative; width:min(100%, 300px); aspect-ratio:1/1; flex:0 0 auto; contain:layout size; }
+        #qr-canvas { position:absolute; inset:12px; width:calc(100% - 24px); height:calc(100% - 24px); object-fit:contain; }
+        #qr-placeholder:not(.hidden) { position:absolute; inset:0; display:grid; place-content:center; }
     </style>
+<style id="anykey-viewport">
+/* Keep the browser viewport at device scale; never zoom when a mobile form gets focus. */
+html { touch-action: manipulation; -webkit-text-size-adjust: none; text-size-adjust: none; }
+body { min-height:100svh; }
+@media (max-width: 767px), (pointer: coarse) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"],
+  input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
+}
+</style>
 </head>
 <body class="bg-apple-bgLight text-zinc-900 dark:bg-apple-bgDark dark:text-zinc-100 min-h-screen flex flex-col">
 
@@ -530,7 +544,7 @@
                                 <button type="button" id="qr-logo-remove" disabled class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm disabled:opacity-40">Удалить</button>
                                 <span id="qr-logo-name" class="text-xs text-zinc-500 dark:text-zinc-400 break-all"></span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
                                 <div>
                                     <label for="qr-logo-frame" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Рамка логотипа</label>
                                     <select id="qr-logo-frame" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm">
@@ -538,12 +552,8 @@
                                         <option value="square">Квадратная</option>
                                     </select>
                                 </div>
-                                <div>
-                                    <label for="qr-logo-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Размер рамки: <output id="qr-logo-size-label">33%</output></label>
-                                    <input id="qr-logo-size" type="range" min="15" max="33" value="33" step="1" class="w-full accent-apple-accent">
-                                </div>
                             </div>
-                            <p class="text-xs text-zinc-400">Цвет логотипа совпадает с цветом QR-кода. С логотипом включается коррекция H. Если код не читается, уменьшите логотип.</p>
+                            <p class="text-xs text-zinc-400">Цвет логотипа совпадает с цветом QR-кода. Его размер подстраивается автоматически.</p>
                         </div>
 
                         <div>
@@ -558,26 +568,14 @@
                             </select>
                         </div>
 
-                        <!-- Размер и уровень коррекции ошибок -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="qr-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Размер при скачивании</label>
-                                <select id="qr-size" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
-                                    <option value="256">256 × 256 px (малый)</option>
-                                    <option value="512" selected>512 × 512 px (стандарт)</option>
-                                    <option value="1024">1024 × 1024 px (высокий)</option>
-                                </select>
-                                <p class="mt-1.5 text-xs text-zinc-400">Для длинных конфигураций и плотных QR-кодов лучше 1024 px.</p>
-                            </div>
-                            <div>
-                                <label for="qr-ec" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Коррекция ошибок</label>
-                                <select id="qr-ec" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
-                                    <option value="L">L — Низкий (7%)</option>
-                                    <option value="M" selected>M — Средний (15%)</option>
-                                    <option value="Q">Q — Высокий (25%)</option>
-                                    <option value="H">H — Максимальный (30%)</option>
-                                </select>
-                            </div>
+                        <div>
+                            <label for="qr-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Размер QR-кода</label>
+                            <select id="qr-size" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-apple-accent/40">
+                                <option value="256">Маленький</option>
+                                <option value="512" selected>Средний</option>
+                                <option value="1024">Большой</option>
+                                <option value="2048">Очень большой</option>
+                            </select>
                         </div>
                     </div>
                 </details>
@@ -588,7 +586,7 @@
                 <section class="bg-apple-cardLight dark:bg-apple-cardDark border border-apple-borderLight dark:border-apple-borderDark rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none flex flex-col items-center transition-colors">
                     
                     <!-- Контейнер с QR-кодом или заглушкой -->
-                    <div id="qr-preview-box" class="w-full aspect-square max-w-[300px] rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 flex items-center justify-center p-4 overflow-hidden transition-all">
+                    <div id="qr-preview-box" class="rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 overflow-hidden transition-colors">
                         <!-- Заглушка (когда пусто) -->
                         <div id="qr-placeholder" class="text-center px-4">
                             <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
@@ -600,8 +598,8 @@
                                     <path d="M19 19h2v2"></path>
                                 </svg>
                             </div>
-                            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Введите данные</p>
-                            <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">QR-код появится автоматически</p>
+                            <p id="qr-placeholder-title" class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Введите данные</p>
+                            <p id="qr-placeholder-hint" class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">QR-код появится автоматически</p>
                         </div>
 
                         <!-- Canvas для рендера QR-кода -->
@@ -611,7 +609,7 @@
                     <!-- Информация о кодируемых данных -->
                     <div class="w-full mt-4 flex items-center justify-between text-xs text-zinc-400 dark:text-zinc-500 px-1">
                         <span id="qr-status-label">Ожидание ввода</span>
-                        <span id="qr-size-label">512×512 · M</span>
+                        <span id="qr-size-label" class="shrink-0 tabular-nums">512×512</span>
                     </div>
 
                     <!-- Кнопки действий -->
@@ -668,13 +666,10 @@
             fgColor: '#111111',
             bgColor: '#FFFFFF',
             size: 512,
-            ecLevel: 'M',
             shape: 'square',
             logo: null,
             logoFrame: 'circle',
-            logoSize: 33,
-            border: 0,
-            previousEcLevel: 'M'
+            border: 0
         };
 
         // Элементы DOM
@@ -971,14 +966,42 @@
             return runs;
         }
 
+        // Автоматическая коррекция: максимальная надёжность при достаточном размере модулей.
+        let qrCache=null;
+        function chooseQRCode(payload) {
+            const size=Number(state.size)||512, border=Number(state.border)||0;
+            const key=[payload, size, border, state.shape, !!state.logo].join('\u0000');
+            if(qrCache&&qrCache.key===key)return qrCache.qr;
+            const levels=state.logo?['H']:['H','Q','M','L'];
+            const target=state.shape==='dot'?6:5;
+            let chosen=null;
+            for(const level of levels){
+                try{
+                    let candidate=qrcode(0,level);
+                    candidate.addData(payload);candidate.make();
+                    if(state.logo&&candidate.getModuleCount()<37){
+                        candidate=qrcode(5,level);candidate.addData(payload);candidate.make();
+                    }
+                    if(!chosen||candidate.getModuleCount()<chosen.getModuleCount())chosen=candidate;
+                    if(size/(candidate.getModuleCount()+8+2*border)>=target){chosen=candidate;break;}
+                }catch{}
+            }
+            if(!chosen)throw new Error('QR data exceeds capacity');
+            qrCache={key,qr:chosen};return chosen;
+        }
+
+        // Выбранный размер — нижняя граница. Для плотных кодов автоматически
+        // увеличиваем фактическое разрешение, чтобы модули не стали слишком мелкими.
+        function effectiveQRSize(payload) {
+            const n=chooseQRCode(payload).getModuleCount(), border=Number(state.border)||0;
+            const requested=Number(state.size)||512;
+            const min=(n+8+2*border)*(state.shape==='dot'?6:5.5);
+            return [256,512,1024,2048].find(size=>size>=requested&&size>=min)||2048;
+        }
+
         // Единая векторная геометрия для предпросмотра, PNG, SVG и EPS.
         function buildQRScene(payload,fg,bg,ecLevel) {
-            let qr=qrcode(0,ecLevel);
-            qr.addData(payload);qr.make();
-            if(state.logo&&qr.getModuleCount()<37){
-                qr=qrcode(5,'H');
-                qr.addData(payload);qr.make();
-            }
+            const qr=chooseQRCode(payload);
             const n=qr.getModuleCount(),version=(n-17)/4;
             const border=Number(state.border)||0;
             const margin=4+border,side=n+2*margin;
@@ -1012,7 +1035,9 @@
             if(state.logo){
                 const center=side/2;
                 // Рамка около одной трети всей картинки; ограничиваем перекрытие матрицы.
-                const badge=Math.min(side*(Number(state.logoSize)||33)/100,n*.39);
+                const cellPixels=effectiveQRSize(payload)/side;
+                const proportion=cellPixels>=5.5?.33:cellPixels>=4.5?.26:cellPixels>=3.5?.20:.15;
+                const badge=Math.min(side*proportion,n*.39);
                 const radius=badge/2,ring=.45,clearance=.55;
                 const round=state.logoFrame!=='square';
                 const badgeShape=(r,color)=>{
@@ -1091,13 +1116,15 @@
         function updateQR() {
             const payload = buildPayload();
             state.currentPayload = payload;
-            sizeLabel.textContent = `${state.size}×${state.size} · ${state.ecLevel}`;
+            sizeLabel.textContent = `${state.size}×${state.size}`;
 
             if (!payload) {
                 canvas.classList.add('hidden');
                 placeholder.classList.remove('hidden');
                 previewBox.classList.add('border-dashed');
                 previewBox.style.backgroundColor = '';
+                document.getElementById('qr-placeholder-title').textContent='Введите данные';
+                document.getElementById('qr-placeholder-hint').textContent='QR-код появится автоматически';
                 statusLabel.textContent = 'Ожидание ввода';
                 downloadBtn.disabled = true;
                 copyImgBtn.disabled = true;
@@ -1107,7 +1134,9 @@
 
             try {
                 // Рендерим в хорошем качестве для предпросмотра
-                renderQRToCanvas(payload, canvas, Math.max(512, state.size), state.fgColor, state.bgColor, state.ecLevel);
+                renderQRToCanvas(payload, canvas, 1024, state.fgColor, state.bgColor);
+                const outputSize=effectiveQRSize(payload);
+                sizeLabel.textContent=outputSize+'×'+outputSize;
                 placeholder.classList.add('hidden');
                 canvas.classList.remove('hidden');
                 previewBox.classList.remove('border-dashed');
@@ -1120,7 +1149,9 @@
                 canvas.classList.add('hidden');
                 placeholder.classList.remove('hidden');
                 previewBox.style.backgroundColor = '';
-                statusLabel.textContent = 'Слишком большой объём данных';
+                document.getElementById('qr-placeholder-title').textContent='Слишком много данных';
+                document.getElementById('qr-placeholder-hint').textContent=state.logo?'Уменьшите объём данных или уберите логотип':'Уменьшите объём данных';
+                statusLabel.textContent='Не удалось создать QR-код';
                 downloadBtn.disabled = true;
                 copyImgBtn.disabled = true;
                 copyTextBtn.disabled = true;
@@ -1199,18 +1230,12 @@
         const logoInput=document.getElementById('qr-logo');
         const logoRemove=document.getElementById('qr-logo-remove');
         const logoName=document.getElementById('qr-logo-name');
-        const ecSelect=document.getElementById('qr-ec');
         let logoRequest=0;
         document.getElementById('qr-shape').addEventListener('change', e=>{
             state.shape=e.target.value; updateQR();
         });
         document.getElementById('qr-logo-frame').addEventListener('change',e=>{
             state.logoFrame=e.target.value;updateQR();
-        });
-        document.getElementById('qr-logo-size').addEventListener('input',e=>{
-            state.logoSize=Number(e.target.value);
-            document.getElementById('qr-logo-size-label').textContent=state.logoSize+'%';
-            updateQR();
         });
         document.getElementById('qr-border').addEventListener('change',e=>{
             state.border=Number(e.target.value);updateQR();
@@ -1224,16 +1249,14 @@
                 await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
                 if(request!==logoRequest)return;
                 const mask=makeLogoMask(img);
-                if(!state.logo)state.previousEcLevel=state.ecLevel;
-                state.logo=mask; state.ecLevel='H'; ecSelect.value='H'; ecSelect.disabled=true;
+                state.logo=mask;
                 logoRemove.disabled=false; logoName.textContent=file.name;
                 updateQR();
             } catch { if(request===logoRequest)showToast('Не удалось открыть логотип',true); }
             finally { URL.revokeObjectURL(url); logoInput.value=''; }
         });
         logoRemove.addEventListener('click',()=>{
-            ++logoRequest;state.logo=null;state.ecLevel=state.previousEcLevel;
-            ecSelect.disabled=false;ecSelect.value=state.ecLevel;logoInput.value='';
+            ++logoRequest;state.logo=null;logoInput.value='';
             logoName.textContent='';logoRemove.disabled=true;updateQR();
         });
         document.getElementById('vpn-file').addEventListener('change',async e=>{
@@ -1246,13 +1269,9 @@
             finally{e.target.value='';}
         });
 
-        // Размер и коррекция ошибок
+        // Размер QR-кода
         document.getElementById('qr-size').addEventListener('change', e => {
             state.size = parseInt(e.target.value, 10);
-            updateQR();
-        });
-        document.getElementById('qr-ec').addEventListener('change', e => {
-            state.ecLevel = e.target.value;
             updateQR();
         });
 
@@ -1267,16 +1286,17 @@
             const link=document.createElement('a');
             let objectUrl=null;
             try{
+                const outputSize=effectiveQRSize(state.currentPayload);
                 if(format==='png'){
                     const exportCanvas=document.createElement('canvas');
-                    renderQRToCanvas(state.currentPayload,exportCanvas,state.size,state.fgColor,state.bgColor,state.ecLevel);
+                    renderQRToCanvas(state.currentPayload,exportCanvas,outputSize,state.fgColor,state.bgColor);
                     link.href=exportCanvas.toDataURL('image/png');
                 }else{
-                    const content=renderQRVector(state.currentPayload,state.size,state.fgColor,state.bgColor,state.ecLevel,format);
+                    const content=renderQRVector(state.currentPayload,outputSize,state.fgColor,state.bgColor,null,format);
                     objectUrl=URL.createObjectURL(new Blob([content],{type:format==='svg'?'image/svg+xml;charset=utf-8':'application/postscript'}));
                     link.href=objectUrl;
                 }
-                link.download='qr-'+state.activeTab+'-'+state.size+'px.'+format;
+                link.download='qr-'+state.activeTab+'-'+outputSize+'px.'+format;
                 link.click();
                 showToast(format.toUpperCase()+' скачан');
             }catch{showToast('Не удалось сохранить QR-код',true);}
@@ -1288,7 +1308,7 @@
             if (!state.currentPayload) return;
             try {
                 const exportCanvas = document.createElement('canvas');
-                renderQRToCanvas(state.currentPayload, exportCanvas, state.size, state.fgColor, state.bgColor, state.ecLevel);
+                renderQRToCanvas(state.currentPayload, exportCanvas, effectiveQRSize(state.currentPayload), state.fgColor, state.bgColor);
                 exportCanvas.toBlob(async blob => {
                     if (!blob) {
                         showToast('Не удалось создать изображение', true);
