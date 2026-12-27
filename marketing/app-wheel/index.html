@@ -275,18 +275,15 @@ async function buildShareCard(){
  const svg=chart.cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","632");svg.setAttribute("font-family","Arial, sans-serif");
  const obj=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
  try{const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=obj});
- const canvas=document.createElement("canvas");canvas.width=780;canvas.height=850;
- const ctx=canvas.getContext("2d");ctx.fillStyle="#0e1420";ctx.fillRect(0,0,780,850);
+ const canvas=document.createElement("canvas");canvas.width=780;canvas.height=740;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#0e1420";ctx.fillRect(0,0,780,740);
  ctx.fillStyle="#edf4ff";ctx.font="bold 34px Arial";ctx.textAlign="center";ctx.fillText("Мой пульс деловой активности",390,60);
  ctx.drawImage(img,30,85,720,632);
- ctx.fillStyle="#73aaff";ctx.font="bold 26px Arial";ctx.fillText("Проверить пульс своего бизнеса →",390,762);
- ctx.fillStyle="#a3b2c7";ctx.font="18px Arial";ctx.fillText(shareURL(),390,796);
- ctx.font="bold 18px Arial";ctx.fillText("ТВОЙ ОНЛАЙН",390,829);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(blob&&generation===shareGeneration)shareFile=new File([blob],"my-business-pulse.png",{type:"image/png"});
  }catch(e){console.warn("Share card unavailable",e)}finally{URL.revokeObjectURL(obj)}
 }
 async function sharePulse(){
- const url=shareURL(),caption="Мой пульс деловой активности\nПроверить пульс своего бизнеса: "+url;
+ const url=shareURL(),caption="Проверить пульс своего бизнеса: "+url;
  if(shareFile&&navigator.share&&navigator.canShare?.({files:[shareFile]})){try{await navigator.share({files:[shareFile],title:"Мой пульс деловой активности",text:caption});return}catch(e){if(e.name==="AbortError")return}}
  if(shareFile){const a=document.createElement("a");const u=URL.createObjectURL(shareFile);a.href=u;a.download=shareFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
  try{await navigator.clipboard.writeText(caption);modal("Поделиться",shareFile?"Карточка скачана, текст со ссылкой скопирован. Прикрепите её к сообщению.":"Ссылка скопирована. Карточка пока недоступна.")}catch{modal("Поделиться",(shareFile?"Карточка скачана. ":"")+caption)}
