@@ -238,14 +238,46 @@ function legend(){return '<div class="legend">'+groups.map((g,i)=>'<span style="
 function quads(){return '<div class="quadrants">'+groups.map((g,i)=>'<div class="quad" style="--c:'+levelColor(avg([data[2*i][1],data[2*i+1][1]]))+'"><div class="quadhead">'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+'</b></div>'+data.slice(i*2,i*2+2).map((d,j)=>'<div class="tinyrow hit" data-i="'+(i*2+j)+'"><div>'+d[0]+'<b>'+fr(d[1])+'/10</b></div><div class="bar"><i style="background:'+d[2]+';width:'+d[1]*10+'%"></i></div></div>').join("")+'</div>').join("")+'</div>'}
 
 const steps=[
-["Есть ли у вас чётко сформулированное предложение для основных групп клиентов?","Понимаете ли вы, почему клиенты выбирают именно вас?","Проверяете ли вы спрос и рентабельность каждого ключевого продукта?"],
-["Понятно ли посетителю сайта, чем вы можете ему помочь?","Проверяете ли вы, насколько легко оставить заявку с телефона?","Улучшаете ли вы сайт на основании данных о поведении посетителей?"],
-["Есть ли у вас работающие источники новых клиентов?","Планируете ли вы расходы и объём обращений по каждому каналу?","Сравниваете ли вы результативность каналов и перераспределяете бюджет?"],
-["Фиксируете ли вы источники входящих обращений?","Связываете ли вы рекламные расходы с заявками и продажами?","Используете ли вы эти данные для регулярных решений?"],
-["Фиксируете ли вы все заявки и их текущий статус?","Контролируете ли вы скорость и качество обработки заявок?","Знаете ли вы конверсию каждого этапа продаж и причины потерь?"],
-["Ведёте ли вы единую базу действующих и бывших клиентов?","Есть ли у вас системная работа с повторными покупками?","Измеряете ли вы удержание и долю повторных продаж?"],
-["Закреплены ли роли и ответственность за основные процессы?","Есть ли у команды регулярный план, сроки и контроль выполнения?","Измеряете ли вы результат работы и улучшаете процессы?"],
-["Учитываете ли вы все доходы и расходы бизнеса?","Знаете ли вы прибыль по направлениям деятельности?","Ведёте ли вы прогноз денежных потоков и планируете обязательства?"]
+ [
+  "Вы можете простыми словами объяснить, что продаёте?",
+  "Вы знаете, почему клиенты выбирают именно вас?",
+  "Вы знаете, какие товары или услуги у вас покупают чаще всего?"
+ ],
+ [
+  "У вас есть сайт или страница, где клиент может узнать о вас?",
+  "Клиенту легко связаться с вами через сайт или страницу?",
+  "Вы регулярно обновляете информацию о своих товарах и услугах?"
+ ],
+ [
+  "К вам регулярно приходят новые клиенты?",
+  "Вы регулярно ищете новых клиентов?",
+  "У вас есть несколько способов привлекать клиентов?"
+ ],
+ [
+  "Вы знаете, откуда к вам приходят клиенты?",
+  "Вы знаете, сколько денег тратите на привлечение клиентов?",
+  "Вы знаете, окупается ли ваша реклама?"
+ ],
+ [
+  "Вы записываете все обращения клиентов?",
+  "Вы успеваете отвечать клиентам вовремя?",
+  "Вы знаете, почему некоторые клиенты так и не покупают?"
+ ],
+ [
+  "У вас есть список клиентов, которые уже у вас покупали?",
+  "Вы напоминаете о себе своим прошлым клиентам?",
+  "Вы знаете, сколько клиентов к вам возвращаются?"
+ ],
+ [
+  "Вы заранее планируете работу на неделю?",
+  "Вы знаете, кто и что должен делать, даже если работаете один?",
+  "У вас есть понятный порядок работы с заказами?"
+ ],
+ [
+  "Вы записываете свои доходы и расходы?",
+  "Вы знаете, сколько денег остаётся после всех расходов?",
+  "Вы заранее знаете, хватит ли денег на ближайшие расходы?"
+ ]
 ];
 const advice=[
 ["Уточнить предложение","Опишите целевые сегменты, их задачи и причины выбора вашего продукта."],
@@ -257,13 +289,13 @@ const advice=[
 ["Упорядочить процессы","Определите ответственных, сроки и показатели результата."],
 ["Управлять прибылью","Соберите прогноз доходов, расходов и денег."]
 ];
-const opts=[[1,"Пока этого нет"],[3,"Делаем эпизодически"],[5,"Частично настроено"],[7,"Работает регулярно"],[10,"Управляем системно и измеряем результат"],[null,"Не применимо / затрудняюсь ответить"]];
+const opts=[[1,"Нет"],[3,"Скорее нет"],[5,"Частично"],[7,"Скорее да"],[10,"Да"],[null,"Не относится ко мне"]];
 const demoScores=data.map(d=>d[1]);let answers=Array(24).fill(undefined),idx=0,isDemo=false,view="home";
 const grid=document.querySelector("#grid");document.querySelector(".boardhead").remove();document.querySelector(".board").classList.add("individual","selected");
 const brand=()=>'<div class="brand"><div class="brandmark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156"><polygon fill="#FF0009" points="0,156 104,0 156,78 104,156"/><path fill="#B40000" d="M52 78l10 -16 -20 0 10 16zm21 -31l10 -16 -62 0 10 16 42 0zm20 -31l11 -16 -104 0 10 16 83 0z"/></svg></div>ТВОЙ ОНЛАЙН</div>';
 const shell=(body,cls="quiz")=>{grid.innerHTML='<section class="option"><article class="screen dark chosen '+cls+'">'+brand()+body+'</article></section>';window.scrollTo(0,0)};
 function home(){view="home";shell('<h1 class="title">Пульс деловой активности</h1><p class="intro-copy">Ответьте на 24 вопроса и оцените состояние своего бизнеса по четырем направлениям: упаковка, трафик, продажи и управление. Определите, что уже работает, где есть слабые места и на чём стоит сосредоточиться в следующем месяце.</p><div class="actions"><button class="cta" data-action="start">Начать диагностику</button><p class="foot">Без регистрации и отправки анкеты</p></div>','quiz pulse-home')}
-function question(){view="quiz";let i=Math.floor(idx/3),g=Math.floor(i/2),val=answers[idx];shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="24"><i style="width:'+idx/24*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span><span>'+ (idx+1) +' / 24</span></div><h2 class="question">'+steps[i][idx%3]+'</h2><div class="choices">'+opts.map(([v,t],n)=>'<button class="choice" data-choice="'+n+'" aria-pressed="'+(val!==undefined&&val===v)+'"><i></i>'+t+'</button>').join("")+'</div><div class="quiznav"><button data-action="back">← Назад</button><button class="next" data-action="next" '+(val===undefined?"disabled":"")+'>'+(idx===23?'Показать результат':'Далее →')+'</button></div><p class="foot">Оценивайте фактическое состояние, а не планы.</p>')}
+function question(){view="quiz";let i=Math.floor(idx/3),g=Math.floor(i/2),val=answers[idx];shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="24"><i style="width:'+idx/24*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span><span>'+ (idx+1) +' / 24</span></div><h2 class="question">'+steps[i][idx%3]+'</h2><div class="choices">'+opts.map(([v,t],n)=>'<button class="choice" data-choice="'+n+'" aria-pressed="'+(val!==undefined&&val===v)+'"><i></i>'+t+'</button>').join("")+'</div><div class="quiznav"><button data-action="back">← Назад</button><button class="next" data-action="next" '+(val===undefined?"disabled":"")+'>'+(idx===23?'Показать результат':'Далее →')+'</button></div><p class="foot">Отвечайте так, как обстоят дела сейчас.</p>')}
 const ranked=()=>data.map((d,i)=>({i,score:d[1]})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||a.i-b.i);
 function recs(){let r=ranked().filter(x=>x.score<10).slice(0,3);if(!r.length)return '<p class="insight">'+(mean==null?'Нет оценённых направлений.':'Все оценённые направления на максимальном уровне.')+'</p>';return '<div class="sectiontitle">'+(r.length===3?'Три приоритета на следующий месяц':'Приоритеты на следующий месяц')+'<small>Ваш план</small></div><div class="cards">'+r.map((v,i)=>'<div class="rec"><div class="num">0'+(i+1)+'</div><div><strong>'+advice[v.i][0]+'</strong><p>'+advice[v.i][1]+'</p></div></div>').join("")+'</div>'}
 function result(demo=false){view="result";isDemo=demo;data.forEach((d,i)=>{let a=avg(answers.slice(i*3,i*3+3));d[1]=demo?demoScores[i]:a==null?null:Math.round(a)});mean=avg(data.map(d=>d[1]));let r=ranked(),lo=r[0],hi=r[r.length-1];let state=mean==null?"Нет оценённых направлений":mean>=8?"Сильная основа для развития":mean>=5?"Есть потенциал для роста":"Стоит укрепить базовые процессы";shell('<div class="badge"><b>✓</b> '+(demo?'Пример результата':'Диагностика пройдена · 24/24')+'</div><h2 class="title">Профиль деловой активности</h2><p class="subtitle">Сильные стороны и точки роста</p><div class="summary"><div class="summarytext"><strong>'+state+'</strong><span>Средняя самооценка по '+r.length+' из 8 направлений</span></div></div><section class="visual"><div class="wheelsection">'+radial()+'<p class="tapnote">Нажмите на сектор, чтобы узнать подробнее</p><p class="tapnote scale-hint">10 ступеней · выше балл, ярче синий</p></div><div class="detailsection"><div class="sectiontitle">Баланс по четырём областям <small>из 10</small></div>'+quads()+(r.length?'<p class="insight"><strong>Ваша опора:</strong> '+data[hi.i][0].toLowerCase()+' ('+fr(hi.score)+'/10).<br><strong>Точка роста:</strong> '+data[lo.i][0].toLowerCase()+' ('+fr(lo.score)+'/10).</p>':'')+'</div></section>'+recs()+'<div class="actions"><div class="secondary"><button data-action="share">↗ Поделиться</button><button data-action="save">↓ Сохранить результат</button></div><div class="result-nav"><button class="restart" data-action="restart">'+(demo?'Пройти диагностику':'Пройти заново')+'</button></div><p class="foot">ТВОЙ ОНЛАЙН • Самодиагностика, не аудит<br>'+(demo?'Демонстрационный результат':'Результат по вашим ответам')+'</p></div>',"");buildShareCard()}
