@@ -181,7 +181,7 @@ html { touch-action: manipulation; }
   input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
 }
 </style>
-</head><body><main class="board ym-hide-content"><header class="boardhead"><div><h1>КОЛЕСО БИЗНЕСА / 2027</h1><p>Экран результатов · 4 визуальных направления · одинаковые демоданные</p></div><small>твой-онлайн.рф/2027 · НЕОПУБЛИКОВАННЫЙ ПРОТОТИП</small></header><div class="grid" id="grid"></div></main><footer class="anykey-footer"><a href="../../">Any-Key.[click!] · Все приложения</a></footer><script>
+</head><body><main class="board"><header class="boardhead"><div><h1>КОЛЕСО БИЗНЕСА / 2027</h1><p>Экран результатов · 4 визуальных направления · одинаковые демоданные</p></div><small>твой-онлайн.рф/2027 · НЕОПУБЛИКОВАННЫЙ ПРОТОТИП</small></header><div class="grid" id="grid"></div></main><footer class="anykey-footer"><a href="../../">Any-Key.[click!] · Все приложения</a></footer><script>
 const data=[
 ["Продукт",8,"#42cba5","Сильное предложение: закрепите наиболее востребованные услуги."],
 ["Сайт",7,"#42cba5","Проверьте, легко ли клиенту понять предложение и оставить заявку."],
@@ -262,7 +262,7 @@ const demoScores=data.map(d=>d[1]);let answers=Array(24).fill(undefined),idx=0,i
 const grid=document.querySelector("#grid");document.querySelector(".boardhead").remove();document.querySelector(".board").classList.add("individual","selected");
 const brand=()=>'<div class="brand"><div class="brandmark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156"><polygon fill="#FF0009" points="0,156 104,0 156,78 104,156"/><path fill="#B40000" d="M52 78l10 -16 -20 0 10 16zm21 -31l10 -16 -62 0 10 16 42 0zm20 -31l11 -16 -104 0 10 16 83 0z"/></svg></div>ТВОЙ ОНЛАЙН</div>';
 const shell=(body,cls="quiz")=>{grid.innerHTML='<section class="option"><article class="screen dark chosen '+cls+'">'+brand()+body+'</article></section>';window.scrollTo(0,0)};
-function home(){view="home";shell('<div class="badge">Самодиагностика для предпринимателей</div><h1 class="title">Пульс деловой активности</h1><p class="intro-copy">Оцените состояние своего бизнеса: что уже работает, где есть слабые места и на чём стоит сосредоточиться в следующем месяце.</p><div class="summary"><div class="summarytext"><strong>24 вопроса · около 5 минут</strong><span>8 направлений, 4 области и персональные рекомендации</span></div></div><div class="actions"><button class="cta" data-action="start">Начать диагностику →</button><p class="foot">Без регистрации и передачи данных диагностики.</p></div>','quiz pulse-home')}
+function home(){view="home";shell('<div class="badge">Самодиагностика для предпринимателей</div><h1 class="title">Пульс деловой активности</h1><p class="intro-copy">Оцените состояние своего бизнеса: что уже работает, где есть слабые места и на чём стоит сосредоточиться в следующем месяце.</p><div class="summary"><div class="summarytext"><strong>24 вопроса · около 5 минут</strong><span>8 направлений, 4 области и персональные рекомендации</span></div></div><div class="actions"><button class="cta" data-action="start">Начать диагностику →</button><p class="foot">Без регистрации. Результат рассчитывается на устройстве.</p></div>','quiz pulse-home')}
 function question(){view="quiz";let i=Math.floor(idx/3),g=Math.floor(i/2),val=answers[idx];shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="24"><i style="width:'+idx/24*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span><span>'+ (idx+1) +' / 24</span></div><h2 class="question">'+steps[i][idx%3]+'</h2><div class="choices">'+opts.map(([v,t],n)=>'<button class="choice" data-choice="'+n+'" aria-pressed="'+(val!==undefined&&val===v)+'"><i></i>'+t+'</button>').join("")+'</div><div class="quiznav"><button data-action="back">← Назад</button><button class="next" data-action="next" '+(val===undefined?"disabled":"")+'>'+(idx===23?'Показать результат':'Далее →')+'</button></div><p class="foot">Оценивайте фактическое состояние, а не планы.</p>')}
 const ranked=()=>data.map((d,i)=>({i,score:d[1]})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||a.i-b.i);
 function recs(){let r=ranked().filter(x=>x.score<10).slice(0,3);if(!r.length)return '<p class="insight">'+(mean==null?'Нет оценённых направлений.':'Все оценённые направления на максимальном уровне.')+'</p>';return '<div class="sectiontitle">'+(r.length===3?'Три приоритета на следующий месяц':'Приоритеты на следующий месяц')+'<small>Ваш план</small></div><div class="cards">'+r.map((v,i)=>'<div class="rec"><div class="num">0'+(i+1)+'</div><div><strong>'+advice[v.i][0]+'</strong><p>'+advice[v.i][1]+'</p></div></div>').join("")+'</div>'}
@@ -306,8 +306,8 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
     document.head.append(tag);
   })(window, document, 'https://mc.yandex.ru/metrika/tag.js?id=114366607');
   ym(114366607, 'init', {
-    ssr: true, webvisor: false, clickmap: false,
-    referrer: document.referrer, url: location.origin + location.pathname, accurateTrackBounce: true, trackLinks: false
+    ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer',
+    referrer: document.referrer, url: location.origin + location.pathname + location.search, accurateTrackBounce: true, trackLinks: true
   });
 }
 </script>
