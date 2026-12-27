@@ -2,11 +2,11 @@
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
- --type-body:18px;--type-small:16px;--type-title:clamp(20px,6.1vw,30px);--type-heading:23px;--type-group:17px;--type-number:22px;--type-graph-label:15px;--type-graph-number:17px;--font-system:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ --type-body:18px;--leading-body:1.4;--type-small:16px;--type-title:clamp(20px,6.1vw,30px);--type-heading:23px;--type-group:17px;--type-number:22px;--type-graph-label:15px;--type-graph-number:17px;--font-system:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
  --radius:12px;--gold:#e8bd65;--red:#ff3138;--green:#6fd100;--yellow:#ffcc00;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--outer);color:var(--fg);font-family:var(--font-system);font-size:var(--type-body);line-height:1.5;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--outer);color:var(--fg);font-family:var(--font-system);font-size:var(--type-body);line-height:var(--leading-body);-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.hit:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
@@ -19,7 +19,7 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .header-count{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted);font-size:var(--type-small);font-weight:650;font-variant-numeric:tabular-nums}
 .header-count svg{width:17px;height:17px;flex-shrink:0;stroke:#42cba5;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .title{font-size:var(--type-title);line-height:1.2;letter-spacing:-.4px;white-space:nowrap;font-weight:800;margin:20px 0 16px}
-.intro-copy,.statement,.summarytext,.rec p,.insight,.save-note,.help-block p,.embed-note{font-size:inherit;line-height:1.5}
+.intro-copy,.statement,.summarytext,.rec p,.insight,.save-note,.help-block p,.embed-note{font-size:inherit;line-height:var(--leading-body)}
 .intro-copy{color:var(--muted);margin:0 0 16px}.intro-copy p+p{margin-top:13px}.statement{margin:0 0 17px}
 .actions{display:grid;gap:12px;margin-top:24px}.pulse-home .actions{margin-top:0}
 .cta{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;width:100%;border:0;border-radius:var(--radius);background:var(--action);color:white;padding:13px 10px;font-weight:700}
@@ -644,7 +644,7 @@ function sizeOnlineAuthor(panel){
  const cs=getComputedStyle(box),ls=getComputedStyle(label),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
  if(!ctx)return;
  const measure=(s,word)=>{ctx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;return ctx.measureText(word);};
- const m=measure(cs,"Н"),l=measure(ls,"ОНЛАЙН"),line=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;
+ const m=measure(cs,"Н"),l=measure(ls,"ОНЛАЙН"),line=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4;
  const baseline=(line-(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent)-(m.fontBoundingBoxDescent||0))/2+(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent);
  const top=baseline-m.actualBoundingBoxAscent, gap=Math.max(8,line-m.actualBoundingBoxAscent),height=2*line+m.actualBoundingBoxAscent;
  const lh=parseFloat(ls.lineHeight)||parseFloat(ls.fontSize),lb=(lh-(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent)-(l.fontBoundingBoxDescent||0))/2+(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent);
