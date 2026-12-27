@@ -1,8 +1,8 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=1"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=2"></script><script src="assets/pulse-replies.js?v=1"></script><script src="assets/pulse-illustrations.js?v=1"></script><style>
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
- --type-body:18px;--leading-body:1.4;--type-small:16px;--type-title:clamp(20px,6.1vw,30px);--type-heading:23px;--type-group:17px;--type-number:22px;--type-graph-label:15px;--type-graph-number:17px;--font-system:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ --type-body:18px;--leading-body:1.5;--type-small:16px;--type-title:clamp(20px,6.1vw,30px);--type-heading:23px;--type-group:17px;--type-number:22px;--type-graph-label:15px;--type-graph-number:17px;--font-system:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
  --radius:12px;--gold:#e8bd65;--red:#ff3138;--green:#6fd100;--yellow:#ffcc00;
 }
 *{box-sizing:border-box}
@@ -29,9 +29,9 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .qmeta{font-size:var(--type-small);color:var(--muted)}
 .question,.pulse-contact-heading h2{font-size:var(--type-heading);font-weight:750;line-height:1.28;margin:17px 0 8px}
 .choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}.choice{min-width:0;text-align:center;padding:8px 0;border:1px solid transparent;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:78px;font-size:clamp(12px,3.55vw,var(--type-small));line-height:1.15;color:var(--fg)}.choice i{display:block;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex:none}.choice[aria-checked=true]{border-color:var(--primary);background:#253854}.choice[aria-checked=true] i{border:7px solid var(--primary)}
-.choice.not-applicable{display:flex;width:100%;min-height:40px;margin-top:3px;padding:8px;justify-content:center;align-items:center;font-size:var(--type-small);color:var(--muted);background:transparent;border-color:transparent}.choice.not-applicable[aria-pressed=true]{border-color:var(--primary);color:var(--fg);background:#253854}.question-feedback{margin-top:16px}.question-feedback:empty{display:none}
-.quiznav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.quiznav[hidden]{display:none}.quiznav button{width:100%;min-height:48px;padding:11px 8px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);font-weight:650;line-height:1.2}.quiznav .next{background:var(--action);border:0}
-.summary{min-width:0}
+.choice.not-applicable{display:flex;width:100%;min-height:40px;margin-top:9px;padding:8px;justify-content:center;align-items:center;font-size:var(--type-small);color:var(--muted);background:transparent;border-color:transparent}.choice.not-applicable[aria-pressed=true]{border-color:var(--primary);color:var(--fg);background:#253854}.question-feedback{margin-top:28px}.question-feedback:empty{display:none}
+.quiznav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:28px 0 18px}.quiznav[hidden]{display:none}.quiznav button{width:100%;min-height:48px;padding:11px 8px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);font-weight:650;line-height:1.2}.quiznav .next{background:var(--action);border:0}
+.summary{min-width:0}.summary.is-waiting .summarytext{min-height:102px;box-shadow:none;background:transparent;border-color:transparent}.summary.is-waiting .online-message{display:none}
 .summarytext{display:flow-root;min-width:0;padding:14px 15px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:break-word}
 .online-author{float:left;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;margin:var(--author-top,7px) var(--author-gap,14px) 0 0;color:var(--muted);font:inherit;height:var(--author-height,67px);width:var(--author-width,54px)}
 .online-author-label{font-size:11px;font-weight:750;line-height:1;letter-spacing:.1px;flex:none;transform:translateY(var(--label-shift,0px))}
@@ -204,14 +204,14 @@ html { touch-action: manipulation; }
 </style>
 </head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent" target="_blank" rel="noopener noreferrer">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div><a href="../../">Any-Key.[click!] · Все приложения</a></footer><script>
 const data=[
-["Продукт",8,"#42cba5","Сильное предложение: закрепите наиболее востребованные услуги."],
-["Сайт",7,"#42cba5","Проверьте, легко ли клиенту понять предложение и оставить заявку."],
-["Привлечение",6,"#efb85b","Определите, какие каналы приносят качественные обращения."],
-["Аналитика",3,"#efb85b","Свяжите вложения в рекламу, заявки и продажи. Начните со стоимости привлечения."],
-["Продажи",7,"#f07883","Проверьте скорость обработки заявок и потери между этапами."],
-["Лояльность",4,"#f07883","Запланируйте повторные обращения и работу с клиентской базой."],
-["Команда",5,"#7daaff","Фиксируйте ответственных, сроки и повторяющиеся процессы."],
-["Финансы",4,"#7daaff","Ведите прогноз движения денег и прибыль по направлениям."]
+["Продукт",4,"#42cba5","Сильное предложение: закрепите наиболее востребованные услуги."],
+["Сайт",3.5,"#42cba5","Проверьте, легко ли клиенту понять предложение и оставить заявку."],
+["Привлечение",3,"#efb85b","Определите, какие каналы приносят качественные обращения."],
+["Аналитика",1.5,"#efb85b","Свяжите вложения в рекламу, заявки и продажи. Начните со стоимости привлечения."],
+["Продажи",3.5,"#f07883","Проверьте скорость обработки заявок и потери между этапами."],
+["Лояльность",2,"#f07883","Запланируйте повторные обращения и работу с клиентской базой."],
+["Команда",2.5,"#7daaff","Фиксируйте ответственных, сроки и повторяющиеся процессы."],
+["Финансы",2,"#7daaff","Ведите прогноз движения денег и прибыль по направлениям."]
 ];
 const types=[
 ["01 · Радиальная карта","dark","У бизнеса есть опора","Колесо зрелости показывает, что стоит усилить."],
@@ -221,7 +221,7 @@ const types=[
 ];
 // Same monochrome blue, varying only the intensity on the wheel.
 const levelColor=x=>"#73aaff";
-const wheelIntensity=x=>{const t=Math.max(0,Math.min(1,(x-1)/9));return .22+.78*t};data.forEach(d=>d[2]=levelColor(d[1]));const groups=["Упаковка","Трафик","Продажи","Управление"];
+const wheelIntensity=x=>{const t=Math.max(0,Math.min(1,(x-1)/4));return .22+.78*t};data.forEach(d=>d[2]=levelColor(d[1]));const groups=["Упаковка","Трафик","Продажи","Управление"];
 const colors=["#42cba5","#efb85b","#f07883","#7daaff"];
 const avg=a=>{let v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length*10)/10:null};let mean=avg(data.map(d=>d[1]));
 const fr=n=>n==null?"—":n.toLocaleString("ru-RU",{maximumFractionDigits:1});
@@ -230,9 +230,9 @@ const arc=(cx,cy,r,a,b)=>{let p=polar(cx,cy,r,a),q=polar(cx,cy,r,b);return "M"+p
 function sector(cx,cy,r,a,b,r0=0){let p=polar(cx,cy,r,a),q=polar(cx,cy,r,b),u=polar(cx,cy,r0,b),v=polar(cx,cy,r0,a);return r0? "M"+p.join(",")+" A"+r+","+r+" 0 0,1 "+q.join(",")+" L"+u.join(",")+" A"+r0+","+r0+" 0 0,0 "+v.join(",")+"Z":"M"+cx+","+cy+"L"+p.join(",")+"A"+r+","+r+" 0 0,1 "+q.join(",")+"Z"}
 function radial(){
   const cx=180,cy=158,r=103,inner=31,step=(r-inner)/10,fg="#edf4ff",muted="#a8b7ce";
-  let a='<svg class="chart" viewBox="0 0 360 316" role="img" aria-label="Кольцевое колесо бизнеса: восемь направлений, десять уровней, средний балл '+fr(mean)+'">';
+  let a='<svg class="chart" viewBox="0 0 360 316" role="img" aria-label="Кольцевое колесо бизнеса: восемь направлений, шкала от одного до пяти, средний балл '+fr(mean)+'">';
   for(let i=0;i<8;i++){
-    let d=data[i],start=-90+i*45,end=start+45,rv=inner+step*(d[1]||0);
+    let d=data[i],start=-90+i*45,end=start+45,rv=inner+step*2*(d[1]||0);
     a+='<path d="'+sector(cx,cy,r,start,end,inner)+'" fill="#1e2c40"/>';
     if(d[1]!=null) a+='<path d="'+sector(cx,cy,rv,start,end,inner)+'" fill="#73aaff" fill-opacity="'+wheelIntensity(d[1])+'"/>';
   }
@@ -243,20 +243,20 @@ function radial(){
     let ang=-90+i*45,[x1,y1]=polar(cx,cy,inner,ang),[x2,y2]=polar(cx,cy,r,ang);
     a+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#0e1420" stroke-width="'+(i%2===0?2.2:1.2)+'" pointer-events="none"/>';
   }
-  const meanColor=mean==null?muted:mean<=4?'#ff3138':mean>=8.5?'#6fd100':'#ffcc00';a+='<text class="mean-score" x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" fill="'+meanColor+'" font-size="34" font-weight="800">'+fr(mean)+'</text>';
+  const meanColor=mean==null?muted:mean<=2?'#ff3138':mean>=4.25?'#6fd100':'#ffcc00';a+='<text class="mean-score" x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" fill="'+meanColor+'" font-size="34" font-weight="800">'+fr(mean)+'</text>';
   for(let i=0;i<8;i++){
     let d=data[i], [x,y]=[[250,22],[310,100],[307,234],[250,293],[110,293],[53,234],[50,100],[110,22]][i];
-    a+='<path class="hit" tabindex="0" data-i="'+i+'" aria-label="'+d[0]+' '+d[1]+' из 10" d="'+sector(cx,cy,r,-90+i*45,-45+i*45,inner)+'" fill="transparent"/>';
-    a+='<g class="hit" data-i="'+i+'" text-anchor="middle"><text x="'+x+'" y="'+(y-3)+'" font-size="15" font-weight="600" fill="'+muted+'">'+d[0]+'</text><text x="'+x+'" y="'+(y+15)+'" font-size="17" font-weight="700" fill="#73aaff">'+fr(d[1])+'/10</text></g>';
+    a+='<path class="hit" tabindex="0" data-i="'+i+'" aria-label="'+d[0]+' '+d[1]+' из 5" d="'+sector(cx,cy,r,-90+i*45,-45+i*45,inner)+'" fill="transparent"/>';
+    a+='<g class="hit" data-i="'+i+'" text-anchor="middle"><text x="'+x+'" y="'+(y-3)+'" font-size="15" font-weight="600" fill="'+muted+'">'+d[0]+'</text><text x="'+x+'" y="'+(y+15)+'" font-size="17" font-weight="700" fill="#73aaff">'+fr(d[1])+'/5</text></g>';
   }
   return a+'</svg>';
 }
-function radar(){let cx=180,cy=147,r=88,line="#ced9e9";let a='<svg class="chart" viewBox="0 0 360 294" role="img" aria-label="Радар диагностики">';for(let n=2;n<=10;n+=2){let pts=data.map((d,i)=>polar(cx,cy,r*n/10,-90+i*45).join(",")).join(" ");a+='<polygon points="'+pts+'" fill="none" stroke="'+line+'" stroke-width="1"/>'}for(let i=0;i<8;i++){let [x,y]=polar(cx,cy,r,-90+i*45);a+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+line+'"/>'}a+='<polygon points="'+data.map((d,i)=>polar(cx,cy,r*d[1]/10,-90+i*45).join(",")).join(" ")+'" fill="#2c79de29" stroke="#286bd0" stroke-width="2.5"/>';for(let i=0;i<8;i++){let d=data[i],ang=-90+i*45;let [x,y]=polar(cx,cy,r*d[1]/10,ang),[lx,ly]=polar(cx,cy,r+34,ang);let anchor=i%2===0?"middle":i<4?"start":"end";if(i===2)lx=303;if(i===6)lx=57;a+='<circle class="hit" tabindex="0" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="4.3" fill="'+d[2]+'" stroke="#fff" stroke-width="1.5"/><g class="hit" data-i="'+i+'" text-anchor="'+anchor+'"><text x="'+lx+'" y="'+(ly-2)+'" font-size="10.5" font-weight="600" fill="#50627a">'+d[0]+'</text><text x="'+lx+'" y="'+(ly+12)+'" font-size="13" font-weight="800" fill="#20334e">'+fr(d[1])+'/10</text></g>'}return a+'</svg>'}
-function rings(){let cx=100,cy=100,a='<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="Кольца показателей">';for(let i=0;i<8;i++){let d=data[i],r=92-i*9.4;a+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="#385164" stroke-opacity=".6" stroke-width="6"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+arc(cx,cy,r,-90,-90+360*d[1]/10)+'" fill="none" stroke="'+d[2]+'" stroke-width="6" stroke-linecap="round"/>'}return a+'<text x="100" y="97" fill="#f3fffd" text-anchor="middle" font-size="29" font-weight="800">'+fr(mean)+'</text><text x="100" y="111" text-anchor="middle" font-size="10" fill="#91adae">из 10</text></svg>'}
-function groupWheel(){let cx=180,cy=111,r=92;let a='<svg class="chart" viewBox="0 0 360 222" role="img" aria-label="Четыре блока, восемь направлений">';for(let i=0;i<8;i++){let d=data[i],start=-90+i*45+2,end=start+41;a+='<path d="'+sector(cx,cy,r,start,end,45)+'" fill="#373447"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+sector(cx,cy,45+47*d[1]/10,start,end,45)+'" fill="'+d[2]+'" fill-opacity=".86"/>'}
-for(let i=0;i<4;i++){let ang=-45+90*i,[x,y]=polar(cx,cy,108,ang),m=avg([data[2*i][1],data[2*i+1][1]]);a+='<text x="'+x+'" y="'+y+'" fill="'+colors[i]+'" text-anchor="middle" font-size="12" font-weight="800">'+fr(m)+'</text>'}return a+'<text x="180" y="108" text-anchor="middle" fill="#f2eeff" font-size="26" font-weight="800">'+fr(mean)+'</text><text x="180" y="126" text-anchor="middle" fill="#afa5c7" font-size="10">из 10</text></svg>'}
-function legend(){return '<div class="legend">'+groups.map((g,i)=>'<span style="--color:'+colors[i]+'"><i class="dot"></i>'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/10</small>')+'</b></span>').join("")+'</div>'}
-function quads(){return '<div class="quadrants">'+groups.map((g,i)=>'<div class="quad" style="--c:'+levelColor(avg([data[2*i][1],data[2*i+1][1]]))+'"><div class="quadhead">'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/10</small>')+'</b></div>'+data.slice(i*2,i*2+2).map((d,j)=>'<div class="tinyrow hit" data-i="'+(i*2+j)+'"><div>'+d[0]+'<b>'+fr(d[1])+'/10</b></div><div class="bar"><i style="background:'+d[2]+';width:'+d[1]*10+'%"></i></div></div>').join("")+'</div>').join("")+'</div>'}
+function radar(){let cx=180,cy=147,r=88,line="#ced9e9";let a='<svg class="chart" viewBox="0 0 360 294" role="img" aria-label="Радар диагностики">';for(let n=2;n<=10;n+=2){let pts=data.map((d,i)=>polar(cx,cy,r*n/10,-90+i*45).join(",")).join(" ");a+='<polygon points="'+pts+'" fill="none" stroke="'+line+'" stroke-width="1"/>'}for(let i=0;i<8;i++){let [x,y]=polar(cx,cy,r,-90+i*45);a+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+line+'"/>'}a+='<polygon points="'+data.map((d,i)=>polar(cx,cy,r*d[1]/5,-90+i*45).join(",")).join(" ")+'" fill="#2c79de29" stroke="#286bd0" stroke-width="2.5"/>';for(let i=0;i<8;i++){let d=data[i],ang=-90+i*45;let [x,y]=polar(cx,cy,r*d[1]/5,ang),[lx,ly]=polar(cx,cy,r+34,ang);let anchor=i%2===0?"middle":i<4?"start":"end";if(i===2)lx=303;if(i===6)lx=57;a+='<circle class="hit" tabindex="0" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="4.3" fill="'+d[2]+'" stroke="#fff" stroke-width="1.5"/><g class="hit" data-i="'+i+'" text-anchor="'+anchor+'"><text x="'+lx+'" y="'+(ly-2)+'" font-size="10.5" font-weight="600" fill="#50627a">'+d[0]+'</text><text x="'+lx+'" y="'+(ly+12)+'" font-size="13" font-weight="800" fill="#20334e">'+fr(d[1])+'/5</text></g>'}return a+'</svg>'}
+function rings(){let cx=100,cy=100,a='<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="Кольца показателей">';for(let i=0;i<8;i++){let d=data[i],r=92-i*9.4;a+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="#385164" stroke-opacity=".6" stroke-width="6"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+arc(cx,cy,r,-90,-90+360*d[1]/5)+'" fill="none" stroke="'+d[2]+'" stroke-width="6" stroke-linecap="round"/>'}return a+'<text x="100" y="97" fill="#f3fffd" text-anchor="middle" font-size="29" font-weight="800">'+fr(mean)+'</text><text x="100" y="111" text-anchor="middle" font-size="10" fill="#91adae">из 5</text></svg>'}
+function groupWheel(){let cx=180,cy=111,r=92;let a='<svg class="chart" viewBox="0 0 360 222" role="img" aria-label="Четыре блока, восемь направлений">';for(let i=0;i<8;i++){let d=data[i],start=-90+i*45+2,end=start+41;a+='<path d="'+sector(cx,cy,r,start,end,45)+'" fill="#373447"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+sector(cx,cy,45+47*d[1]/5,start,end,45)+'" fill="'+d[2]+'" fill-opacity=".86"/>'}
+for(let i=0;i<4;i++){let ang=-45+90*i,[x,y]=polar(cx,cy,108,ang),m=avg([data[2*i][1],data[2*i+1][1]]);a+='<text x="'+x+'" y="'+y+'" fill="'+colors[i]+'" text-anchor="middle" font-size="12" font-weight="800">'+fr(m)+'</text>'}return a+'<text x="180" y="108" text-anchor="middle" fill="#f2eeff" font-size="26" font-weight="800">'+fr(mean)+'</text><text x="180" y="126" text-anchor="middle" fill="#afa5c7" font-size="10">из 5</text></svg>'}
+function legend(){return '<div class="legend">'+groups.map((g,i)=>'<span style="--color:'+colors[i]+'"><i class="dot"></i>'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/5</small>')+'</b></span>').join("")+'</div>'}
+function quads(){return '<div class="quadrants">'+groups.map((g,i)=>'<div class="quad" style="--c:'+levelColor(avg([data[2*i][1],data[2*i+1][1]]))+'"><div class="quadhead">'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/5</small>')+'</b></div>'+data.slice(i*2,i*2+2).map((d,j)=>'<div class="tinyrow hit" data-i="'+(i*2+j)+'"><div>'+d[0]+'<b>'+fr(d[1])+'/5</b></div><div class="bar"><i style="background:'+d[2]+';width:'+d[1]*20+'%"></i></div></div>').join("")+'</div>').join("")+'</div>'}
 
 const steps=[
  [
@@ -444,7 +444,7 @@ const advice=[
     "Запишите доходы и расходы, посчитайте реальную прибыль и проверьте, хватит ли денег на обязательные платежи в ближайший месяц."
   ]
 ];
-const opts=[[10,"Да"],[7,"Скорее да"],[5,"Частично"],[3,"Скорее нет"],[1,"Нет"],[null,"Не относится ко мне"]];
+const opts=[[1,"Нет"],[2,"Немного"],[3,"Частично"],[4,"В основном"],[5,"Да"],[null,"Не относится ко мне"]];
 const demoScores=data.map(d=>d[1]);let answers=Array(TOTAL).fill(undefined),idx=0,isDemo=false,view="home";
 const grid=document.querySelector("#grid");document.querySelector(".board").classList.add("individual","selected");
 const brand=()=>'<div class="brand"><div class="brandmark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156"><polygon fill="#FF0009" points="0,156 104,0 156,78 104,156"/><path fill="#B40000" d="M52 78l10 -16 -20 0 10 16zm21 -31l10 -16 -62 0 10 16 42 0zm20 -31l11 -16 -104 0 10 16 83 0z"/></svg></div>ТВОЙ ОНЛАЙН</div>';
@@ -495,104 +495,30 @@ function animatePulseAmounts(){
  requestAnimationFrame(frame);
 }
 function question(){
- view="quiz";let q=questions[idx],i=q.sector,g=Math.floor(i/2),val=answers[idx];if(val===undefined){sound?.scene("question");sound?.themeCue("question")}else sound?.scene("feedback");
- shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="'+TOTAL+'"><i style="width:'+idx/TOTAL*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span></div><h2 class="question">'+(idx+1)+'. '+q.title+'</h2><p class="statement">'+q.statement+'</p><div class="choices" role="radiogroup" aria-label="Насколько вы согласны с утверждением">'+opts.slice(0,5).map(([v,t],n)=>'<button type="button" class="choice" role="radio" data-choice="'+n+'" aria-checked="'+(val===v)+'" tabindex="'+(val===v||(n===0&&!opts.slice(0,5).some(([x])=>x===val))?0:-1)+'"><i aria-hidden="true"></i><span>'+t.replace("Скорее ","Скорее<br>")+'</span></button>').join("")+'</div><button type="button" class="choice not-applicable" data-choice="5" aria-pressed="'+(val===null)+'">Не относится ко мне</button><div class="question-feedback" aria-live="polite"></div><div class="quiznav" hidden><button data-action="back">← Назад</button><button class="next" data-action="next" disabled>'+(idx===TOTAL-1?'Показать результат':'Далее →')+'</button></div>','quiz',idx+1);
- if(val!==undefined)showQuestionFeedback(val,false);
+ view="quiz";let q=questions[idx],i=q.sector,g=Math.floor(i/2),val=answers[idx];sound?.scene("question");if(val===undefined)sound?.themeCue("question");
+ shell('<div class="quiz-progress" role="progressbar" aria-valuenow="'+idx+'" aria-valuemax="'+TOTAL+'"><i style="width:'+idx/TOTAL*100+'%"></i></div><div class="qmeta"><span>'+groups[g]+' · '+data[i][0]+'</span></div><h2 class="question">'+(idx+1)+'. '+q.title+'</h2><p class="statement">'+q.statement+'</p>'+(window.PulseIllustration?.render(idx)||"")+'<div class="choices" role="radiogroup" aria-label="Насколько вы согласны с утверждением">'+opts.slice(0,5).map(([v,t],n)=>'<button type="button" class="choice" role="radio" data-choice="'+n+'" aria-checked="'+(val===v)+'" tabindex="'+(val===v||(n===0&&!opts.slice(0,5).some(([x])=>x===val))?0:-1)+'"><i aria-hidden="true"></i><span>'+t.replace("В основном","В<br>основном")+'</span></button>').join("")+'</div><button type="button" class="choice not-applicable" data-choice="5" aria-pressed="'+(val===null)+'">Не относится ко мне</button><div class="question-feedback" aria-live="polite"></div><div class="quiznav" hidden><button data-action="back">← Назад</button><button class="next" data-action="next" disabled>'+(idx===TOTAL-1?'Показать результат':'Далее →')+'</button></div>','quiz',idx+1);
+ if(val!==undefined)showQuestionFeedback(val,false);else prepareWaitingOnline();
 }
-const QUESTION_TOOLS=[
- ["Карта бизнеса","зафиксировать предложение для каждого направления"],
- ["Карта бизнеса","сопоставить предложения и отличия от конкурентов"],
- ["Торговый модуль и аналитика","сравнить спрос на товары и услуги"],
- ["Финансовая модель","сопоставить выручку, себестоимость и прибыль"],
- ["Модуль сайтов","создать понятную страницу о товарах и услугах"],
- ["Модуль сайтов и CRM","проверить путь от страницы до заявки"],
- ["Модуль сайтов и торговый модуль","поддерживать цены, ассортимент и контакты в актуальном состоянии"],
- ["Модуль сайтов и контент","собрать отзывы и примеры работ"],
- ["Управление продвижением","запланировать регулярное привлечение клиентов"],
- ["Управление продвижением","собрать действия по продвижению в единый план"],
- ["Маркетинг и аналитика","сравнить результаты разных каналов"],
- ["Календарь задач и продвижения","распланировать привлечение клиентов заранее"],
- ["Сквозная аналитика","связать источник обращения с заявкой и продажей"],
- ["Сквозная аналитика","посчитать стоимость привлечения по каналам"],
- ["Сквозная аналитика","сопоставить вложения в рекламу и выручку"],
- ["Маркетинг и аналитика","сравнить число обращений по каждому каналу"],
- ["CRM","собрать обращения и вести их до результата"],
- ["CRM и уведомления","контролировать время обработки заявок"],
- ["CRM","фиксировать причины отказов и анализировать потери"],
- ["CRM и аналитика","отследить переход от обращения к заказу"],
- ["CRM","собирать контакты и историю покупок"],
- ["CRM и автоматизация","планировать повторные контакты"],
- ["CRM и аналитика","отслеживать повторные покупки"],
- ["CRM и Карта бизнеса","фиксировать обратную связь после продажи"],
- ["Задачи и календарь","планировать работу на неделю"],
- ["Задачи и команда","распределять ответственность и сроки"],
- ["Карта бизнеса","описать путь клиента и связать его с рабочими процессами"],
- ["Автоматизация","структурировать повторяющиеся действия"],
- ["Ассистент Онлайн","разобрать задачу и подобрать способ ускорить работу"],
- ["Управленческий учёт","системно фиксировать поступления и платежи"],
- ["Управленческий учёт","сопоставить доходы, расходы и прибыль"],
- ["Финансовое планирование","составить прогноз поступлений и обязательных платежей"],
- ["Финансовая модель","спланировать резерв на непредвиденные ситуации"]
-];
-const QUESTION_PRAISE=[
- "Понятное предложение экономит время и клиенту, и вам.","Чёткое отличие помогает клиенту сделать выбор.","Знание спроса помогает не распылять ресурсы.","Вы понимаете, на чём действительно зарабатываете.",
- "У клиентов уже есть точка входа в ваш бизнес.","Чем проще путь до заказа, тем меньше потерянных клиентов.","Актуальная информация укрепляет доверие клиентов.","Отзывы и примеры работ помогают клиентам принять решение.",
- "Регулярный поток клиентов — важная опора бизнеса.","Системное продвижение даёт более предсказуемый результат.","Разные каналы уменьшают зависимость от одного источника.","План продвижения помогает действовать, а не только реагировать.",
- "Вы знаете, какие источники приводят клиентов.","Когда стоимость привлечения известна, вложениями проще управлять.","Вы понимаете, какие вложения работают.","Вы можете сравнивать каналы по результатам.",
- "Ни одно обращение не должно теряться.","Своевременный ответ помогает удерживать интерес клиента.","Причины отказов подсказывают, что улучшить.","Вы видите, насколько эффективно работают продажи.",
- "Единая история клиентов помогает лучше их понимать.","Работа с постоянными клиентами поддерживает продажи.","Вы понимаете, почему клиенты возвращаются.","Обратная связь помогает вовремя замечать проблемы.",
- "Планирование освобождает время для развития.","Понятная ответственность снижает нагрузку на владельца.","Упорядоченная работа помогает выполнить обещания клиенту.","Автоматизация помогает возвращать время для важных задач.","ИИ может усиливать вашу работу, не заменяя здравый смысл.",
- "Учёт помогает видеть реальные деньги бизнеса.","Знание прибыли даёт опору для решений.","Вы заранее видите возможные финансовые риски.","Резерв даёт бизнесу свободу действий в сложный период."
-];
-const QUESTION_POSITIVE_TOOLS=[
-  "В Карте бизнеса платформы «ТВОЙ ОНЛАЙН» можно связать торговое предложение с конкретными этапами пути клиента и увидеть, где оно лучше всего работает.",
-  "Карта бизнеса платформы «ТВОЙ ОНЛАЙН» поможет сравнивать предложения по направлениям и проверять, насколько убедительно вы доносите свои преимущества.",
-  "Торговый модуль и аналитика платформы «ТВОЙ ОНЛАЙН» помогут отслеживать спрос по отдельным товарам и услугам, а не только по общему обороту.",
-  "Финансовая модель платформы «ТВОЙ ОНЛАЙН» поможет сравнивать маржинальность отдельных товаров и направлений, чтобы замечать изменения вовремя.",
-  "С модулем сайтов платформы «ТВОЙ ОНЛАЙН» можно системно развивать страницы, сохраняя актуальность предложений и измеряя результаты.",
-  "Модуль сайтов и CRM платформы «ТВОЙ ОНЛАЙН» помогут отслеживать путь клиента от посещения страницы до заказа и находить новые возможности для улучшения.",
-  "Связка торгового модуля и сайта платформы «ТВОЙ ОНЛАЙН» поможет держать ассортимент и цены в актуальном состоянии из одного источника.",
-  "Модуль сайтов и контент платформы «ТВОЙ ОНЛАЙН» помогут развивать библиотеку отзывов и кейсов и использовать их на подходящих страницах.",
-  "Управление продвижением платформы «ТВОЙ ОНЛАЙН» поможет следить за регулярностью и качеством потока клиентов по разным каналам.",
-  "В модуле продвижения платформы «ТВОЙ ОНЛАЙН» можно связать планы с фактическими обращениями и продажами.",
-  "Маркетинг и аналитика платформы «ТВОЙ ОНЛАЙН» помогут сравнивать каналы по качеству обращений и результативности вложений.",
-  "В календаре платформы «ТВОЙ ОНЛАЙН» можно объединить все планы и контролировать выполнение в срок.",
-  "Сквозная аналитика платформы «ТВОЙ ОНЛАЙН» поможет детализировать источники клиентов вплоть до отдельной кампании и связать их с продажами.",
-  "Сквозная аналитика платформы «ТВОЙ ОНЛАЙН» поможет сравнивать стоимость привлечения по каналам и кампаниям в динамике.",
-  "Сквозная аналитика платформы «ТВОЙ ОНЛАЙН» поможет оценивать не только выручку, но и отдачу от вложений в каждый канал.",
-  "Маркетинг и аналитика платформы «ТВОЙ ОНЛАЙН» помогут сравнивать обращения по периодам и выявлять изменение эффективности каналов.",
-  "В CRM платформы «ТВОЙ ОНЛАЙН» можно вести каждое обращение, отслеживать его историю и видеть результат работы с ним.",
-  "CRM и уведомления платформы «ТВОЙ ОНЛАЙН» помогут контролировать скорость ответа и вовремя замечать задержки.",
-  "CRM платформы «ТВОЙ ОНЛАЙН» поможет собирать причины отказов по этапам и выявлять повторяющиеся проблемы в продажах.",
-  "CRM и аналитика платформы «ТВОЙ ОНЛАЙН» помогут сравнивать конверсию по этапам, направлениям и источникам клиентов.",
-  "В CRM платформы «ТВОЙ ОНЛАЙН» можно детализировать историю взаимодействия и находить возможности для повторных продаж.",
-  "CRM и автоматизация платформы «ТВОЙ ОНЛАЙН» помогут планировать персональные напоминания о следующем контакте с клиентом.",
-  "CRM и аналитика платформы «ТВОЙ ОНЛАЙН» помогут сравнивать частоту повторных покупок и выявлять, какие клиенты возвращаются чаще.",
-  "CRM и Карта бизнеса платформы «ТВОЙ ОНЛАЙН» помогут связывать обратную связь с конкретным участком обслуживания клиента.",
-  "Задачи и календарь платформы «ТВОЙ ОНЛАЙН» помогут видеть загрузку, сроки и выполнение планов в одном месте.",
-  "В модуле задач и команды платформы «ТВОЙ ОНЛАЙН» можно отслеживать распределение ответственности и выполнение поручений.",
-  "Карта бизнеса платформы «ТВОЙ ОНЛАЙН» поможет детализировать рабочие процессы от первого обращения до исполнения заказа и видеть связи между ними.",
-  "В модуле автоматизации платформы «ТВОЙ ОНЛАЙН» можно объединять повторяющиеся операции в последовательности и контролировать их выполнение.",
-  "Ассистент Онлайн платформы «ТВОЙ ОНЛАЙН» поможет находить новые способы применения ИИ в ежедневных рабочих задачах.",
-  "Управленческий учёт платформы «ТВОЙ ОНЛАЙН» поможет анализировать поступления и платежи с детализацией по направлениям бизнеса.",
-  "Управленческий учёт платформы «ТВОЙ ОНЛАЙН» поможет сравнивать прибыль по периодам и направлениям, а не только в целом.",
-  "Финансовое планирование платформы «ТВОЙ ОНЛАЙН» поможет уточнять прогноз движения денег и заранее видеть возможные отклонения.",
-  "Финансовая модель платформы «ТВОЙ ОНЛАЙН» поможет планировать размер резерва и оценивать его достаточность при изменении доходов."
-];
+const SKIP_REPLIES=["Понимаю. Оставим этот вопрос без оценки, чтобы результат отражал только то, что касается вашего предложения.","Этот пункт не относится к вашей ситуации. Не будем учитывать его в расчёте.","Понятно, этот способ привлечения для вас неактуален. Пропустим оценку.","Учтём, что этот показатель не относится к вашей работе.","Хорошо, не будем оценивать то, что для вашего бизнеса не требуется.","Этот вопрос можно пропустить. Он не повлияет на итоговый балл.","Если такой процесс вам не нужен, не включаем его в диагностику.","Зафиксируем, что этот пункт не применим. Итог будет рассчитан без него."];
 function questionReply(v){
- if(v===null)return "Понятно. Если это направление не относится к вашему бизнесу, пропустим его при расчёте результата.";
- if(v>=7)return (v===10?"Отлично! ":"Хорошая основа. ")+QUESTION_PRAISE[idx]+" "+QUESTION_POSITIVE_TOOLS[idx];
- const [tool,action]=QUESTION_TOOLS[idx];
- return (v===5?"Есть над чем поработать. ":"Ничего страшного. ")+"В платформе «ТВОЙ ОНЛАЙН» для этого предусмотрен инструмент «"+tool+"»: он поможет "+action+".";
+ if(v===null)return SKIP_REPLIES[questions[idx].sector];
+ return window.PulseReplies?.[idx]?.[v-1]??"Ответ принят. Можно продолжить диагностику.";
+}
+function prepareWaitingOnline(){
+ const feedback=grid.querySelector(".question-feedback");if(!feedback)return;
+ feedback.innerHTML=onlineSpeech("");
+ const panel=feedback.querySelector(".summary");panel.classList.add("is-waiting");panel.setAttribute("aria-label","Онлайн ожидает ответа");
+ sizeOnlineAuthor(panel);animateOnlineBlink(panel.querySelector(".online-avatar"));
 }
 function showQuestionFeedback(val,animate=true){
  const feedback=grid.querySelector(".question-feedback"),nav=grid.querySelector(".quiznav");
  if(!feedback||!nav)return;
  nav.hidden=true; nav.querySelector(".next").disabled=true;
- feedback.innerHTML=onlineSpeech(questionReply(val));
- const panel=feedback.querySelector(".summary");
+ let panel=feedback.querySelector(".summary");
+ if(!panel){feedback.innerHTML=onlineSpeech(questionReply(val));panel=feedback.querySelector(".summary")}
+ else{panel.querySelector(".online-message").textContent=questionReply(val);panel.classList.remove("is-waiting");panel.setAttribute("aria-label","Реплика ассистента Онлайн");}
  const done=()=>{if(panel.isConnected){nav.hidden=false;nav.querySelector(".next").disabled=false;}};
- if(animate){sound?.answer(val);animateOnlineSpeech(feedback,done);}else{sound?.scene("feedback");sizeOnlineAuthor(panel);animateOnlineBlink(panel.querySelector(".online-avatar"));done();}
+ if(animate){sound?.answer(val);animateOnlineSpeech(feedback,done);}else{sound?.scene("question");sizeOnlineAuthor(panel);animateOnlineBlink(panel.querySelector(".online-avatar"));done();}
 }
 
 const QUESTION_ACTIONS=["проверьте, могут ли клиенты понять предложение без дополнительных объяснений","сформулируйте одно ясное отличие от конкурентов","выделите товары и услуги с наибольшим спросом","посчитайте, какие товары и услуги дают больше прибыли","создайте одну понятную страницу о товарах и услугах","пройдите путь клиента от сайта до заявки","обновите цены, контакты и условия работы","добавьте реальные отзывы и примеры работ","выберите один способ регулярного привлечения клиентов","запланируйте конкретные действия по продвижению на неделю","проверьте ещё один канал привлечения, чтобы не зависеть от одного","составьте план продвижения на месяц","начните фиксировать, откуда приходит каждый клиент","посчитайте стоимость привлечения одного клиента","сопоставьте вложения в рекламу с продажами и прибылью","начните считать обращения по каждому каналу","соберите обращения в одном месте, чтобы ни одно не потерялось","установите понятное время ответа на обращение","спросите клиентов, почему они отказались от покупки","сравните число обращений с числом заказов","соберите контакты и историю покупок в одном месте","запланируйте общение с теми, кто уже покупал","выясните, почему клиенты возвращаются и как часто это происходит","спросите клиентов, довольны ли они результатом","составьте план работы на неделю вместо постоянного тушения пожаров","распределите задачи, которые можно поручить другим","опишите понятный порядок действий от обращения до выполнения заказа","автоматизируйте одну повторяющуюся ручную операцию","выберите одну повторяющуюся задачу, где ИИ может помочь","запишите доходы и расходы в таблицу или программу","посчитайте прибыль после вычета всех расходов","составьте прогноз обязательных платежей на месяц, чтобы избежать кассового разрыва","определите, какой финансовый резерв нужен на случай снижения доходов"];
@@ -601,11 +527,11 @@ const tieOrder=[7,2,4,0,1,3,5,6];
 const ranked=()=>data.map((d,i)=>({i,score:d[1],raw:avg(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]))})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||(a.raw??a.score)-(b.raw??b.score)||tieOrder.indexOf(a.i)-tieOrder.indexOf(b.i));
 function classify(r){
  if(!r.length)return {strong:[],relative:[],growth:[]};
- const strong=r.filter(x=>x.score>8);
+ const strong=r.filter(x=>x.score>4);
  const hi=r[r.length-1].score,lo=r[0].score;
- const relative=strong.length===0&&r.length>1&&hi>4&&hi!==lo?r.filter(x=>x.score===hi):[];
+ const relative=strong.length===0&&r.length>1&&hi>2&&hi!==lo?r.filter(x=>x.score===hi):[];
  const excluded=new Set([...strong,...relative].map(x=>x.i));
- return {strong,relative,growth:r.filter(x=>!excluded.has(x.i)&&x.score<=8).slice(0,3)};
+ return {strong,relative,growth:r.filter(x=>!excluded.has(x.i)&&x.score<=4).slice(0,3)};
 }
 function insight(r){
  const {strong,relative,growth}=classify(r);const names=list=>list.map(x=>data[x.i][0].toLowerCase()).join(', ');
@@ -627,11 +553,11 @@ function summaryLine(r){
  else if(r.every(x=>x.score===r[0].score)){first=opener+'все оценённые направления развиты примерно одинаково. Не пытайтесь улучшить всё сразу.'}
  else first=opener+'некоторые базовые процессы ещё нужно укрепить.';
  if(!low)return first;
- return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=4?'На наш взгляд, это сейчас самое критичное.':'На наш взгляд, это сейчас самый важный шаг.');
+ return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=2?'На наш взгляд, это сейчас самое критичное.':'На наш взгляд, это сейчас самый важный шаг.');
 }
 function recs(r){const {growth}=classify(r);if(!growth.length)return '';return '<section class="priority-section"><div class="sectiontitle">Что сделать прямо сейчас</div><div class="cards">'+growth.map((v,i)=>'<div class="rec"><div class="num">0'+(i+1)+'</div><div><strong>'+advice[v.i][0]+'</strong><p>'+advice[v.i][1]+'</p></div></div>').join("")+'</div></section>'}
 function animateOnlineBlink(avatar){
- if(!avatar)return;
+ if(!avatar||avatar.dataset.blinkStarted==="1")return;avatar.dataset.blinkStarted="1";
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),random=(lo,hi)=>lo+Math.random()*(hi-lo);
  function later(first=false){setTimeout(()=>{if(!avatar.isConnected||reduced.matches)return;blink(Math.random()<.30?2:1)},first?random(2300,4900):random(5000,10500))}
  function blink(count){
@@ -651,16 +577,16 @@ function sizeOnlineAuthor(panel){
  const cs=getComputedStyle(box),ls=getComputedStyle(label),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
  if(!ctx)return;
  const measure=(s,word)=>{ctx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;return ctx.measureText(word);};
- const m=measure(cs,"Н"),l=measure(ls,"ОНЛАЙН"),line=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4;
+ const m=measure(cs,"Н"),l=measure(ls,"ОНЛАЙН"),line=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;
  const baseline=(line-(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent)-(m.fontBoundingBoxDescent||0))/2+(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent);
- const top=baseline-m.actualBoundingBoxAscent, gap=Math.max(8,line-m.actualBoundingBoxAscent),height=2*line+m.actualBoundingBoxAscent;
+ const top=baseline-m.actualBoundingBoxAscent, gap=Math.max(19,line-m.actualBoundingBoxAscent+8),height=2*line+m.actualBoundingBoxAscent;
  const lh=parseFloat(ls.lineHeight)||parseFloat(ls.fontSize),lb=(lh-(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent)-(l.fontBoundingBoxDescent||0))/2+(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent);
  author.style.setProperty("--author-top",top+"px");author.style.setProperty("--author-gap",gap+"px");author.style.setProperty("--author-height",height+"px");author.style.setProperty("--author-width",Math.max(34,height-lh-3)+"px");author.style.setProperty("--label-shift",(lh-lb)+"px");
 }
 function animateOnlineSpeech(root=grid,onDone=()=>{}){
  const bubble=root.querySelector('.online-message'),panel=root.querySelector('.summary');
  if(!bubble||!panel){onDone();return;}
- sizeOnlineAuthor(panel);
+ sizeOnlineAuthor(panel);const speechToken=String(Number(panel.dataset.speechToken||0)+1);panel.dataset.speechToken=speechToken;
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onDone();return;}
  animateOnlineBlink(panel.querySelector('.online-avatar'));
  const text=bubble.textContent||'',parts=text.split(/(\s+)/),frag=document.createDocumentFragment(),words=[];
@@ -670,7 +596,7 @@ function animateOnlineSpeech(root=grid,onDone=()=>{}){
  panel.classList.add('is-typing');
  const duration=Math.min(3000,Math.max(800,words.length*65));
  let shown=0,start=null;function frame(now){
-  if(!panel.isConnected)return;
+  if(!panel.isConnected||panel.dataset.speechToken!==speechToken)return;
   if(start===null)start=now+280;
   const count=Math.max(0,Math.min(words.length,Math.floor((now-start)/duration*words.length)+1));
   if(shown<count)sound?.word();while(shown<count)words[shown++].classList.remove('pending-word');
@@ -678,7 +604,7 @@ function animateOnlineSpeech(root=grid,onDone=()=>{}){
  }
  requestAnimationFrame(frame);
 }
-function result(demo=false){view="result";sound?.scene("result");isDemo=demo;data.forEach((d,i)=>{let a=avg(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]));d[1]=a==null?null:Math.round(a)});mean=avg(data.map(d=>d[1]));let r=ranked();shell('<h2 class="title">Пульс деловой активности</h2>'+(demo?'<p class="preview-note">Демонстрационный результат</p>':'')+onlineSpeech(summaryLine(r))+'<section class="visual"><div class="wheelsection">'+radial()+'</div><div class="detailsection"><div class="sectiontitle">Баланс вашего бизнеса</div>'+quads()+insight(r)+'</div></section>'+recs(r)+'<section class="actions"><p class="save-note">Сохраните свои показатели на сегодняшний день, чтобы через месяц снова пройти диагностику и увидеть, что изменилось.</p><div class="secondary"><button data-action="share" aria-label="Поделиться результатом"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg>Поделиться результатом</button><button data-action="save" aria-label="Сохранить данные"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Сохранить данные</button><button data-action="restart"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 9V3m0 6h6"/></svg>Пройти заново</button></div></section><section class="help-block"><img class="author-photo" src="assets/dmitry-office-night-offset.webp" alt="Дмитрий Чёрный за рабочим столом" width="1280" height="720" loading="eager" decoding="async"><p><strong>Дорогие друзья!</strong></p><p>По своему опыту знаю: в управлении бизнесом почти всегда срабатывает эффект фонарика. Куда направлено внимание, там кипит работа. А то, что остаётся в тени, постепенно отстаёт и начинает тормозить развитие всего бизнеса.</p><p>Именно поэтому мы создали платформу «ТВОЙ ОНЛАЙН», которая помогает видеть бизнес целиком, контролировать сильные стороны, замечать зоны риска и находить точки роста.</p><p>Приглашаю вас на бесплатную консультацию, на которой вместе разберём результаты вашей диагностики, определим, с чего стоит начать, подберём инструменты для решения ваших задач и предоставим бесплатный доступ к платформе.</p>'+consultationForm()+'</section>',"pulse-result",TOTAL);animateOnlineSpeech();bindContact();buildShareCard()}
+function result(demo=false){view="result";sound?.scene("result");isDemo=demo;data.forEach((d,i)=>{let a=avg(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]));d[1]=a});mean=avg(data.map(d=>d[1]));let r=ranked();shell('<h2 class="title">Пульс деловой активности</h2>'+(demo?'<p class="preview-note">Демонстрационный результат</p>':'')+onlineSpeech(summaryLine(r))+'<section class="visual"><div class="wheelsection">'+radial()+'</div><div class="detailsection"><div class="sectiontitle">Баланс вашего бизнеса</div>'+quads()+insight(r)+'</div></section>'+recs(r)+'<section class="actions"><p class="save-note">Сохраните свои показатели на сегодняшний день, чтобы через месяц снова пройти диагностику и увидеть, что изменилось.</p><div class="secondary"><button data-action="share" aria-label="Поделиться результатом"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg>Поделиться результатом</button><button data-action="save" aria-label="Сохранить данные"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Сохранить данные</button><button data-action="restart"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 9V3m0 6h6"/></svg>Пройти заново</button></div></section><section class="help-block"><img class="author-photo" src="assets/dmitry-office-night-offset.webp" alt="Дмитрий Чёрный за рабочим столом" width="1280" height="720" loading="eager" decoding="async"><p><strong>Дорогие друзья!</strong></p><p>По своему опыту знаю: в управлении бизнесом почти всегда срабатывает эффект фонарика. Куда направлено внимание, там кипит работа. А то, что остаётся в тени, постепенно отстаёт и начинает тормозить развитие всего бизнеса.</p><p>Именно поэтому мы создали платформу «ТВОЙ ОНЛАЙН», которая помогает видеть бизнес целиком, контролировать сильные стороны, замечать зоны риска и находить точки роста.</p><p>Приглашаю вас на бесплатную консультацию, на которой вместе разберём результаты вашей диагностики, определим, с чего стоит начать, подберём инструменты для решения ваших задач и предоставим бесплатный доступ к платформе.</p>'+consultationForm()+'</section>',"pulse-result",TOTAL);animateOnlineSpeech();bindContact();buildShareCard()}
 const pulseFormURL = 'https://tvoyonline.ru/embed/forms/49286384-6df3-4f90-b34c-283cc8cfdcc5';
 function consultationForm() {
     return '<div class="consultation-card ym-hide-content ym-disable-keys"><header class="consultation-author"><h3>Консультацию ведёт:</h3><strong class="consultation-name">Дмитрий Чёрный</strong><p>Генеральный директор компании Кибернетика, основатель SEO.ТОП и разработчик платформы ТВОЙ ОНЛАЙН. В интернет-маркетинге с 2005 года.</p></header>'
@@ -715,6 +641,7 @@ window.addEventListener('message', event => {
     const message = event.data;
     switch (message?.type) {
         case 'tvoy-form:ready:v1':
+            frame.dataset.diagnosticVersion=Array.isArray(message.diagnosticVersions)&&message.diagnosticVersions.includes('pulse-2')?'pulse-2':'pulse-1';
             for (const [field,id] of [["consentUrl","pulse-consent-link"],["privacyUrl","pulse-policy-link"]]) {
                 try {const link=new URL(message[field]);if(link.origin===origin&&/^\/documents\/pulse\/(?:policy|consent)(?:-v2)?$/.test(link.pathname))document.getElementById(id).href=link.href;} catch {}
             }
@@ -727,10 +654,12 @@ window.addEventListener('message', event => {
         case 'tvoy-form:request-result:v1':
             if (typeof message.id !== 'string' || message.id.length !== 36) return;
             const valid = view === 'result' && !isDemo && answers.length === 33
-                && answers.every(answer => [null, 1, 3, 5, 7, 10].includes(answer));
+                && answers.every(answer => [null, 1, 2, 3, 4, 5].includes(answer));
+            const version=frame.dataset.diagnosticVersion==='pulse-2'?'pulse-2':'pulse-1';
+            const legacy=[null,1,3,5,7,10];
             frame.contentWindow.postMessage({
                 type: 'tvoy-form:result:v1', id: message.id,
-                diagnostic: valid ? {version: 'pulse-1', answers: [...answers]} : null,
+                diagnostic: valid ? {version, answers: version==='pulse-2'?[...answers]:answers.map(v=>v==null?null:legacy[v])} : null,
             }, origin);
             break;
     }
@@ -757,12 +686,12 @@ async function sharePulse(){
  try{await navigator.clipboard.writeText(caption);modal("Поделиться",shareFile?"Карточка скачана, текст со ссылкой скопирован. Прикрепите её к сообщению.":"Ссылка скопирована. Карточка пока недоступна.")}catch{modal("Поделиться",(shareFile?"Карточка скачана. ":"")+caption)}
 }
 function modal(title,body){let el=document.createElement("div");el.className="modal";el.innerHTML='<div><h3>'+title+'</h3><p>'+body+'</p><button>Понятно</button></div>';el.addEventListener("click",()=>el.remove());document.body.appendChild(el)}
-async function saveResult(){let svg=grid.querySelector(".chart").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","600");svg.setAttribute("font-family","Arial, sans-serif");let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));try{let img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});let c=document.createElement("canvas");c.width=780;c.height=1000;let x=c.getContext("2d");x.fillStyle="#0e1420";x.fillRect(0,0,780,1000);x.fillStyle="#edf4ff";x.font="bold 35px Arial";x.textAlign="center";x.fillText("Мой пульс деловой активности",390,65);x.drawImage(img,30,75,720,600);x.textAlign="left";for(let i=0;i<8;i++){let col=i%4<2?0:1,row=Math.floor(i/4)*2+i%2,xx=40+col*370,yy=700+row*55;x.font="21px Arial";x.fillStyle="#edf4ff";x.fillText(data[i][0]+" · "+fr(data[i][1])+"/10",xx,yy);x.fillStyle="#28394e";x.fillRect(xx,yy+12,330,9);x.fillStyle="#73aaff";x.fillRect(xx,yy+12,330*(data[i][1]||0)/10,9)}x.textAlign="center";x.font="18px Arial";x.fillStyle="#a3b2c7";x.fillText((isDemo?"Демонстрационный результат · ":"")+new Date().toLocaleDateString("ru-RU"),390,970);let link=document.createElement("a");link.download="pulse-result.png";link.href=c.toDataURL("image/png");link.click()}catch{modal("Не удалось сохранить","Попробуйте открыть прототип в обычном браузере.")}finally{URL.revokeObjectURL(url)}}
+async function saveResult(){let svg=grid.querySelector(".chart").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","600");svg.setAttribute("font-family","Arial, sans-serif");let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));try{let img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});let c=document.createElement("canvas");c.width=780;c.height=1000;let x=c.getContext("2d");x.fillStyle="#0e1420";x.fillRect(0,0,780,1000);x.fillStyle="#edf4ff";x.font="bold 35px Arial";x.textAlign="center";x.fillText("Мой пульс деловой активности",390,65);x.drawImage(img,30,75,720,600);x.textAlign="left";for(let i=0;i<8;i++){let col=i%4<2?0:1,row=Math.floor(i/4)*2+i%2,xx=40+col*370,yy=700+row*55;x.font="21px Arial";x.fillStyle="#edf4ff";x.fillText(data[i][0]+" · "+fr(data[i][1])+"/5",xx,yy);x.fillStyle="#28394e";x.fillRect(xx,yy+12,330,9);x.fillStyle="#73aaff";x.fillRect(xx,yy+12,330*(data[i][1]||0)/5,9)}x.textAlign="center";x.font="18px Arial";x.fillStyle="#a3b2c7";x.fillText((isDemo?"Демонстрационный результат · ":"")+new Date().toLocaleDateString("ru-RU"),390,970);let link=document.createElement("a");link.download="pulse-result.png";link.href=c.toDataURL("image/png");link.click()}catch{modal("Не удалось сохранить","Попробуйте открыть прототип в обычном браузере.")}finally{URL.revokeObjectURL(url)}}
 document.addEventListener("click",e=>{const target=e.target.closest("button");if(!target||target.disabled||target.dataset.action==="sound")return;const first=!sound?.state().primed,opening=first&&target.dataset.action==="start";sound?.unlock().then(ok=>{if(ok){sound.click();if(opening)sound.themeCue("opening")}})},true);
-document.addEventListener("click",async e=>{let h=e.target.closest("[data-i]");if(h&&view==="result"){let i=Number(h.dataset.i),d=data[i];modal(d[0]+" · "+fr(d[1])+"/10",d[1]==null?"Направление не оценено.":advice[i][1]);return}let q=e.target.closest("[data-choice]");if(q&&view==="quiz"){const v=opts[Number(q.dataset.choice)]?.[0];if(v===undefined)return;const changed=answers[idx]!==v;answers[idx]=v;grid.querySelectorAll(".choice").forEach(b=>{if(b.getAttribute("role")==="radio"){b.setAttribute("aria-checked",String(b===q));b.tabIndex=b===q||q.dataset.choice==="5"&&b.dataset.choice==="0"?0:-1;}else b.setAttribute("aria-pressed",String(b===q));});if(changed||!grid.querySelector(".question-feedback .summary"))showQuestionFeedback(v);return}let b=e.target.closest("[data-action]");if(!b)return;switch(b.dataset.action){case "sound":sound?.toggle();break;case "start":case "restart":{if(isDemo){const url=new URL(location.href);url.searchParams.delete('preview');if(location.protocol!=='file:')history.replaceState(null,'',url.href);isDemo=false}answers=Array(TOTAL).fill(undefined);idx=0;question();break;}case "back":if(idx>0){idx--;question()}else home();break;case "next":if(answers[idx]===undefined)return;if(idx===TOTAL-1)result();else{idx++;question()}break;case "share":await sharePulse();break;case "save":await saveResult();break}});
-document.addEventListener("keydown",e=>{if(view==="quiz"&&e.target.matches('[role="radio"]')&&["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();const radios=[...grid.querySelectorAll('[role="radio"]')],i=radios.indexOf(e.target),next=radios[(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:4))%5];next.focus();next.click();return;}if(view==="result"&&(e.key==="Enter"||e.key===" ")&&e.target.matches("[data-i]")){e.preventDefault();e.target.click?.();if(e.target instanceof SVGElement){let i=Number(e.target.dataset.i);modal(data[i][0]+" · "+fr(data[i][1])+"/10",advice[i][1])}}});
+document.addEventListener("click",async e=>{let h=e.target.closest("[data-i]");if(h&&view==="result"){let i=Number(h.dataset.i),d=data[i];modal(d[0]+" · "+fr(d[1])+"/5",d[1]==null?"Направление не оценено.":advice[i][1]);return}let q=e.target.closest("[data-choice]");if(q&&view==="quiz"){const v=opts[Number(q.dataset.choice)]?.[0];if(v===undefined)return;const changed=answers[idx]!==v;answers[idx]=v;grid.querySelectorAll(".choice").forEach(b=>{if(b.getAttribute("role")==="radio"){b.setAttribute("aria-checked",String(b===q));b.tabIndex=b===q||q.dataset.choice==="5"&&b.dataset.choice==="0"?0:-1;}else b.setAttribute("aria-pressed",String(b===q));});if(changed||!grid.querySelector(".question-feedback .summary"))showQuestionFeedback(v);return}let b=e.target.closest("[data-action]");if(!b)return;switch(b.dataset.action){case "sound":sound?.toggle();break;case "start":case "restart":{if(isDemo){const url=new URL(location.href);url.searchParams.delete('preview');if(location.protocol!=='file:')history.replaceState(null,'',url.href);isDemo=false}answers=Array(TOTAL).fill(undefined);idx=0;question();break;}case "back":if(idx>0){idx--;question()}else home();break;case "next":if(answers[idx]===undefined)return;if(idx===TOTAL-1)result();else{idx++;question()}break;case "share":await sharePulse();break;case "save":await saveResult();break}});
+document.addEventListener("keydown",e=>{if(view==="quiz"&&e.target.matches('[role="radio"]')&&["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();const radios=[...grid.querySelectorAll('[role="radio"]')],i=radios.indexOf(e.target),next=radios[(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:4))%5];next.focus();next.click();return;}if(view==="result"&&(e.key==="Enter"||e.key===" ")&&e.target.matches("[data-i]")){e.preventDefault();e.target.click?.();if(e.target instanceof SVGElement){let i=Number(e.target.dataset.i);modal(data[i][0]+" · "+fr(data[i][1])+"/5",advice[i][1])}}});
 if(new URLSearchParams(location.search).get('preview')==='result'){
- answers=[10,10,7,10, 5,3,7,5, 1,3,3,5, 3,5,7,3, 5,7,5,3, 7,5,7,7, 3,5,3,5,3, 1,3,1,3];idx=TOTAL-1;result(true);
+ answers=[5,5,4,5, 3,2,4,3, 1,2,2,3, 2,3,4,2, 3,4,3,2, 4,3,4,4, 2,3,2,3,2, 1,2,1,2];idx=TOTAL-1;result(true);
 }else home();
 sound?.boot();
 function initTelegramFullscreen(){

@@ -67,12 +67,13 @@ function tone(note,t,len,level,voice="pulse",out=fx){
  g.gain.exponentialRampToValueAtTime(Math.max(.0002,level*.50),Math.max(t+attack+.001,end-.025));g.gain.exponentialRampToValueAtTime(.0001,end+.025);
  o.connect(g);g.connect(out);o.start(t);o.stop(end+.035)
 }
-function tickNoise(t,level=.045){
+function tickNoise(t,level=.055,frequency=1240,length=.034){
  if(!ctx||!noise)return;
  const b=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();
- b.buffer=noise;f.type="bandpass";f.frequency.value=1240;f.Q.value=.8;
- g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.027);
- b.connect(f);f.connect(g);g.connect(fx);b.start(t);b.stop(t+.028)
+ b.buffer=noise;f.type="bandpass";f.frequency.value=frequency;f.Q.value=.95;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.0025);
+ g.gain.exponentialRampToValueAtTime(.0001,t+length);
+ b.connect(f);f.connect(g);g.connect(fx);b.start(t);b.stop(t+length+.002)
 }
 function stopTheme(){
  if(timer){clearInterval(timer);timer=null}
@@ -116,7 +117,7 @@ function scene(name){
 }
 function click(){
  if(!running())return;
- const t=ctx.currentTime+.008;tone(76,t,.040,.082,"triangle");tone(64,t+.015,.033,.035,"soft");tickNoise(t,.022)
+ tickNoise(ctx.currentTime+.008,.075,1220,.035)
 }
 function themeCue(kind){
  if(!running())return;
@@ -125,15 +126,16 @@ function themeCue(kind){
  else if(kind==="opening"){[62,69,76,78].forEach((m,i)=>tone(m,t+i*.09,.14,.12,"pulse"))}
 }
 function answer(v){
- scene("feedback");if(!running())return;const t=ctx.currentTime+.018;
- if(v!=null&&v>=7){tone(74,t,.09,.11,"triangle");tone(78,t+.11,.10,.105,"soft");tone(81,t+.22,.15,.09,"pulse")}
- else {tone(69,t,.085,.075,"triangle");tone(74,t+.105,.13,.075,"soft")}
+ // The quiz's two pulse voices and triangle bass continue uninterrupted.
+ // Selection is handled by click() on the separate noise channel.
+ if(sceneName!=="question")scene("question");
 }
 function word(){
- if(!running()||ctx.currentTime-lastWord<.055)return;
+ if(!running()||ctx.currentTime-lastWord<.049)return;
  lastWord=ctx.currentTime;
- const t=ctx.currentTime+.007,notes=[73,76,71,74,69,78,72,74],m=notes[voiceIndex++%notes.length];
- tone(m,t,.038,.071,"soft");tone(m-12,t+.009,.032,.030,"triangle")
+ const bands=[1550,1210,1700,1320,1450,1900,1280,1620],f=bands[voiceIndex++%bands.length];
+ // Only the NES-like noise channel is used for the word typing effect.
+ tickNoise(ctx.currentTime+.006,.085,f,.032);
 }
 function setEnabled(value){
  enabled=!!value;try{localStorage.setItem(KEY,enabled?"1":"0")}catch{}
