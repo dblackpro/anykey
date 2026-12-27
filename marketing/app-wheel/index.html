@@ -31,27 +31,23 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .choices{display:grid;gap:8px}.choice{text-align:left;padding:13px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);display:flex;align-items:center;gap:10px;min-height:52px;line-height:1.35}.choice i{display:block;width:18px;height:18px;border-radius:50%;border:1px solid var(--muted);flex:none}.choice[aria-pressed=true]{border-color:var(--primary);background:#253854}.choice[aria-pressed=true] i{border:5px solid var(--primary)}
 .choice.not-applicable{margin-top:5px;color:var(--muted);background:transparent}
 .quiznav{display:flex;gap:10px;margin:18px 0}.quiznav button{min-height:48px;padding:11px 15px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card)}.quiznav .next{flex:1;background:var(--action);border:0}
-.summary{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:14px}
-.online-author{display:grid;justify-items:center;gap:4px;align-content:start;color:var(--muted);font-size:var(--type-small);font-weight:750;line-height:1.2}
+.summary{min-width:0}
+.summarytext{display:flow-root;min-width:0;padding:14px 15px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:break-word}
+.online-author{float:left;display:flex;flex-direction:column;align-items:center;gap:4px;margin:5px 12px 3px 0;margin-top:calc((1.5em - 1cap)/2 - 1.6px);color:var(--muted);font:inherit}
+.online-author-label{font-size:11px;font-weight:750;line-height:1.15;letter-spacing:.1px}
 .online-avatar{display:block;width:52px;height:52px;color:var(--fg);overflow:visible}
 .online-avatar .online-corners{color:var(--red)}
-.online-avatar .online-eyes{animation:online-look 7.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.online-avatar .online-eye-l,.online-avatar .online-eye-r{animation:online-blink 5.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.online-avatar .online-eye-r{animation-name:online-wink}
-.online-avatar .online-talk{opacity:0}
-.summary.is-typing .online-avatar .online-smile{animation:online-mouth-rest .36s steps(1) infinite}
+.online-avatar .online-eyes{transform-box:fill-box;transform-origin:center;transition:transform 75ms ease-in-out}
+.online-avatar.is-blinking .online-eyes{transform:scaleY(.13)}
+.online-avatar .online-straight,.online-avatar .online-talk{opacity:0}
+.summary.is-typing .online-avatar .online-smile{opacity:0}
+.summary.is-typing .online-avatar .online-straight{animation:online-mouth-rest .36s steps(1) infinite}
 .summary.is-typing .online-avatar .online-talk{animation:online-mouth-talk .36s steps(1) infinite}
-@keyframes online-look{0%,32%,87%,100%{transform:translateX(0)}40%,53%{transform:translateX(1.3px)}65%,77%{transform:translateX(-1px)}}
-@keyframes online-blink{0%,43%,48%,100%{transform:scaleY(1)}45%,46%{transform:scaleY(.13)}}
-@keyframes online-wink{0%,43%,48%,73%,79%,100%{transform:scaleY(1)}45%,46%,76%,77%{transform:scaleY(.13)}}
 @keyframes online-mouth-rest{0%,100%{opacity:1}50%{opacity:0}}
 @keyframes online-mouth-talk{0%,100%{opacity:0}50%{opacity:1}}
-.summarytext{position:relative;min-width:0;padding:14px 15px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:break-word}
-.summarytext::before{content:"";position:absolute;left:-6px;top:21px;width:10px;height:10px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 .summarytext .online-word{opacity:1}
 .summarytext .online-word.pending-word{opacity:0}
-@media(max-width:620px){.summary{grid-template-columns:minmax(0,1fr);gap:10px}.online-author{display:flex;align-items:center;justify-content:flex-start;gap:8px}.online-avatar{width:42px;height:42px}.summarytext::before{left:16px;top:-6px;transform:rotate(135deg)}}
-@media(prefers-reduced-motion:reduce){.online-avatar *, .summary.is-typing .online-avatar *{animation:none!important}.summarytext .online-word.pending-word{opacity:1}}
+@media(prefers-reduced-motion:reduce){.online-avatar *, .summary.is-typing .online-avatar *{animation:none!important;transition:none!important}.summarytext .online-word.pending-word{opacity:1}}
 .visual{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin-top:22px}.wheelsection{padding-bottom:12px}
 .chart{width:100%;height:auto;max-width:440px;margin:0 auto;display:block;overflow:visible}.chart text{font-family:var(--font-system)}.chart circle:not(.hit){pointer-events:none}
 .hit{cursor:pointer}.hit:focus{stroke:#fff;stroke-width:2}
@@ -528,13 +524,25 @@ function summaryLine(r){
  return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=4?'На наш взгляд, это сейчас самое критичное.':'На наш взгляд, это сейчас самый важный шаг.');
 }
 function recs(r){const {growth}=classify(r);if(!growth.length)return '';return '<section class="priority-section"><div class="sectiontitle">Что сделать прямо сейчас</div><div class="cards">'+growth.map((v,i)=>'<div class="rec"><div class="num">0'+(i+1)+'</div><div><strong>'+advice[v.i][0]+'</strong><p>'+advice[v.i][1]+'</p></div></div>').join("")+'</div></section>'}
+function animateOnlineBlink(avatar){
+ if(!avatar)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),random=(lo,hi)=>lo+Math.random()*(hi-lo);
+ function later(first=false){setTimeout(()=>{if(!avatar.isConnected||reduced.matches)return;blink(Math.random()<.30?2:1)},first?random(2300,4900):random(5000,10500))}
+ function blink(count){
+  if(!avatar.isConnected||reduced.matches)return;
+  avatar.classList.add('is-blinking');
+  setTimeout(()=>{avatar.classList.remove('is-blinking');if(!avatar.isConnected||reduced.matches)return;if(count>1)setTimeout(()=>blink(count-1),random(160,380));else later()},random(90,145));
+ }
+ later(true);
+}
 function onlineSpeech(text){
- const avatar='<svg class="online-avatar" viewBox="0 0 48 48" aria-hidden="true"><g class="online-corners" stroke="currentColor" stroke-width="3.9" fill="none"><path d="M3.4 14V3.4H14 M34 3.4H44.6V14 M44.6 34V44.6H34 M14 44.6H3.4V34"/></g><g fill="currentColor"><g class="online-eyes"><rect class="online-eye-l" x="16.53" y="18.4" width="2.75" height="2.75"/><rect class="online-eye-r" x="28.73" y="18.4" width="2.75" height="2.75"/></g><g class="online-smile"><rect x="18.5" y="27.6" width="2.75" height="2.75"/><rect x="26.75" y="27.6" width="2.75" height="2.75"/><rect x="19.88" y="30.08" width="8.24" height="2.75"/></g><rect class="online-talk" x="20.15" y="27.05" width="7.7" height="4.67" rx="1"/></g></svg>';
- return '<section class="summary" aria-label="Реплика ассистента Онлайн"><div class="online-author">'+avatar+'<span>ОНЛАЙН</span></div><div class="summarytext">'+text+'</div></section>';
+ const avatar='<svg class="online-avatar" viewBox="0 0 48 48" aria-hidden="true"><g class="online-corners" stroke="currentColor" stroke-width="3.9" fill="none"><path d="M3.4 14V3.4H14 M34 3.4H44.6V14 M44.6 34V44.6H34 M14 44.6H3.4V34"/></g><g fill="currentColor"><g class="online-eyes"><rect class="online-eye-l" x="16.53" y="18.4" width="2.75" height="2.75"/><rect class="online-eye-r" x="28.73" y="18.4" width="2.75" height="2.75"/></g><path class="online-smile" d="M17.5 28h3v1.5h7V28h3v2.2h-3v1H20v-1h-2.5z"/><rect class="online-straight" x="18.5" y="28.5" width="11" height="2" rx=".45"/><rect class="online-talk" x="20.15" y="27.05" width="7.7" height="4.67" rx="1"/></g></svg>';
+ return '<section class="summary" aria-label="Реплика ассистента Онлайн"><div class="summarytext"><span class="online-author">'+avatar+'<span class="online-author-label">ОНЛАЙН</span></span><span class="online-message">'+text+'</span></div></section>';
 }
 function animateOnlineSpeech(){
- const bubble=grid.querySelector('.summarytext'),panel=grid.querySelector('.summary');
+ const bubble=grid.querySelector('.online-message'),panel=grid.querySelector('.summary');
  if(!bubble||!panel||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ animateOnlineBlink(panel.querySelector('.online-avatar'));
  const text=bubble.textContent||'',parts=text.split(/(\s+)/),frag=document.createDocumentFragment(),words=[];
  for(const part of parts){if(!part)continue;if(/^\s+$/.test(part)){frag.append(document.createTextNode(part));continue}const word=document.createElement('span');word.className='online-word pending-word';word.textContent=part;words.push(word);frag.append(word)}
  if(!words.length)return;
