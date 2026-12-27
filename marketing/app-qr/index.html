@@ -530,7 +530,32 @@
                                 <button type="button" id="qr-logo-remove" disabled class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm disabled:opacity-40">Удалить</button>
                                 <span id="qr-logo-name" class="text-xs text-zinc-500 dark:text-zinc-400 break-all"></span>
                             </div>
-                            <p class="text-xs text-zinc-400">Цвет логотипа совпадает с цветом QR-кода. С логотипом включается коррекция H.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="qr-logo-frame" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Рамка логотипа</label>
+                                    <select id="qr-logo-frame" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm">
+                                        <option value="circle">Круглая</option>
+                                        <option value="square">Квадратная</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="qr-logo-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Размер рамки: <output id="qr-logo-size-label">33%</output></label>
+                                    <input id="qr-logo-size" type="range" min="15" max="33" value="33" step="1" class="w-full accent-apple-accent">
+                                </div>
+                            </div>
+                            <p class="text-xs text-zinc-400">Цвет логотипа совпадает с цветом QR-кода. С логотипом включается коррекция H. Если код не читается, уменьшите логотип.</p>
+                        </div>
+
+                        <div>
+                            <label for="qr-border" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Толщина внешней рамки QR-кода</label>
+                            <select id="qr-border" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm">
+                                <option value="0">Без рамки</option>
+                                <option value="0.5">Очень тонкая</option>
+                                <option value="1">Тонкая</option>
+                                <option value="2">Средняя</option>
+                                <option value="3">Толстая</option>
+                                <option value="4">Очень толстая</option>
+                            </select>
                         </div>
 
                         <!-- Размер и уровень коррекции ошибок -->
@@ -591,9 +616,15 @@
 
                     <!-- Кнопки действий -->
                     <div class="w-full mt-5 space-y-2.5">
+                        <label for="qr-format" class="sr-only">Формат скачивания</label>
+                        <select id="qr-format" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700/80 text-sm">
+                            <option value="png">PNG — изображение</option>
+                            <option value="svg">SVG — вектор</option>
+                            <option value="eps">EPS — вектор для печати</option>
+                        </select>
                         <button id="downloadBtn" type="button" disabled class="w-full py-3 px-4 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
-                            <span>Скачать PNG</span>
+                            <span id="download-format-label">Скачать PNG</span>
                         </button>
 
                         <div class="grid grid-cols-2 gap-2.5">
@@ -640,6 +671,9 @@
             ecLevel: 'M',
             shape: 'square',
             logo: null,
+            logoFrame: 'circle',
+            logoSize: 33,
+            border: 0,
             previousEcLevel: 'M'
         };
 
@@ -912,73 +946,145 @@
             return mask;
         }
 
-        function renderQRToCanvas(payload, targetCanvas, pixelSize, fg, bg, ecLevel) {
-            let qr = qrcode(0, ecLevel);
-            qr.addData(payload);
-            qr.make();
-            if (state.logo && qr.getModuleCount() < 29) {
-                qr = qrcode(3, 'H');
-                qr.addData(payload); qr.make();
+        // Преобразуем монохромную маску в векторные прямоугольники.
+        const logoVectors = new WeakMap();
+        function vectorizeLogo(mask) {
+            if (logoVectors.has(mask)) return logoVectors.get(mask);
+            const w=mask.width,h=mask.height;
+            const data=mask.getContext('2d').getImageData(0,0,w,h).data;
+            const runs=[];
+            let previous=new Map();
+            for(let y=0;y<h;y++){
+                const next=new Map();
+                for(let x=0;x<w;){
+                    if(data[(y*w+x)*4+3]<128){x++;continue;}
+                    const begin=x++;
+                    while(x<w&&data[(y*w+x)*4+3]>=128)x++;
+                    const key=begin+':'+x;
+                    const run=previous.get(key)||{x:begin,y,w:x-begin,h:0};
+                    if(!previous.has(key))runs.push(run);
+                    run.h++;next.set(key,run);
+                }
+                previous=next;
             }
-            const n = qr.getModuleCount();
-            const marginModules = 4;
-            const cell = pixelSize / (n + marginModules * 2);
-            const version = (n-17)/4;
-            targetCanvas.width = targetCanvas.height = pixelSize;
-            const ctx = targetCanvas.getContext('2d');
-            ctx.fillStyle = bg;
-            ctx.fillRect(0,0,pixelSize,pixelSize);
+            logoVectors.set(mask,runs);
+            return runs;
+        }
 
-            // Поисковые, синхронизирующие и выравнивающие маркеры остаются квадратными.
-            const align = [];
-            if (version >= 2) {
-                const count = Math.floor(version/7)+2;
-                const step = version === 32 ? 26 : Math.ceil((n-13)/(2*(count-1)))*2;
-                align.push(6);
-                for(let i=count-2;i>=0;i--) align.push(n-7-i*step);
+        // Единая векторная геометрия для предпросмотра, PNG, SVG и EPS.
+        function buildQRScene(payload,fg,bg,ecLevel) {
+            let qr=qrcode(0,ecLevel);
+            qr.addData(payload);qr.make();
+            if(state.logo&&qr.getModuleCount()<37){
+                qr=qrcode(5,'H');
+                qr.addData(payload);qr.make();
             }
-            function fixed(r,c) {
-                if ((r<9&&c<9)||(r<9&&c>=n-8)||(r>=n-8&&c<9)||r===6||c===6) return true;
+            const n=qr.getModuleCount(),version=(n-17)/4;
+            const border=Number(state.border)||0;
+            const margin=4+border,side=n+2*margin;
+            const items=[];
+            const rect=(x,y,w,h,fill)=>items.push({type:'rect',x,y,w,h,fill});
+            const circle=(x,y,r,fill)=>items.push({type:'circle',x,y,r,fill});
+            rect(0,0,side,side,bg);
+            if(border>0){
+                rect(0,0,side,border,fg);rect(0,side-border,side,border,fg);
+                rect(0,border,border,side-2*border,fg);rect(side-border,border,border,side-2*border,fg);
+            }
+            const align=[];
+            if(version>=2){
+                const count=Math.floor(version/7)+2;
+                const step=version===32?26:Math.ceil((n-13)/(2*(count-1)))*2;
+                align.push(6);
+                for(let i=count-2;i>=0;i--)align.push(n-7-i*step);
+            }
+            function fixed(r,c){
+                if((r<9&&c<9)||(r<9&&c>=n-8)||(r>=n-8&&c<9)||r===6||c===6)return true;
                 if(version>=7&&((r<6&&c>=n-11)||(c<6&&r>=n-11)))return true;
                 return align.some(y=>align.some(x=>Math.abs(r-y)<=2&&Math.abs(c-x)<=2&&
-                    !((y===6&&(x===6||x===n-7))||(y===n-7&&x===6))));
+                 !((y===6&&(x===6||x===n-7))||(y===n-7&&x===6))));
             }
-            function paint(r,c,forceSquare=false) {
-                const x=(c+marginModules)*cell, y=(r+marginModules)*cell;
-                const isDark=qr.isDark(r,c);
-                if (!isDark && !forceSquare) return;
-                ctx.fillStyle=isDark?fg:bg;
-                if (forceSquare||state.shape==='square'||fixed(r,c)) {
-                    ctx.fillRect(Math.round(x),Math.round(y),Math.round(x+cell)-Math.round(x),Math.round(y+cell)-Math.round(y));
-                }else{
-                    ctx.beginPath();
-                    ctx.arc(x+cell/2,y+cell/2,cell*(state.shape==='circle'?.48:.35),0,Math.PI*2);
-                    ctx.fill();
+            for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+                if(!qr.isDark(r,c))continue;
+                const x=c+margin,y=r+margin;
+                if(state.shape==='square'||fixed(r,c))rect(x,y,1,1,fg);
+                else circle(x+.5,y+.5,state.shape==='circle'?.48:.35,fg);
+            }
+            if(state.logo){
+                const center=side/2;
+                // Рамка около одной трети всей картинки; ограничиваем перекрытие матрицы.
+                const badge=Math.min(side*(Number(state.logoSize)||33)/100,n*.39);
+                const radius=badge/2,ring=.45,clearance=.55;
+                const round=state.logoFrame!=='square';
+                const badgeShape=(r,color)=>{
+                    if(round)circle(center,center,r,color);
+                    else rect(center-r,center-r,r*2,r*2,color);
+                };
+                badgeShape(radius+clearance,bg);
+                badgeShape(radius,fg);
+                badgeShape(radius-ring,bg);
+                const logo=state.logo,runs=vectorizeLogo(logo);
+                const available=Math.max(1,(radius-ring-.55)*2);
+                if(runs.length){
+                    // Обрезаем прозрачные поля и вписываем реальный силуэт, а не весь файл.
+                    let minX=logo.width,minY=logo.height,maxX=0,maxY=0;
+                    for(const r of runs){
+                        minX=Math.min(minX,r.x);minY=Math.min(minY,r.y);
+                        maxX=Math.max(maxX,r.x+r.w);maxY=Math.max(maxY,r.y+r.h);
+                    }
+                    const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+                    let diameter=0;
+                    if(round)for(const r of runs){
+                        const dx=Math.max(Math.abs(r.x-cx),Math.abs(r.x+r.w-cx));
+                        const dy=Math.max(Math.abs(r.y-cy),Math.abs(r.y+r.h-cy));
+                        diameter=Math.max(diameter,2*Math.hypot(dx,dy));
+                    }
+                    else diameter=Math.max(maxX-minX,maxY-minY);
+                    const scale=available/Math.max(1,diameter);
+                    const lx=center-cx*scale,ly=center-cy*scale;
+                    for(const run of runs){
+                        rect(lx+run.x*scale,ly+run.y*scale,run.w*scale,run.h*scale,fg);
+                    }
                 }
             }
-            for(let r=0;r<n;r++)for(let c=0;c<n;c++)paint(r,c);
+            return {side,items};
+        }
 
-            if(state.logo) {
-                // Ограниченная центральная площадка; H компенсирует перекрытие модулей.
-                let side=Math.max(3,Math.min(11,Math.round(n*.17)));
-                if(side%2===0)side--;
-                const start=(n-side)/2;
-                const left=(start+marginModules)*cell;
-                const area=side*cell;
-                ctx.fillStyle=bg;
-                const edge=Math.round(left), width=Math.round(left+area)-edge;
-                ctx.fillRect(edge,edge,width,width);
-                const logo=state.logo;
-                const tint=document.createElement('canvas');
-                tint.width=logo.width;tint.height=logo.height;
-                const tc=tint.getContext('2d');
-                tc.drawImage(logo,0,0);
-                tc.globalCompositeOperation='source-in';tc.fillStyle=fg;tc.fillRect(0,0,tint.width,tint.height);
-                const factor=(area-cell*.65)/Math.max(tint.width,tint.height);
-                const w=tint.width*factor,h=tint.height*factor;
-                ctx.drawImage(tint,(pixelSize-w)/2,(pixelSize-h)/2,w,h);
-                // Поисковые маркеры остаются вне центральной площадки.
+        function renderQRToCanvas(payload,targetCanvas,pixelSize,fg,bg,ecLevel){
+            const scene=buildQRScene(payload,fg,bg,ecLevel);
+            const scale=pixelSize/scene.side;
+            targetCanvas.width=targetCanvas.height=pixelSize;
+            const ctx=targetCanvas.getContext('2d');
+            for(const p of scene.items){
+                ctx.fillStyle=p.fill;
+                if(p.type==='rect'){
+                    const x=Math.round(p.x*scale),y=Math.round(p.y*scale);
+                    ctx.fillRect(x,y,Math.round((p.x+p.w)*scale)-x,Math.round((p.y+p.h)*scale)-y);
+                }else{ctx.beginPath();ctx.arc(p.x*scale,p.y*scale,p.r*scale,0,Math.PI*2);ctx.fill();}
             }
+        }
+
+        function renderQRVector(payload,pixelSize,fg,bg,ecLevel,format){
+            const {side,items}=buildQRScene(payload,fg,bg,ecLevel);
+            const num=n=>Number(n.toFixed(5)).toString();
+            if(format==='svg'){
+                const elements=items.map(p=>p.type==='rect'
+                    ? '<rect x="'+num(p.x)+'" y="'+num(p.y)+'" width="'+num(p.w)+'" height="'+num(p.h)+'" fill="'+p.fill+'"/>'
+                    : '<circle cx="'+num(p.x)+'" cy="'+num(p.y)+'" r="'+num(p.r)+'" fill="'+p.fill+'"/>');
+                return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="'+pixelSize+'" height="'+pixelSize+'" viewBox="0 0 '+num(side)+' '+num(side)+'">\n'+elements.join('\n')+'\n</svg>\n';
+            }
+            const scale=pixelSize/side;
+            const eps=['%!PS-Adobe-3.0 EPSF-3.0','%%BoundingBox: 0 0 '+pixelSize+' '+pixelSize,'%%HiResBoundingBox: 0 0 '+pixelSize+' '+pixelSize,'%%Pages: 1','%%EndComments','gsave',num(scale)+' '+num(scale)+' scale'];
+            let current='';
+            for(const p of items){
+                if(current!==p.fill){
+                    const rgb=p.fill.slice(1).match(/.{2}/g).map(v=>num(parseInt(v,16)/255));
+                    eps.push(rgb.join(' ')+' setrgbcolor');current=p.fill;
+                }
+                if(p.type==='rect')eps.push([num(p.x),num(side-p.y-p.h),num(p.w),num(p.h)].join(' ')+' rectfill');
+                else eps.push('newpath '+[num(p.x),num(side-p.y),num(p.r)].join(' ')+' 0 360 arc closepath fill');
+            }
+            eps.push('grestore','showpage','%%EOF');
+            return eps.join('\n')+'\n';
         }
 
         // Обновление предпросмотра
@@ -1098,6 +1204,17 @@
         document.getElementById('qr-shape').addEventListener('change', e=>{
             state.shape=e.target.value; updateQR();
         });
+        document.getElementById('qr-logo-frame').addEventListener('change',e=>{
+            state.logoFrame=e.target.value;updateQR();
+        });
+        document.getElementById('qr-logo-size').addEventListener('input',e=>{
+            state.logoSize=Number(e.target.value);
+            document.getElementById('qr-logo-size-label').textContent=state.logoSize+'%';
+            updateQR();
+        });
+        document.getElementById('qr-border').addEventListener('change',e=>{
+            state.border=Number(e.target.value);updateQR();
+        });
         logoInput.addEventListener('change', async ()=>{
             const file=logoInput.files[0]; if(!file)return;
             const request=++logoRequest;
@@ -1139,16 +1256,31 @@
             updateQR();
         });
 
-        // Скачать PNG в выбранном разрешении
-        downloadBtn.addEventListener('click', () => {
-            if (!state.currentPayload) return;
-            const exportCanvas = document.createElement('canvas');
-            renderQRToCanvas(state.currentPayload, exportCanvas, state.size, state.fgColor, state.bgColor, state.ecLevel);
-            const link = document.createElement('a');
-            link.download = `qr-${state.activeTab}-${state.size}px.png`;
-            link.href = exportCanvas.toDataURL('image/png');
-            link.click();
-            showToast(`PNG (${state.size}×${state.size}) скачан`);
+        // Экспорт в растровый или векторный формат.
+        const formatSelect=document.getElementById('qr-format');
+        formatSelect.addEventListener('change',()=>{
+            document.getElementById('download-format-label').textContent='Скачать '+formatSelect.value.toUpperCase();
+        });
+        downloadBtn.addEventListener('click',()=>{
+            if(!state.currentPayload)return;
+            const format=formatSelect.value;
+            const link=document.createElement('a');
+            let objectUrl=null;
+            try{
+                if(format==='png'){
+                    const exportCanvas=document.createElement('canvas');
+                    renderQRToCanvas(state.currentPayload,exportCanvas,state.size,state.fgColor,state.bgColor,state.ecLevel);
+                    link.href=exportCanvas.toDataURL('image/png');
+                }else{
+                    const content=renderQRVector(state.currentPayload,state.size,state.fgColor,state.bgColor,state.ecLevel,format);
+                    objectUrl=URL.createObjectURL(new Blob([content],{type:format==='svg'?'image/svg+xml;charset=utf-8':'application/postscript'}));
+                    link.href=objectUrl;
+                }
+                link.download='qr-'+state.activeTab+'-'+state.size+'px.'+format;
+                link.click();
+                showToast(format.toUpperCase()+' скачан');
+            }catch{showToast('Не удалось сохранить QR-код',true);}
+            finally{if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),3000);}
         });
 
         // Копировать изображение в буфер обмена
