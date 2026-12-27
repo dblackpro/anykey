@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=2"></script><script src="assets/pulse-replies.js?v=2"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=1"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=3"></script><script src="assets/pulse-replies.js?v=3"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=1"></script><style>
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
@@ -47,13 +47,15 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 @keyframes online-mouth-talk{0%,100%{opacity:0}50%{opacity:1}}
 .summarytext .online-word{opacity:1}
 .summarytext .online-word.pending-word{opacity:0}
+.online-message .module-name{font-weight:750;color:var(--fg)}
+.result-list{margin-top:26px}.result-list .sectiontitle{display:flex;align-items:center;gap:10px;font-size:var(--type-group);margin-bottom:12px}.result-list ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.result-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}.result-list li strong{font-weight:700;display:block}.result-list li p{margin:4px 0 0;color:var(--muted);font:inherit}.result-symbol{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;font-weight:800;line-height:1;font-size:16px;margin-top:1px}.result-list.good .result-symbol{color:var(--green)}.result-list.growth .result-symbol{color:var(--yellow)}.result-list.now .result-symbol{color:var(--red)}.tinyrow.hit:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.anykey-footer:has(.footer-docs[hidden]){padding:0}html.tg-fullscreen,.tg-fullscreen body{overscroll-behavior-y:contain}.tg-fullscreen [data-pulse-form] iframe{touch-action:pan-y}.summarytext .online-author{margin-right:var(--author-gap,19px)}
 @media(prefers-reduced-motion:reduce){.online-avatar *, .summary.is-typing .online-avatar *{animation:none!important;transition:none!important}.summarytext .online-word.pending-word{opacity:1}}
 .visual{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin-top:22px}.wheelsection{padding-bottom:12px}
 .chart{width:100%;height:auto;max-width:440px;margin:0 auto;display:block;overflow:visible}.chart text{font-family:var(--font-system)}.chart circle:not(.hit){pointer-events:none}
 .hit{cursor:pointer}.hit:focus{stroke:#fff;stroke-width:2}
 .sectiontitle{font-size:var(--type-group);font-weight:750;margin:0 0 12px;line-height:1.4}
-.quadrants{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quad{background:#182638;border:1px solid #34465c;padding:12px 10px;border-radius:var(--radius);min-width:0}
+.quadrants{display:grid;grid-template-columns:1fr;gap:14px}
+.quad{background:#182638;border:1px solid #34465c;padding:15px 14px;border-radius:var(--radius);min-width:0}
 .quadhead{display:flex;justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap;font-weight:750;font-size:var(--type-group);margin-bottom:12px}
 .quadhead b{font-size:var(--type-number);line-height:1.1;color:var(--c);white-space:nowrap}.quadhead b small{font-size:var(--type-small);font-weight:500;color:var(--muted)}
 .tinyrow{margin-top:12px}.tinyrow>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:var(--type-small);color:var(--muted);line-height:1.35}.tinyrow b{color:var(--fg);white-space:nowrap}
@@ -67,7 +69,7 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .secondary button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:var(--radius);padding:10px 4px;min-height:68px;background:transparent;font-size:var(--type-small);line-height:1.25;font-weight:650;min-width:0}
 .action-icon{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.consultation-card{background:#121c29;border:1px solid #354760;border-radius:16px;padding:18px 15px;box-shadow:inset 0 1px 5px #0004;display:grid;gap:20px;margin-top:8px}.consultation-author{display:grid;gap:5px}.consultation-author h3{font-size:var(--type-group);font-weight:650;color:var(--muted)}.consultation-name{font-size:var(--type-heading);font-weight:800;line-height:1.3}.consultation-author p{font-size:inherit;color:var(--muted)}.author-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius)}.preview-note{font-size:var(--type-small);color:var(--muted);margin:0 0 10px}.help-block{margin-top:26px;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
+.consultation-card{background:#121c29;border:1px solid #354760;border-radius:16px;padding:18px 15px;box-shadow:inset 0 1px 5px #0004;display:grid;gap:20px;margin-top:8px}.consultation-author{display:grid;gap:5px}.consultation-author h3{font-size:var(--type-group);font-weight:650;color:var(--muted)}.consultation-name{font-size:var(--type-heading);font-weight:800;line-height:1.3}.consultation-author p{font-size:inherit;color:var(--muted)}.author-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius)}.preview-note{font-size:var(--type-small);color:var(--muted);margin:0 0 10px}.help-block{margin-top:42px;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
 .modal{position:fixed;inset:0;background:#0008;z-index:110;display:grid;place-items:center;padding:20px}.modal>div{background:#192637;color:var(--fg);border:1px solid #42546c;padding:22px;border-radius:var(--radius);width:min(100%,390px)}.modal h3{font-size:var(--type-heading);margin:0 0 9px}.modal p{margin:0 0 14px;color:var(--muted)}.modal button{background:var(--action);border:0;border-radius:var(--radius);color:white;padding:12px 16px;width:100%}
 .pulse-monitor{position:relative;overflow:hidden;isolation:isolate;width:100%;margin:16px 0 2px;border:1px solid #293d57;border-radius:13px;background:radial-gradient(ellipse at 50% 46%,#142b44 0%,#0b1727 74%);box-shadow:inset 0 1px 0 #ffffff08,inset 0 0 18px #0005}
 .pulse-monitor svg{display:block;width:100%;height:auto;overflow:hidden}
@@ -77,7 +79,7 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 @media(prefers-reduced-motion:reduce){.pulse-animated,.pulse-amount{display:none}.pulse-base{opacity:.9;stroke-width:2}}
 [data-pulse-form] iframe{display:block;width:100%;border:0;color-scheme:dark}[data-pulse-form] iframe[hidden],[data-pulse-form] [hidden]{display:none}
 
-@media(max-width:620px){.board{padding:0}.screen{padding:18px 14px;border:0;border-radius:0}.visual{display:block}.wheelsection{padding-bottom:24px}.pulse-header{gap:7px}.quadrants{gap:8px}.quad{padding:10px 8px}}
+@media(max-width:620px){.board{padding:0}.screen{padding:18px 14px;border:0;border-radius:0}.visual{display:block}.wheelsection{padding-bottom:24px}.pulse-header{gap:7px}.quadrants{gap:14px}.quad{padding:14px 12px}}
 </style><!-- AnyKey typography normalization v1: preserve CSS sizes in Android WebViews. -->
 <style id="anykey-typography">
   /* Calibration-only subset of the bundled Roboto Bold (OFL; see sound/app-tuner/fonts/OFL-tuner.txt). */
@@ -202,7 +204,7 @@ html { touch-action: manipulation; }
   input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
 }
 </style>
-</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent" target="_blank" rel="noopener noreferrer">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div><a href="../../">Any-Key.[click!] · Все приложения</a></footer><script>
+</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent" target="_blank" rel="noopener noreferrer">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div></footer><script>
 const data=[
 ["Продукт",4,"#42cba5","Сильное предложение: закрепи наиболее востребованные услуги."],
 ["Сайт",3.5,"#42cba5","Проверь, легко ли клиенту понять предложение и оставить заявку."],
@@ -221,7 +223,7 @@ const types=[
 ];
 // Same monochrome blue, varying only the intensity on the wheel.
 const levelColor=x=>"#73aaff";
-const wheelIntensity=x=>{const t=Math.max(0,Math.min(1,(x-1)/4));return .22+.78*t};data.forEach(d=>d[2]=levelColor(d[1]));const groups=["Упаковка","Трафик","Продажи","Управление"];
+const wheelIntensity=x=>{const t=Math.max(0,Math.min(1,(x-1)/9));return .22+.78*t};data.forEach(d=>d[2]=levelColor(d[1]));const groups=["Упаковка","Трафик","Продажи","Управление"];
 const colors=["#42cba5","#efb85b","#f07883","#7daaff"];
 const avg=a=>{let v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length*10)/10:null};let mean=avg(data.map(d=>d[1]));
 const fr=n=>n==null?"—":n.toLocaleString("ru-RU",{maximumFractionDigits:1});
@@ -230,9 +232,9 @@ const arc=(cx,cy,r,a,b)=>{let p=polar(cx,cy,r,a),q=polar(cx,cy,r,b);return "M"+p
 function sector(cx,cy,r,a,b,r0=0){let p=polar(cx,cy,r,a),q=polar(cx,cy,r,b),u=polar(cx,cy,r0,b),v=polar(cx,cy,r0,a);return r0? "M"+p.join(",")+" A"+r+","+r+" 0 0,1 "+q.join(",")+" L"+u.join(",")+" A"+r0+","+r0+" 0 0,0 "+v.join(",")+"Z":"M"+cx+","+cy+"L"+p.join(",")+"A"+r+","+r+" 0 0,1 "+q.join(",")+"Z"}
 function radial(){
   const cx=180,cy=158,r=103,inner=31,step=(r-inner)/10,fg="#edf4ff",muted="#a8b7ce";
-  let a='<svg class="chart" viewBox="0 0 360 316" role="img" aria-label="Кольцевое колесо бизнеса: восемь направлений, шкала от одного до пяти, средний балл '+fr(mean)+'">';
+  let a='<svg class="chart" viewBox="0 0 360 316" role="img" aria-label="Кольцевое колесо бизнеса: восемь направлений, шкала до десяти, средний балл '+fr(mean)+'">';
   for(let i=0;i<8;i++){
-    let d=data[i],start=-90+i*45,end=start+45,rv=inner+step*2*(d[1]||0);
+    let d=data[i],start=-90+i*45,end=start+45,rv=inner+step*(d[1]||0);
     a+='<path d="'+sector(cx,cy,r,start,end,inner)+'" fill="#1e2c40"/>';
     if(d[1]!=null) a+='<path d="'+sector(cx,cy,rv,start,end,inner)+'" fill="#73aaff" fill-opacity="'+wheelIntensity(d[1])+'"/>';
   }
@@ -243,20 +245,20 @@ function radial(){
     let ang=-90+i*45,[x1,y1]=polar(cx,cy,inner,ang),[x2,y2]=polar(cx,cy,r,ang);
     a+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#0e1420" stroke-width="'+(i%2===0?2.2:1.2)+'" pointer-events="none"/>';
   }
-  const meanColor=mean==null?muted:mean<=2?'#ff3138':mean>=4.25?'#6fd100':'#ffcc00';a+='<text class="mean-score" x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" fill="'+meanColor+'" font-size="34" font-weight="800">'+fr(mean)+'</text>';
+  const meanColor=mean==null?muted:mean<=4?'#ff3138':mean>=8.5?'#6fd100':'#ffcc00';a+='<text class="mean-score" x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" fill="'+meanColor+'" font-size="34" font-weight="800">'+fr(mean)+'</text>';
   for(let i=0;i<8;i++){
     let d=data[i], [x,y]=[[250,22],[310,100],[307,234],[250,293],[110,293],[53,234],[50,100],[110,22]][i];
-    a+='<path class="hit" tabindex="0" data-i="'+i+'" aria-label="'+d[0]+' '+d[1]+' из 5" d="'+sector(cx,cy,r,-90+i*45,-45+i*45,inner)+'" fill="transparent"/>';
-    a+='<g class="hit" data-i="'+i+'" text-anchor="middle"><text x="'+x+'" y="'+(y-3)+'" font-size="15" font-weight="600" fill="'+muted+'">'+d[0]+'</text><text x="'+x+'" y="'+(y+15)+'" font-size="17" font-weight="700" fill="#73aaff">'+fr(d[1])+'/5</text></g>';
+    a+='<path class="hit" tabindex="0" data-i="'+i+'" aria-label="'+d[0]+' '+d[1]+' из 10" d="'+sector(cx,cy,r,-90+i*45,-45+i*45,inner)+'" fill="transparent"/>';
+    a+='<g class="hit" data-i="'+i+'" text-anchor="middle"><text x="'+x+'" y="'+(y-3)+'" font-size="15" font-weight="600" fill="'+muted+'">'+d[0]+'</text><text x="'+x+'" y="'+(y+15)+'" font-size="17" font-weight="700" fill="#73aaff">'+fr(d[1])+'/10</text></g>';
   }
   return a+'</svg>';
 }
-function radar(){let cx=180,cy=147,r=88,line="#ced9e9";let a='<svg class="chart" viewBox="0 0 360 294" role="img" aria-label="Радар диагностики">';for(let n=2;n<=10;n+=2){let pts=data.map((d,i)=>polar(cx,cy,r*n/10,-90+i*45).join(",")).join(" ");a+='<polygon points="'+pts+'" fill="none" stroke="'+line+'" stroke-width="1"/>'}for(let i=0;i<8;i++){let [x,y]=polar(cx,cy,r,-90+i*45);a+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+line+'"/>'}a+='<polygon points="'+data.map((d,i)=>polar(cx,cy,r*d[1]/5,-90+i*45).join(",")).join(" ")+'" fill="#2c79de29" stroke="#286bd0" stroke-width="2.5"/>';for(let i=0;i<8;i++){let d=data[i],ang=-90+i*45;let [x,y]=polar(cx,cy,r*d[1]/5,ang),[lx,ly]=polar(cx,cy,r+34,ang);let anchor=i%2===0?"middle":i<4?"start":"end";if(i===2)lx=303;if(i===6)lx=57;a+='<circle class="hit" tabindex="0" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="4.3" fill="'+d[2]+'" stroke="#fff" stroke-width="1.5"/><g class="hit" data-i="'+i+'" text-anchor="'+anchor+'"><text x="'+lx+'" y="'+(ly-2)+'" font-size="10.5" font-weight="600" fill="#50627a">'+d[0]+'</text><text x="'+lx+'" y="'+(ly+12)+'" font-size="13" font-weight="800" fill="#20334e">'+fr(d[1])+'/5</text></g>'}return a+'</svg>'}
-function rings(){let cx=100,cy=100,a='<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="Кольца показателей">';for(let i=0;i<8;i++){let d=data[i],r=92-i*9.4;a+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="#385164" stroke-opacity=".6" stroke-width="6"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+arc(cx,cy,r,-90,-90+360*d[1]/5)+'" fill="none" stroke="'+d[2]+'" stroke-width="6" stroke-linecap="round"/>'}return a+'<text x="100" y="97" fill="#f3fffd" text-anchor="middle" font-size="29" font-weight="800">'+fr(mean)+'</text><text x="100" y="111" text-anchor="middle" font-size="10" fill="#91adae">из 5</text></svg>'}
-function groupWheel(){let cx=180,cy=111,r=92;let a='<svg class="chart" viewBox="0 0 360 222" role="img" aria-label="Четыре блока, восемь направлений">';for(let i=0;i<8;i++){let d=data[i],start=-90+i*45+2,end=start+41;a+='<path d="'+sector(cx,cy,r,start,end,45)+'" fill="#373447"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+sector(cx,cy,45+47*d[1]/5,start,end,45)+'" fill="'+d[2]+'" fill-opacity=".86"/>'}
-for(let i=0;i<4;i++){let ang=-45+90*i,[x,y]=polar(cx,cy,108,ang),m=avg([data[2*i][1],data[2*i+1][1]]);a+='<text x="'+x+'" y="'+y+'" fill="'+colors[i]+'" text-anchor="middle" font-size="12" font-weight="800">'+fr(m)+'</text>'}return a+'<text x="180" y="108" text-anchor="middle" fill="#f2eeff" font-size="26" font-weight="800">'+fr(mean)+'</text><text x="180" y="126" text-anchor="middle" fill="#afa5c7" font-size="10">из 5</text></svg>'}
-function legend(){return '<div class="legend">'+groups.map((g,i)=>'<span style="--color:'+colors[i]+'"><i class="dot"></i>'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/5</small>')+'</b></span>').join("")+'</div>'}
-function quads(){return '<div class="quadrants">'+groups.map((g,i)=>'<div class="quad" style="--c:'+levelColor(avg([data[2*i][1],data[2*i+1][1]]))+'"><div class="quadhead">'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/5</small>')+'</b></div>'+data.slice(i*2,i*2+2).map((d,j)=>'<div class="tinyrow hit" data-i="'+(i*2+j)+'"><div>'+d[0]+'<b>'+fr(d[1])+'/5</b></div><div class="bar"><i style="background:'+d[2]+';width:'+d[1]*20+'%"></i></div></div>').join("")+'</div>').join("")+'</div>'}
+function radar(){let cx=180,cy=147,r=88,line="#ced9e9";let a='<svg class="chart" viewBox="0 0 360 294" role="img" aria-label="Радар диагностики">';for(let n=2;n<=10;n+=2){let pts=data.map((d,i)=>polar(cx,cy,r*n/10,-90+i*45).join(",")).join(" ");a+='<polygon points="'+pts+'" fill="none" stroke="'+line+'" stroke-width="1"/>'}for(let i=0;i<8;i++){let [x,y]=polar(cx,cy,r,-90+i*45);a+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+line+'"/>'}a+='<polygon points="'+data.map((d,i)=>polar(cx,cy,r*d[1]/10,-90+i*45).join(",")).join(" ")+'" fill="#2c79de29" stroke="#286bd0" stroke-width="2.5"/>';for(let i=0;i<8;i++){let d=data[i],ang=-90+i*45;let [x,y]=polar(cx,cy,r*d[1]/10,ang),[lx,ly]=polar(cx,cy,r+34,ang);let anchor=i%2===0?"middle":i<4?"start":"end";if(i===2)lx=303;if(i===6)lx=57;a+='<circle class="hit" tabindex="0" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="4.3" fill="'+d[2]+'" stroke="#fff" stroke-width="1.5"/><g class="hit" data-i="'+i+'" text-anchor="'+anchor+'"><text x="'+lx+'" y="'+(ly-2)+'" font-size="10.5" font-weight="600" fill="#50627a">'+d[0]+'</text><text x="'+lx+'" y="'+(ly+12)+'" font-size="13" font-weight="800" fill="#20334e">'+fr(d[1])+'/10</text></g>'}return a+'</svg>'}
+function rings(){let cx=100,cy=100,a='<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="Кольца показателей">';for(let i=0;i<8;i++){let d=data[i],r=92-i*9.4;a+='<circle cx="100" cy="100" r="'+r+'" fill="none" stroke="#385164" stroke-opacity=".6" stroke-width="6"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+arc(cx,cy,r,-90,-90+360*d[1]/10)+'" fill="none" stroke="'+d[2]+'" stroke-width="6" stroke-linecap="round"/>'}return a+'<text x="100" y="97" fill="#f3fffd" text-anchor="middle" font-size="29" font-weight="800">'+fr(mean)+'</text><text x="100" y="111" text-anchor="middle" font-size="10" fill="#91adae">из 10</text></svg>'}
+function groupWheel(){let cx=180,cy=111,r=92;let a='<svg class="chart" viewBox="0 0 360 222" role="img" aria-label="Четыре блока, восемь направлений">';for(let i=0;i<8;i++){let d=data[i],start=-90+i*45+2,end=start+41;a+='<path d="'+sector(cx,cy,r,start,end,45)+'" fill="#373447"/><path class="hit" tabindex="0" data-i="'+i+'" d="'+sector(cx,cy,45+47*d[1]/10,start,end,45)+'" fill="'+d[2]+'" fill-opacity=".86"/>'}
+for(let i=0;i<4;i++){let ang=-45+90*i,[x,y]=polar(cx,cy,108,ang),m=avg([data[2*i][1],data[2*i+1][1]]);a+='<text x="'+x+'" y="'+y+'" fill="'+colors[i]+'" text-anchor="middle" font-size="12" font-weight="800">'+fr(m)+'</text>'}return a+'<text x="180" y="108" text-anchor="middle" fill="#f2eeff" font-size="26" font-weight="800">'+fr(mean)+'</text><text x="180" y="126" text-anchor="middle" fill="#afa5c7" font-size="10">из 10</text></svg>'}
+function legend(){return '<div class="legend">'+groups.map((g,i)=>'<span style="--color:'+colors[i]+'"><i class="dot"></i>'+g+'<b>'+fr(avg([data[2*i][1],data[2*i+1][1]]))+(avg([data[2*i][1],data[2*i+1][1]])==null?'':'<small>/10</small>')+'</b></span>').join("")+'</div>'}
+function quads(){return '<div class="quadrants">'+groups.map((g,i)=>{const pair=data.slice(i*2,i*2+2),m=avg(pair.map(d=>d[1]));return '<div class="quad" style="--c:'+levelColor(m)+'"><div class="quadhead">'+g+'<b>'+fr(m)+(m==null?'':'<small>/10</small>')+'</b></div>'+pair.map((d,j)=>'<div class="tinyrow hit" role="button" tabindex="0" data-i="'+(i*2+j)+'"><div>'+d[0]+'<b>'+fr(d[1])+(d[1]==null?'':'/10')+'</b></div><div class="bar"><i style="width:'+(d[1]||0)*10+'%"></i></div></div>').join("")+'</div>'}).join("")+'</div>'}
 
 const steps=[
  [
@@ -444,7 +446,9 @@ const advice=[
     "Запиши доходы и расходы, посчитай реальную прибыль и проверь, хватит ли денег на обязательные платежи в ближайший месяц."
   ]
 ];
-const opts=[[1,"Нет"],[2,"Немного"],[3,"Частично"],[4,"В основном"],[5,"Да"],[null,"Не относится ко мне"]];
+const opts=[[1,"Нет"],[2,"Редко"],[3,"Иногда"],[4,"Часто"],[5,"Да"],[null,"Не относится ко мне"]];
+// Five choices are ordinal; the established diagnostic score uses ten-point weights.
+const scoreWeights=[null,1,3,5,7,10];const weighted=v=>v==null?null:scoreWeights[v];const sectorAverage=a=>{const raw=avg(a.map(weighted));return raw==null?null:Math.round(raw)};
 const demoScores=data.map(d=>d[1]);let answers=Array(TOTAL).fill(undefined),idx=0,isDemo=false,view="home";
 const grid=document.querySelector("#grid");document.querySelector(".board").classList.add("individual","selected");
 const brand=()=>'<div class="brand"><div class="brandmark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156"><polygon fill="#FF0009" points="0,156 104,0 156,78 104,156"/><path fill="#B40000" d="M52 78l10 -16 -20 0 10 16zm21 -31l10 -16 -62 0 10 16 42 0zm20 -31l11 -16 -104 0 10 16 83 0z"/></svg></div>ТВОЙ ОНЛАЙН</div>';
@@ -516,7 +520,7 @@ function showQuestionFeedback(val,animate=true){
  nav.hidden=true; nav.querySelector(".next").disabled=true;
  let panel=feedback.querySelector(".summary");
  if(!panel){feedback.innerHTML=onlineSpeech(questionReply(val));panel=feedback.querySelector(".summary")}
- else{panel.querySelector(".online-message").textContent=ruText(questionReply(val));panel.classList.remove("is-waiting");panel.setAttribute("aria-label","Реплика ассистента Онлайн");}
+ else{panel.querySelector(".online-message").innerHTML=formatModules(ruText(questionReply(val)));panel.classList.remove("is-waiting");panel.setAttribute("aria-label","Реплика ассистента Онлайн");}
  const done=()=>{if(panel.isConnected){nav.hidden=false;nav.querySelector(".next").disabled=false;}};
  if(animate){sound?.answer(val);animateOnlineSpeech(feedback,done);}else{sound?.scene("question");sizeOnlineAuthor(panel);animateOnlineBlink(panel.querySelector(".online-avatar"));done();}
 }
@@ -524,23 +528,17 @@ function showQuestionFeedback(val,animate=true){
 const QUESTION_ACTIONS=["проверь, могут ли клиенты понять предложение без дополнительных объяснений","сформулируй одно ясное отличие от конкурентов","выдели товары и услуги с наибольшим спросом","посчитай, какие товары и услуги дают больше прибыли","создай одну понятную страницу о товарах и услугах","пройди путь клиента от сайта до заявки","обнови цены, контакты и условия работы","добавь реальные отзывы и примеры работ","выбери один способ регулярного привлечения клиентов","запланируй конкретные действия по продвижению на неделю","проверь ещё один канал привлечения, чтобы не зависеть от одного","составь план продвижения на месяц","начни фиксировать, откуда приходит каждый клиент","посчитай стоимость привлечения одного клиента","сопоставь вложения в рекламу с продажами и прибылью","начни считать обращения по каждому каналу","собери обращения в одном месте, чтобы ни одно не потерялось","установи понятное время ответа на обращение","спроси клиентов, почему они отказались от покупки","сравни число обращений с числом заказов","собери контакты и историю покупок в одном месте","запланируй общение с теми, кто уже покупал","выясни, почему клиенты возвращаются и как часто это происходит","спроси клиентов, довольны ли они результатом","составь план работы на неделю вместо постоянного тушения пожаров","распредели задачи, которые можно поручить другим","опиши понятный порядок действий от обращения до выполнения заказа","автоматизируй одну повторяющуюся ручную операцию","выбери одну повторяющуюся задачу, где ИИ может помочь","запиши доходы и расходы в таблицу или программу","посчитай прибыль после вычета всех расходов","составь прогноз обязательных платежей на месяц, чтобы избежать кассового разрыва","определи, какой финансовый резерв нужен на случай снижения доходов"];
 const SUPPORT=["ты хорошо ориентируешься в своём продукте и предложении","сайт достаточно хорошо решает свою задачу","у тебя есть работающая основа для привлечения клиентов","ты понимаешь результаты своего продвижения","у тебя выстроена работа с обращениями и продажами","ты поддерживаешь отношения с постоянными клиентами","рабочие процессы достаточно хорошо организованы","ты уверенно ориентируешься в финансах"],GROWTH_GOAL=["уточнить предложение и ассортимент","сделать сайт удобнее для клиентов","наладить регулярное привлечение клиентов","понять, какие вложения в продвижение работают","не терять обращения и доводить их до покупки","наладить повторные продажи","упорядочить работу","сделать управление деньгами более предсказуемым"];
 const tieOrder=[7,2,4,0,1,3,5,6];
-const ranked=()=>data.map((d,i)=>({i,score:d[1],raw:avg(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]))})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||(a.raw??a.score)-(b.raw??b.score)||tieOrder.indexOf(a.i)-tieOrder.indexOf(b.i));
+const ranked=()=>data.map((d,i)=>({i,score:d[1],raw:avg(questions.flatMap((q,j)=>q.sector===i?[weighted(answers[j])]:[]))})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||(a.raw??a.score)-(b.raw??b.score)||tieOrder.indexOf(a.i)-tieOrder.indexOf(b.i));
 function classify(r){
  if(!r.length)return {strong:[],relative:[],growth:[]};
- const strong=r.filter(x=>x.score>4);
+ const strong=r.filter(x=>x.score>8);
  const hi=r[r.length-1].score,lo=r[0].score;
- const relative=strong.length===0&&r.length>1&&hi>2&&hi!==lo?r.filter(x=>x.score===hi):[];
+ const relative=strong.length===0&&r.length>1&&hi>4&&hi!==lo?r.filter(x=>x.score===hi):[];
  const excluded=new Set([...strong,...relative].map(x=>x.i));
- return {strong,relative,growth:r.filter(x=>!excluded.has(x.i)&&x.score<=4).slice(0,3)};
+ return {strong,relative,growth:r.filter(x=>!excluded.has(x.i)&&x.score<=8).slice(0,3)};
 }
-function insight(r){
- const {strong,relative,growth}=classify(r);const names=list=>list.map(x=>data[x.i][0].toLowerCase()).join(', ');
- let lines=[];
- if(strong.length)lines.push('<p><strong>Твои сильные стороны:</strong> '+names(strong)+'.</p>');
- if(relative.length)lines.push('<p><strong>Твои относительно сильные стороны:</strong> '+names(relative)+'.</p>');
- if(growth.length)lines.push('<p><strong>Точки роста:</strong> '+names(growth)+'.</p>');
- return lines.length?'<div class="insight">'+lines.join('')+'</div>':'';
-}
+function resultList(title,kind,items){if(!items.length)return '';const symbol=kind==='good'?'✓':'!';return '<section class="result-list '+kind+'"><h3 class="sectiontitle"><span class="result-symbol" aria-hidden="true">'+symbol+'</span>'+title+'</h3><ul>'+items.map(x=>'<li><span class="result-symbol" aria-hidden="true">'+symbol+'</span><div><strong>'+x.title+'</strong>'+(x.detail?'<p>'+x.detail+'</p>':'')+'</div></li>').join('')+'</ul></section>'}
+function insight(r){const {strong,relative,growth}=classify(r);const items=list=>list.map(x=>({title:data[x.i][0]}));return resultList('Твои сильные стороны','good',items(strong))+resultList('Твои относительно сильные стороны','good',items(relative))+resultList('Твои точки роста','growth',items(growth))}
 function summaryLine(r){
  if(!r.length)return 'Для содержательного вывода пока недостаточно ответов. Вернись к диагностике, когда сможешь оценить хотя бы несколько направлений.';
  const c=classify(r),focus=c.growth[0],openers=['Судя по ответам, ','По результатам диагностики ','Твои ответы показывают, что '],opener=openers[Math.floor(Math.random()*openers.length)];
@@ -553,9 +551,9 @@ function summaryLine(r){
  else if(r.every(x=>x.score===r[0].score)){first=opener+'все оценённые направления развиты примерно одинаково. Не пытайся улучшить всё сразу.'}
  else first=opener+'некоторые базовые процессы ещё нужно укрепить.';
  if(!low)return first;
- return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=2?'На мой взгляд, это сейчас самое критичное.':'На мой взгляд, это сейчас самый важный шаг.');
+ return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=4?'На мой взгляд, это сейчас самое критичное.':'На мой взгляд, это сейчас самый важный шаг.');
 }
-function recs(r){const {growth}=classify(r);if(!growth.length)return '';return '<section class="priority-section"><div class="sectiontitle">Что сделать прямо сейчас</div><div class="cards">'+growth.map((v,i)=>'<div class="rec"><div class="num">0'+(i+1)+'</div><div><strong>'+advice[v.i][0]+'</strong><p>'+advice[v.i][1]+'</p></div></div>').join("")+'</div></section>'}
+function recs(r){const {growth}=classify(r);return resultList('Что сделать прямо сейчас','now',growth.map(v=>({title:advice[v.i][0],detail:advice[v.i][1]})))} 
 function animateOnlineBlink(avatar){
  if(!avatar||avatar.dataset.blinkStarted==="1")return;avatar.dataset.blinkStarted="1";
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),random=(lo,hi)=>lo+Math.random()*(hi-lo);
@@ -569,9 +567,11 @@ function animateOnlineBlink(avatar){
 }
 function onlineAvatarMarkup(){return '<svg class="online-avatar" viewBox="1.45 1.45 45.1 45.1" aria-hidden="true"><g class="online-corners" stroke="currentColor" stroke-width="3.9" fill="none"><path d="M3.4 14V3.4H14 M34 3.4H44.6V14 M44.6 34V44.6H34 M14 44.6H3.4V34"/></g><g fill="currentColor"><g class="online-eyes"><rect class="online-eye-l" x="16.53" y="18.4" width="2.75" height="2.75"/><rect class="online-eye-r" x="28.73" y="18.4" width="2.75" height="2.75"/></g><path class="online-smile" d="M17.5 28h3v1.5h7V28h3v2.2h-3v1H20v-1h-2.5z"/><rect class="online-straight" x="18.5" y="28.5" width="11" height="2" rx=".45"/><rect class="online-talk" x="20.15" y="27.05" width="7.7" height="4.67" rx="1"/></g></svg>';}
 function inlineOnlineMarkup(){return '<span class="inline-online">ОНЛАЙН'+onlineAvatarMarkup()+'</span>'}
+const moduleNames=/(?<![\p{L}\p{N}])(?:карт(?:а|е|у|ы|ой)\s+бизнеса|торгов(?:ый|ого|ом|ому|ым)\s+модул(?:ь|я|е|ю|ем)|модул(?:ь|я|е|ю|ем)\s+(?:сайтов|автоматизации)|финансов(?:ая|ой|ую|ые|ым|ом|ое)\s+(?:модел(?:ь|и|ью)|планировани(?:е|я|и|ем))|управленческ(?:ий|ого|ом|ому|им)\s+уч[её]т(?:а|е|у|ом)?|(?:маркетингов|сквозн)(?:ая|ой|ую|ым|ом)\s+аналитик(?:а|е|у|и|ой)|контент-студи(?:я|и|ю|ей)|аналитик(?:а|е|у|и|ой)\s+CRM|CRM|календар(?:ь|я|е|ём|ем|ю)|ассистент(?:а|у|ом)?\s+Онлайн|уведомлени(?:я|й|ями|ях)|задачах|задачами|контроль задач)(?![\p{L}\p{N}])/giu;
+function formatModules(text){const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return escaped.replace(moduleNames,m=>'<strong class="module-name">'+m+'</strong>')}
 function onlineSpeech(text){
  const avatar=onlineAvatarMarkup();text=ruText(text);
- return '<section class="summary" aria-label="Реплика ассистента Онлайн"><div class="summarytext"><span class="online-author">'+avatar+'<span class="online-author-label">ОНЛАЙН</span></span><span class="online-message">'+text+'</span></div></section>';
+ return '<section class="summary" aria-label="Реплика ассистента Онлайн"><div class="summarytext"><span class="online-author">'+avatar+'<span class="online-author-label">ОНЛАЙН</span></span><span class="online-message">'+formatModules(text)+'</span></div></section>';
 }
 function sizeOnlineAuthor(panel){
  const box=panel?.querySelector(".summarytext"),author=box?.querySelector(".online-author"),label=author?.querySelector(".online-author-label");
@@ -581,7 +581,7 @@ function sizeOnlineAuthor(panel){
  const measure=(s,word)=>{ctx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;return ctx.measureText(word);};
  const m=measure(cs,"Н"),l=measure(ls,"ОНЛАЙН"),line=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;
  const baseline=(line-(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent)-(m.fontBoundingBoxDescent||0))/2+(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent);
- const top=baseline-m.actualBoundingBoxAscent, gap=Math.max(19,line-m.actualBoundingBoxAscent+8),height=2*line+m.actualBoundingBoxAscent;
+ const top=baseline-m.actualBoundingBoxAscent, gap=19,height=2*line+m.actualBoundingBoxAscent;
  const lh=parseFloat(ls.lineHeight)||parseFloat(ls.fontSize),lb=(lh-(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent)-(l.fontBoundingBoxDescent||0))/2+(l.fontBoundingBoxAscent||l.actualBoundingBoxAscent);
  author.style.setProperty("--author-top",top+"px");author.style.setProperty("--author-gap",gap+"px");author.style.setProperty("--author-height",height+"px");author.style.setProperty("--author-width",Math.max(34,height-lh-3)+"px");author.style.setProperty("--label-shift",(lh-lb)+"px");
 }
@@ -591,10 +591,9 @@ function animateOnlineSpeech(root=grid,onDone=()=>{}){
  sizeOnlineAuthor(panel);const speechToken=String(Number(panel.dataset.speechToken||0)+1);panel.dataset.speechToken=speechToken;
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onDone();return;}
  animateOnlineBlink(panel.querySelector('.online-avatar'));
- const text=ruText(bubble.textContent||''),parts=text.split(/(\s+)/),frag=document.createDocumentFragment(),words=[];
- for(const part of parts){if(!part)continue;if(/^\s+$/.test(part)){frag.append(document.createTextNode(part));continue}const word=document.createElement('span');word.className='online-word pending-word';word.textContent=part;words.push(word);frag.append(word)}
+ const walker=document.createTreeWalker(bubble,NodeFilter.SHOW_TEXT),nodes=[],words=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){const frag=document.createDocumentFragment();for(const part of node.textContent.split(/(\s+)/)){if(!part)continue;if(/^\s+$/.test(part)){frag.append(document.createTextNode(part));continue}const word=document.createElement('span');word.className='online-word pending-word';word.textContent=part;words.push(word);frag.append(word)}node.replaceWith(frag)}
  if(!words.length){onDone();return;}
- bubble.replaceChildren(frag);
  panel.classList.add('is-typing');
  const duration=Math.min(3000,Math.max(800,words.length*65));
  let shown=0,start=null;function frame(now){
@@ -606,7 +605,7 @@ function animateOnlineSpeech(root=grid,onDone=()=>{}){
  }
  requestAnimationFrame(frame);
 }
-function result(demo=false){view="result";sound?.scene("result");isDemo=demo;data.forEach((d,i)=>{let a=avg(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]));d[1]=a});mean=avg(data.map(d=>d[1]));let r=ranked();shell('<h2 class="title">Пульс деловой активности</h2>'+(demo?'<p class="preview-note">Демонстрационный результат</p>':'')+onlineSpeech(summaryLine(r))+'<section class="visual"><div class="wheelsection">'+radial()+'</div><div class="detailsection"><div class="sectiontitle">Баланс твоего бизнеса</div>'+quads()+insight(r)+'</div></section>'+recs(r)+'<section class="actions"><p class="save-note">Сохрани свои показатели на сегодняшний день, чтобы через месяц снова пройти диагностику и увидеть, что изменилось.</p><div class="secondary"><button data-action="share" aria-label="Поделиться результатом"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg>Поделиться результатом</button><button data-action="save" aria-label="Сохранить данные"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Сохранить данные</button><button data-action="restart"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 9V3m0 6h6"/></svg>Пройти заново</button></div></section><section class="help-block"><img class="author-photo" src="assets/dmitry-office-night-offset.webp" alt="Дмитрий Чёрный за рабочим столом" width="1280" height="720" loading="eager" decoding="async"><p><strong>Дорогие друзья!</strong></p><p>По своему опыту знаю: в управлении бизнесом почти всегда срабатывает эффект фонарика. Куда направлено внимание, там кипит работа. А то, что остаётся в тени, постепенно отстаёт и начинает тормозить развитие всего бизнеса.</p><p>Именно поэтому мы создали платформу «ТВОЙ ОНЛАЙН», которая помогает видеть бизнес целиком, контролировать сильные стороны, замечать зоны риска и находить точки роста.</p><p>Приглашаю вас на бесплатную консультацию, на которой вместе разберём результаты вашей диагностики, определим, с чего стоит начать, подберём инструменты для решения ваших задач и предоставим бесплатный доступ к платформе.</p>'+consultationForm()+'</section>',"pulse-result",TOTAL);animateOnlineSpeech();bindContact();buildShareCard()}
+function result(demo=false){view="result";sound?.scene("result");isDemo=demo;data.forEach((d,i)=>{let a=sectorAverage(questions.flatMap((q,j)=>q.sector===i?[answers[j]]:[]));d[1]=a});mean=avg(data.map(d=>d[1]));let r=ranked();shell('<h2 class="title">Пульс деловой активности</h2>'+(demo?'<p class="preview-note">Демонстрационный результат</p>':'')+onlineSpeech(summaryLine(r))+'<section class="visual"><div class="wheelsection">'+radial()+'</div><div class="detailsection"><div class="sectiontitle">Баланс твоего бизнеса</div>'+quads()+'</div></section>'+insight(r)+recs(r)+'<section class="actions"><p class="save-note">Сохрани свои показатели на сегодняшний день, чтобы через месяц снова пройти диагностику и увидеть, что изменилось.</p><div class="secondary"><button data-action="share" aria-label="Поделиться результатом"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg>Поделиться результатом</button><button data-action="save" aria-label="Сохранить данные"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Сохранить данные</button><button data-action="restart"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 9V3m0 6h6"/></svg>Пройти заново</button></div></section><section class="help-block"><img class="author-photo" src="assets/dmitry-office-night-offset.webp" alt="Дмитрий Чёрный за рабочим столом" width="1280" height="720" loading="eager" decoding="async"><p><strong>Дорогие друзья!</strong></p><p>По своему опыту знаю: в управлении бизнесом почти всегда срабатывает эффект фонарика. Куда направлено внимание, там кипит работа. А то, что остаётся в тени, постепенно отстаёт и начинает тормозить развитие всего бизнеса.</p><p>Именно поэтому мы создали платформу «ТВОЙ ОНЛАЙН», которая помогает видеть бизнес целиком, контролировать сильные стороны, замечать зоны риска и находить точки роста.</p><p>Приглашаю вас на бесплатную консультацию, на которой вместе разберём результаты вашей диагностики, определим, с чего стоит начать, подберём инструменты для решения ваших задач и предоставим бесплатный доступ к платформе.</p>'+consultationForm()+'</section>',"pulse-result",TOTAL);animateOnlineSpeech();bindContact();buildShareCard()}
 const pulseFormURL = 'https://tvoyonline.ru/embed/forms/49286384-6df3-4f90-b34c-283cc8cfdcc5';
 function consultationForm() {
     return '<div class="consultation-card ym-hide-content ym-disable-keys"><header class="consultation-author"><h3>Консультацию ведёт:</h3><strong class="consultation-name">Дмитрий Чёрный</strong><p>Генеральный директор компании Кибернетика, основатель SEO.ТОП и разработчик платформы ТВОЙ ОНЛАЙН. В интернет-маркетинге с 2005 года.</p></header>'
@@ -643,7 +642,7 @@ window.addEventListener('message', event => {
     const message = event.data;
     switch (message?.type) {
         case 'tvoy-form:ready:v1':
-            frame.dataset.diagnosticVersion=Array.isArray(message.diagnosticVersions)&&message.diagnosticVersions.includes('pulse-2')?'pulse-2':'pulse-1';
+            frame.dataset.diagnosticVersion='pulse-1';
             for (const [field,id] of [["consentUrl","pulse-consent-link"],["privacyUrl","pulse-policy-link"]]) {
                 try {const link=new URL(message[field]);if(link.origin===origin&&/^\/documents\/pulse\/(?:policy|consent)(?:-v2)?$/.test(link.pathname))document.getElementById(id).href=link.href;} catch {}
             }
@@ -657,11 +656,10 @@ window.addEventListener('message', event => {
             if (typeof message.id !== 'string' || message.id.length !== 36) return;
             const valid = view === 'result' && !isDemo && answers.length === 33
                 && answers.every(answer => [null, 1, 2, 3, 4, 5].includes(answer));
-            const version=frame.dataset.diagnosticVersion==='pulse-2'?'pulse-2':'pulse-1';
-            const legacy=[null,1,3,5,7,10];
+            const version='pulse-1';
             frame.contentWindow.postMessage({
                 type: 'tvoy-form:result:v1', id: message.id,
-                diagnostic: valid ? {version, answers: version==='pulse-2'?[...answers]:answers.map(v=>v==null?null:legacy[v])} : null,
+                diagnostic: valid ? {version, answers: answers.map(weighted)} : null,
             }, origin);
             break;
     }
@@ -688,10 +686,10 @@ async function sharePulse(){
  try{await navigator.clipboard.writeText(caption);modal("Поделиться",shareFile?"Карточка скачана, текст со ссылкой скопирован. Прикрепи её к сообщению.":"Ссылка скопирована. Карточка пока недоступна.")}catch{modal("Поделиться",(shareFile?"Карточка скачана. ":"")+caption)}
 }
 function modal(title,body){let el=document.createElement("div");el.className="modal";el.innerHTML='<div><h3>'+title+'</h3><p>'+body+'</p><button>Понятно</button></div>';el.addEventListener("click",()=>el.remove());document.body.appendChild(el)}
-async function saveResult(){let svg=grid.querySelector(".chart").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","600");svg.setAttribute("font-family","Arial, sans-serif");let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));try{let img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});let c=document.createElement("canvas");c.width=780;c.height=1000;let x=c.getContext("2d");x.fillStyle="#0e1420";x.fillRect(0,0,780,1000);x.fillStyle="#edf4ff";x.font="bold 35px Arial";x.textAlign="center";x.fillText("Мой пульс деловой активности",390,65);x.drawImage(img,30,75,720,600);x.textAlign="left";for(let i=0;i<8;i++){let col=i%4<2?0:1,row=Math.floor(i/4)*2+i%2,xx=40+col*370,yy=700+row*55;x.font="21px Arial";x.fillStyle="#edf4ff";x.fillText(data[i][0]+" · "+fr(data[i][1])+"/5",xx,yy);x.fillStyle="#28394e";x.fillRect(xx,yy+12,330,9);x.fillStyle="#73aaff";x.fillRect(xx,yy+12,330*(data[i][1]||0)/5,9)}x.textAlign="center";x.font="18px Arial";x.fillStyle="#a3b2c7";x.fillText((isDemo?"Демонстрационный результат · ":"")+new Date().toLocaleDateString("ru-RU"),390,970);let link=document.createElement("a");link.download="pulse-result.png";link.href=c.toDataURL("image/png");link.click()}catch{modal("Не удалось сохранить","Попробуй открыть приложение в обычном браузере.")}finally{URL.revokeObjectURL(url)}}
-document.addEventListener("click",e=>{const target=e.target.closest("button");if(!target||target.disabled||target.dataset.action==="sound")return;const first=!sound?.state().primed,opening=first&&target.dataset.action==="start";sound?.unlock().then(ok=>{if(ok){sound.click();if(opening)sound.themeCue("opening")}})},true);
-document.addEventListener("click",async e=>{let h=e.target.closest("[data-i]");if(h&&view==="result"){let i=Number(h.dataset.i),d=data[i];modal(d[0]+" · "+fr(d[1])+"/5",d[1]==null?"Направление не оценено.":advice[i][1]);return}let q=e.target.closest("[data-choice]");if(q&&view==="quiz"){const v=opts[Number(q.dataset.choice)]?.[0];if(v===undefined)return;const changed=answers[idx]!==v;answers[idx]=v;grid.querySelectorAll(".choice").forEach(b=>{if(b.getAttribute("role")==="radio"){b.setAttribute("aria-checked",String(b===q));b.tabIndex=b===q||q.dataset.choice==="5"&&b.dataset.choice==="0"?0:-1;}else b.setAttribute("aria-pressed",String(b===q));});if(changed||!grid.querySelector(".question-feedback .summary"))showQuestionFeedback(v);return}let b=e.target.closest("[data-action]");if(!b)return;switch(b.dataset.action){case "sound":sound?.toggle();break;case "start":case "restart":{if(isDemo){const url=new URL(location.href);url.searchParams.delete('preview');if(location.protocol!=='file:')history.replaceState(null,'',url.href);isDemo=false}answers=Array(TOTAL).fill(undefined);idx=0;question();break;}case "back":if(idx>0){idx--;question()}else home();break;case "next":if(answers[idx]===undefined)return;if(idx===TOTAL-1)result();else{idx++;question()}break;case "share":await sharePulse();break;case "save":await saveResult();break}});
-document.addEventListener("keydown",e=>{if(view==="quiz"&&e.target.matches('[role="radio"]')&&["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();const radios=[...grid.querySelectorAll('[role="radio"]')],i=radios.indexOf(e.target),next=radios[(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:4))%5];next.focus();next.click();return;}if(view==="result"&&(e.key==="Enter"||e.key===" ")&&e.target.matches("[data-i]")){e.preventDefault();e.target.click?.();if(e.target instanceof SVGElement){let i=Number(e.target.dataset.i);modal(data[i][0]+" · "+fr(data[i][1])+"/5",advice[i][1])}}});
+async function saveResult(){let svg=grid.querySelector(".chart").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","600");svg.setAttribute("font-family","Arial, sans-serif");let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));try{let img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});let c=document.createElement("canvas");c.width=780;c.height=1000;let x=c.getContext("2d");x.fillStyle="#0e1420";x.fillRect(0,0,780,1000);x.fillStyle="#edf4ff";x.font="bold 35px Arial";x.textAlign="center";x.fillText("Мой пульс деловой активности",390,65);x.drawImage(img,30,75,720,600);x.textAlign="left";for(let i=0;i<8;i++){let col=i%4<2?0:1,row=Math.floor(i/4)*2+i%2,xx=40+col*370,yy=700+row*55;x.font="21px Arial";x.fillStyle="#edf4ff";x.fillText(data[i][0]+" · "+fr(data[i][1])+"/10",xx,yy);x.fillStyle="#28394e";x.fillRect(xx,yy+12,330,9);x.fillStyle="#73aaff";x.fillRect(xx,yy+12,330*(data[i][1]||0)/10,9)}x.textAlign="center";x.font="18px Arial";x.fillStyle="#a3b2c7";x.fillText((isDemo?"Демонстрационный результат · ":"")+new Date().toLocaleDateString("ru-RU"),390,970);let link=document.createElement("a");link.download="pulse-result.png";link.href=c.toDataURL("image/png");link.click()}catch{modal("Не удалось сохранить","Попробуй открыть приложение в обычном браузере.")}finally{URL.revokeObjectURL(url)}}
+document.addEventListener("click",e=>{const target=e.target.closest("button,a[href],[data-i]");if(!target||target.disabled||target.dataset.action==="sound")return;const first=!sound?.state().primed,opening=first&&target.dataset.action==="start";sound?.unlock().then(ok=>{if(ok){sound.click();if(opening)sound.themeCue("opening")}})},true);
+document.addEventListener("click",async e=>{let h=e.target.closest("[data-i]");if(h&&view==="result"){let i=Number(h.dataset.i),d=data[i];modal(d[0]+" · "+fr(d[1])+"/10",d[1]==null?"Направление не оценено.":advice[i][1]);return}let q=e.target.closest("[data-choice]");if(q&&view==="quiz"){const v=opts[Number(q.dataset.choice)]?.[0];if(v===undefined)return;const changed=answers[idx]!==v;answers[idx]=v;grid.querySelectorAll(".choice").forEach(b=>{if(b.getAttribute("role")==="radio"){b.setAttribute("aria-checked",String(b===q));b.tabIndex=b===q||q.dataset.choice==="5"&&b.dataset.choice==="0"?0:-1;}else b.setAttribute("aria-pressed",String(b===q));});if(changed||!grid.querySelector(".question-feedback .summary"))showQuestionFeedback(v);return}let b=e.target.closest("[data-action]");if(!b)return;switch(b.dataset.action){case "sound":sound?.toggle();break;case "start":case "restart":{if(isDemo){const url=new URL(location.href);url.searchParams.delete('preview');if(location.protocol!=='file:')history.replaceState(null,'',url.href);isDemo=false}answers=Array(TOTAL).fill(undefined);idx=0;question();break;}case "back":if(idx>0){idx--;question()}else home();break;case "next":if(answers[idx]===undefined)return;if(idx===TOTAL-1)result();else{idx++;question()}break;case "share":await sharePulse();break;case "save":await saveResult();break}});
+document.addEventListener("keydown",e=>{if(view==="quiz"&&e.target.matches('[role="radio"]')&&["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();const radios=[...grid.querySelectorAll('[role="radio"]')],i=radios.indexOf(e.target),next=radios[(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:4))%5];next.focus();next.click();return;}if(view==="result"&&(e.key==="Enter"||e.key===" ")&&e.target.matches("[data-i]")){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}});
 if(new URLSearchParams(location.search).get('preview')==='result'){
  answers=[5,5,4,5, 3,2,4,3, 1,2,2,3, 2,3,4,2, 3,4,3,2, 4,3,4,4, 2,3,2,3,2, 1,2,1,2];idx=TOTAL-1;result(true);
 }else home();
@@ -700,7 +698,7 @@ function initTelegramFullscreen(){
  const tg=window.Telegram?.WebApp;
  if(!tg||(!tg.initData&&(!tg.platform||tg.platform==="unknown")))return;
  try{
-  tg.ready?.();tg.expand?.();
+  tg.ready?.();tg.expand?.();if(tg.isVersionAtLeast?.("7.7"))tg.disableVerticalSwipes?.();
   tg.setHeaderColor?.("#0e1420");tg.setBackgroundColor?.("#0e1420");
   const sync=()=>document.documentElement.classList.toggle("tg-fullscreen",!!tg.isFullscreen);
   tg.onEvent?.("fullscreenChanged",sync);tg.onEvent?.("safeAreaChanged",sync);tg.onEvent?.("contentSafeAreaChanged",sync);

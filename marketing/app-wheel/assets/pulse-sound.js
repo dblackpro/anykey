@@ -4,7 +4,7 @@
 "use strict";
 const KEY="pulse-sound-enabled-v1";
 let enabled=true;try{enabled=localStorage.getItem(KEY)!=="0"}catch{}
-let ctx,master,musicFx,fx,noise,waves={},sceneName="home",session=null,timer=null,primed=false,active=!document.hidden,voiceIndex=0,lastWord=-1;
+let ctx,master,musicFx,fx,noise,waves={},sceneName="home",session=null,timer=null,primed=false,active=!document.hidden,voiceIndex=0,lastWord=-1,resultIntroDone=false;
 const TAU=Math.PI*2;
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const themes={
@@ -24,11 +24,21 @@ const themes={
   {bass:[52,null,59,null],harmony:[64,67,71,67],lead:[null,null,74,null,null,null,76,null]},
   {bass:[45,null,52,null],harmony:[64,69,73,69],lead:[null,null,73,null,null,null,71,null]}
  ]},
- result:{bpm:104,loop:false,bars:[
+ result:{bpm:104,loop:false,next:"resultLoop",bars:[
   {bass:[50,57,54,57],harmony:[66,69,76,69],lead:[74,null,69,76,78,null,81,null]},
   {bass:[55,62,59,62],harmony:[67,71,74,71],lead:[79,null,74,null,76,74,71,null]},
   {bass:[47,54,50,54],harmony:[66,69,73,69],lead:[78,null,76,74,73,null,71,null]},
   {bass:[50,null,50,null],harmony:[66,69,74,78],lead:[74,null,78,null,81,null,86,null]}
+ ]},
+ resultLoop:{bpm:72,loop:true,bars:[
+  {bass:[50,null,57,null],harmony:[66,69,73,69],lead:[null,null,76,null,null,null,null,null]},
+  {bass:[47,null,54,null],harmony:[66,69,74,69],lead:[null,null,null,null,74,null,null,null]},
+  {bass:[55,null,62,null],harmony:[67,71,74,71],lead:[null,null,71,null,null,null,null,null]},
+  {bass:[45,null,52,null],harmony:[64,69,73,69],lead:[null,null,null,null,73,null,null,null]},
+  {bass:[50,null,57,null],harmony:[66,69,76,69],lead:[null,null,74,null,null,null,null,null]},
+  {bass:[47,null,54,null],harmony:[66,71,74,71],lead:[null,null,null,null,73,null,null,null]},
+  {bass:[52,null,59,null],harmony:[64,67,71,67],lead:[null,null,71,null,null,null,null,null]},
+  {bass:[45,null,52,null],harmony:[64,69,73,69],lead:[null,null,null,null,69,null,null,null]}
  ]}
 };
 function emit(){window.dispatchEvent(new CustomEvent("pulse:soundchange"))}
@@ -82,26 +92,29 @@ function stopTheme(){
 }
 function running(){return enabled&&active&&ctx?.state==="running"}
 function scheduleBar(s,bar,t){
- const beat=60/s.theme.bpm,half=beat/2,quiet=s.name==="question";
- bar.bass.forEach((v,i)=>tone(v,t+i*beat,beat*(quiet?1.65:.82),quiet?.10:.135,"triangle",s.bus));
+ const beat=60/s.theme.bpm,half=beat/2,quiet=s.name==="question"||s.name==="resultLoop",soft=s.name==="resultLoop"?.68:1;
+ bar.bass.forEach((v,i)=>tone(v,t+i*beat,beat*(quiet?1.65:.82),(quiet?.10:.135)*soft,"triangle",s.bus));
  bar.harmony.forEach((v,i)=>{
-  tone(v,t+i*beat+half,half*.74,quiet?.035:.065,"soft",s.bus);
+  tone(v,t+i*beat+half,half*.74,(quiet?.035:.065)*soft,"soft",s.bus);
   if(!quiet)tone(v-12,t+i*beat,half*.68,.032,"soft",s.bus)
  });
- bar.lead.forEach((v,i)=>tone(v,t+i*half,half*(quiet?.64:.84),quiet?.045:.115,"pulse",s.bus));
+ bar.lead.forEach((v,i)=>tone(v,t+i*half,half*(quiet?.64:.84),(quiet?.045:.115)*soft,"pulse",s.bus));
 }
 function startScene(){
  if(!running())return;
  stopTheme();
- const theme=themes[sceneName];if(!theme)return;
+ const name=sceneName==="result"&&resultIntroDone?"resultLoop":sceneName,theme=themes[name];if(!theme)return;
  const bus=ctx.createGain();bus.gain.value=1;bus.connect(musicFx);
- const s={name:sceneName,theme,bus,bar:0,next:ctx.currentTime+.09};session=s;
+ const s={name,theme,bus,bar:0,next:ctx.currentTime+.09};session=s;
  function service(){
   if(!running()||session!==s)return;
-  while(s.next<ctx.currentTime+.55 && (s.theme.loop||s.bar<s.theme.bars.length)){
+  while(s.next<ctx.currentTime+.55){
+   if(!s.theme.loop&&s.bar>=s.theme.bars.length){
+    if(!s.theme.next){clearInterval(timer);timer=null;break}
+    s.name=s.theme.next;s.theme=themes[s.name];s.bar=0;resultIntroDone=true;
+   }
    scheduleBar(s,s.theme.bars[s.bar%s.theme.bars.length],s.next);s.bar++;s.next+=240/s.theme.bpm
   }
-  if(!s.theme.loop&&s.bar>=s.theme.bars.length){clearInterval(timer);timer=null}
  }
  service();timer=setInterval(service,100)
 }
@@ -112,7 +125,7 @@ async function unlock(){
  return running()
 }
 function scene(name){
- const change=sceneName!==name;sceneName=name;
+ const change=sceneName!==name;if(change&&name==="result")resultIntroDone=false;sceneName=name;
  if(change&&running())startScene()
 }
 function click(){
