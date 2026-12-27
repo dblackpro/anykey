@@ -106,7 +106,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .pulse-amount{font-size:15px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-weight:650;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#0b1727;stroke-width:1.9px;stroke-linejoin:round;pointer-events:none}.pulse-amount.positive{fill:#63dda2}.pulse-amount.negative{fill:#ff7f8a}@media(prefers-reduced-motion:reduce){.pulse-amount{display:none}}
 .screen.chosen.pulse-home .title{font-size:clamp(20px,6.1vw,30px);line-height:1.2;letter-spacing:-.4px;white-space:nowrap;max-width:none;margin:18px 0 14px}
 .pulse-amount{dominant-baseline:central}.pulse-amount.positive{fill:#6FD100}.pulse-amount.negative{fill:#ff3138}
-.pulse-contact-layer{position:fixed;inset:0;background:#000b;z-index:90;display:grid;place-items:center;padding:12px;overflow:auto}.pulse-contact-layer[hidden]{display:none}.pulse-contact-dialog{border:1px solid #354760;border-radius:16px;background:#0e1420;color:#edf4ff;padding:0;width:min(94vw,480px);max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-shadow:0 12px 55px #0008}
+.pulse-contact-layer{position:fixed;inset:0;background:#000b;z-index:90;display:grid;place-items:center;padding:12px;overflow:auto}.pulse-contact-layer[hidden]{display:none}#pulse-b24-fallback{display:grid;gap:12px;padding:8px 10px 18px}#pulse-b24-fallback[hidden]{display:none}#pulse-b24-fallback button,#pulse-b24-fallback a{font:inherit;font-weight:650;font-size:15px;text-align:center;border:1px solid #354760;border-radius:9px;padding:12px;background:#1a293b;color:#edf4ff;text-decoration:none}.pulse-contact-dialog{border:1px solid #354760;border-radius:16px;background:#0e1420;color:#edf4ff;padding:0;width:min(94vw,480px);max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-shadow:0 12px 55px #0008}
 #pulse-b24-embed{padding:0 10px 12px;min-height:180px}#pulse-b24-state,#pulse-b24-attach{padding:12px;color:#a3b2c7;font-size:15px;text-align:center}#pulse-b24-state[hidden],#pulse-b24-attach[hidden]{display:none}#pulse-b24-embed .b24-form-padding-side{padding-left:10px!important;padding-right:10px!important}#pulse-b24-embed .b24-form-header-padding,#pulse-b24-embed .b24-form-sign{display:none!important}#pulse-b24-embed .b24-form-field-agreement-link{font-size:13px!important;line-height:1.4!important}#pulse-b24-embed .b24-form-wrapper{border-radius:11px!important;overflow:visible}
 .pulse-contact-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 3px}
 .pulse-contact-heading h2{margin:0;font-size:21px;line-height:1.25}
@@ -560,7 +560,7 @@ function openContact(){
  if(view!=='result'||isDemo)return;
  if(pulseContact?.layer.isConnected){pulseContact.payload=diagnosticMessage();pulseContact.layer.hidden=false;pulseContact.close.focus();return}
  const layer=document.createElement('div');layer.className='pulse-contact-layer ym-hide-content ym-disable-keys';layer.setAttribute('role','presentation');
- layer.innerHTML='<section class="pulse-contact-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-contact-title"><header class="pulse-contact-heading"><h2 id="pulse-contact-title">Оставить заявку</h2><button class="pulse-contact-close" type="button" aria-label="Закрыть">×</button></header><p class="embed-note">После вашего согласия к заявке будут приложены результаты диагностики.</p><div id="pulse-b24-embed"><p id="pulse-b24-state" role="status">Загружаем форму…</p><p id="pulse-b24-attach" role="status" hidden></p></div></section>';
+ layer.innerHTML='<section class="pulse-contact-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-contact-title"><header class="pulse-contact-heading"><h2 id="pulse-contact-title">Оставить заявку</h2><button class="pulse-contact-close" type="button" aria-label="Закрыть">×</button></header><p class="embed-note">После вашего согласия к заявке будут приложены результаты диагностики.</p><div id="pulse-b24-embed"><p id="pulse-b24-state" role="status">Загружаем форму…</p><p id="pulse-b24-attach" role="status" hidden></p><div id="pulse-b24-fallback" hidden><button type="button" class="pulse-copy-results">Скопировать результаты</button><a href="https://твой-онлайн.рф/website-tilda/" target="_blank" rel="noopener noreferrer">Открыть форму на сайте →</a></div></div></section>';
  document.body.append(layer);
  const embed=layer.querySelector('#pulse-b24-embed'),state=layer.querySelector('#pulse-b24-state'),attachState=layer.querySelector('#pulse-b24-attach'),close=layer.querySelector('.pulse-contact-close'),seen=new WeakSet();
  const ctx={layer,close,payload:diagnosticMessage()};pulseContact=ctx;
@@ -582,7 +582,7 @@ function openContact(){
   const link=embed.querySelector('.b24-form-field-agreement .b24-form-field-agreement-link');
   if(link&&link.textContent!=='Соглашаюсь на обработку персональных данных')link.textContent='Соглашаюсь на обработку персональных данных';
   const cb=checkbox();if(cb&&!seen.has(cb)){seen.add(cb);if(cb.checked)cb.click();cb.addEventListener('change',sync)}
-  if(embed.querySelector('.b24-form-wrapper'))state.hidden=true;
+  if(embed.querySelector('.b24-form-wrapper')){state.hidden=true;embed.querySelector('#pulse-b24-fallback').hidden=true}
  }
  function ready(e){if(checkbox()?.checked&&(!attached||!field()?.value.includes(generated))){e.preventDefault();e.stopImmediatePropagation();sync();attachState.textContent='Результаты диагностики приложены. Нажмите «Отправить» ещё раз.';attachState.hidden=false;return false}return true}
  embed.addEventListener('click',e=>{const btn=e.target.closest('button.b24-form-btn,input[type=submit]');if(btn&&(btn.type==='submit'||btn.textContent.trim()==='Отправить'))ready(e)},true);
@@ -591,9 +591,9 @@ function openContact(){
  function hide(){if(layer.hidden)return;layer.hidden=true;let c=checkbox();if(c?.checked)c.click();sync();close.blur();grid.querySelector('[data-action=contact]')?.focus({preventScroll:true})}
  close.addEventListener('click',hide);layer.addEventListener('click',e=>{if(e.target===layer)hide()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden&&!document.querySelector('.b24-form-popup'))hide()});
- const marker=document.createElement('script');marker.setAttribute('data-b24-form','inline/85/4yq0ia');marker.setAttribute('data-skip-moving','true');embed.append(marker);
- (function(w,d,u){var script=d.createElement('script');script.async=true;script.src=u+'?'+(Date.now()/180000|0);var first=d.getElementsByTagName('script')[0];first.parentNode.insertBefore(script,first)})(window,document,'https://cdn-ru.bitrix24.ru/b424967/crm/form/loader_85.js');
- setTimeout(()=>{if(!embed.querySelector('.b24-form-wrapper'))state.textContent='Не удалось загрузить форму. Попробуйте обновить страницу.'},15000);
+ const marker=document.createElement('script');marker.setAttribute('data-b24-form','inline/85/4yq0ia');marker.setAttribute('data-skip-moving','true');marker.textContent="(function(w,d,u){var s=d.createElement('script');s.async=true;s.src=u+'?'+(Date.now()/180000|0);var h=d.getElementsByTagName('script')[0];h.parentNode.insertBefore(s,h);})(window,document,'https://cdn-ru.bitrix24.ru/b424967/crm/form/loader_85.js');";embed.append(marker);
+ const fallback=embed.querySelector('#pulse-b24-fallback');fallback.querySelector('button').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(ctx.payload);e.target.textContent='Результаты скопированы';}catch{let t=document.createElement('textarea');t.value=ctx.payload;t.readOnly=true;fallback.prepend(t);t.select()}});
+ setTimeout(()=>{if(!embed.querySelector('.b24-form-wrapper')){state.textContent='Форма не загрузилась. Скопируйте результаты и вставьте их в форму на сайте.';fallback.hidden=false}},15000);
  close.focus();
 }
 let shareFile=null,shareGeneration=0;
