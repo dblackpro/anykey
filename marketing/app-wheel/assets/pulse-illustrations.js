@@ -78,7 +78,7 @@ const scenes=[
  // 5. Client finds the actual offer online.
  ()=>[["Лендинг",(x,y,c)=>browser(x,y,52,34,c)+rect(x-9,y+7,18,5,c,"#254d70",2)],["Сайт",(x,y,c)=>browser(x,y,52,34,c)+line(x-9,y-7,x-9,y+13,c)+line(x-4,y+1,x+18,y+1,c)+line(x-4,y+7,x+14,y+7,c)],["Магазин",(x,y,c)=>{return browser(x,y,53,35,c)+iconAt(cart,x,y+4,c,.60)}]].map(([s,f],i)=>block(9+122.5*i,98,f,s,C,.85)).join(""),
  // 6. Three distinct steps without obstacles.
- ()=>[["Телефон",phone],["Почта",mail],["Заявка на сайте",(x,y,c)=>browser(x,y,48,35,c)+rect(x-10,y+6,20,6,c,"#254d70",2)],["Чат",chat]].map(([s,f],i)=>{const x=8+i*89;return gridCard(x,10,76,56)+iconAt(f,x+38,38,C,.8)+(i===2?t(x+38,76,"Заявка",M,12,"middle",600)+t(x+38,89,"на сайте",M,12,"middle",600):cap(x+38,s,C,13))}).join(""),
+ ()=>[["Телефон",phone],["Почта",mail],["Заявка",(x,y,c)=>browser(x,y,48,35,c)+rect(x-10,y+6,20,6,c,"#254d70",2)],["Чат",chat]].map(([s,f],i)=>{const x=8+i*89;return gridCard(x,10,76,56)+iconAt(f,x+38,38,C,.8)+cap(x+38,s,C,13)}).join(""),
  // 7. Check the four categories independently, including work terms.
  ()=>[["Цены",coin],["Товары",tag],["Контакты",phone],["Условия",doc]].map(([s,f],i)=>{const x=8+i*89;return gridCard(x,10,76,56)+iconAt(f,x+38,34,C,.7)+smallCheck(x+63,19)+cap(x+38,s,M,12)}).join(""),
  // 8. Alternative kinds of evidence that a visitor can see.
@@ -116,7 +116,7 @@ const scenes=[
  // 24. Ask a client how satisfied they are, then record feedback.
  ()=>block(8,90,person,"Клиент",B)+arrow(101,38,123,38)+gridCard(127,10,106,56)+[147,180,213].map((x,i)=>iconAt(star,x,38,Y,.73)).join("")+cap(180,"Доволен?",Y)+arrow(236,38,258,38)+block(262,90,chat,"Отзыв",G),
  // 25. Seven weekday columns with tasks planned in advance.
- ()=>Array.from({length:7},(_,i)=>{const x=8+i*49,weekend=i>=5,col=weekend?"#ff7b99":C;return rect(x,8,46,61,weekend?"#734151":L,weekend?"#302336":"#14253c",5)+t(x+23,23,["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i],col,12,"middle",650)+Array.from({length:weekend?0:[3,2,4,3,2][i]},(_,j)=>rect(x+6,29+j*9,[32,24,34,27][(i+j)%4],5,C,"#26496c",2)).join("")}).join("")+cap(180,"Неделя запланирована",C),
+ ()=>Array.from({length:7},(_,i)=>{const x=8+i*49,weekend=i>=5,col=weekend?"#ff7b99":C;return rect(x,9,46,78,weekend?"#734151":L,weekend?"#302336":"#14253c",5)+t(x+23,26,["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i],col,13,"middle",650)+Array.from({length:weekend?0:[3,2,4,3,2][i]},(_,j)=>rect(x+6,34+j*12,[32,24,34,27][(i+j)%4],6,C,"#26496c",2)).join("")}).join(""),
  // 26. Clear split between personal tasks and tasks one can delegate.
  ()=>gridCard(8,20,100,56)+iconAt(person,58,48,C,.90)+p("M111 48H140M140 18V78",L,1.5)+[["Делаю сам",18],["Автоматизирую с ИИ",48],["Поручаю сотрудникам",78]].map(([s,y])=>arrow(142,y,164,y,C)+chip(168,y,184,s,C)).join(""),
  // 27. Four actionable steps from incoming request to delivery.
