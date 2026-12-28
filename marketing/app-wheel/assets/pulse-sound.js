@@ -13,6 +13,9 @@ const SR=44100,BPM=86,BEAT=60/BPM,COUNT=Math.round(16*BEAT*SR);
 const melody=[[48,.5],[57,.5],[57,.5],[55,.5],[57,.5],[53,.5],[48,.5],[48,.5],[48,.5],[57,.5],[57,.5],[58,.5],[55,.5],[60,1.5],[60,.5],[50,.5],[50,.5],[58,.5],[58,.5],[57,.5],[55,.5],[53,.5],[53,.5],[57,.5],[57,.5],[55,.5],[57,.5],[53,1.5]];
 const roots=[[0,.5,36],[.5,2,41],[2.5,2,41],[4.5,1,41],[5.5,1,36],[6.5,2,41],[8.5,2,34],[10.5,2,38],[12.5,1,41],[13.5,1,36],[14.5,1.5,41]];
 function emit(){window.dispatchEvent(new CustomEvent("pulse:soundchange"))}
+// WebKit can render Web Audio successfully but mute it as ambient audio on iPhone.
+// This is explicitly requested music playback, not a notification sound.
+function routeAudioSession(type){try{if(navigator.audioSession&&navigator.audioSession.type!==type)navigator.audioSession.type=type}catch{}}
 const smooth=x=>x*x*(3-2*x);
 function add(buf,at,data,amp){
  const start=Math.round(at*SR),end=Math.min(buf.length,start+data.length);
@@ -167,7 +170,9 @@ function startScene(){
 async function unlock(gesture=false){
  // A trusted interaction also recovers a WebView whose activation event was missed.
  if(gesture&&!document.hidden)active=true;
- if(!enabled||!active||document.hidden||!init())return false;
+ if(!enabled||!active||document.hidden)return false;
+ routeAudioSession("playback");
+ if(!init()){routeAudioSession("auto");return false;}
  // Resume immediately, before the relatively expensive synthesis, in the gesture.
  try{if(gesture||ctx.state!=="running")await ctx.resume()}catch{emit();return false}
  const ok=activateAudio();emit();return ok;
@@ -194,11 +199,11 @@ function word(){
 function setEnabled(value){
  enabled=!!value;try{localStorage.setItem(KEY,enabled?"1":"0")}catch{}
  if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(enabled?.62:0,t,.025)}
- if(!enabled)stopTheme();else unlock(true);
+ if(!enabled){stopTheme();routeAudioSession("auto");}else unlock(true);
  emit();
 }
 function toggle(){if(enabled&&(!running()||!session)){unlock(true);return}setEnabled(!enabled)}
-function pause(){active=false;stopTheme();if(ctx?.state==="running")ctx.suspend().catch(()=>{});emit()}
+function pause(){active=false;stopTheme();if(ctx?.state==="running")ctx.suspend().catch(()=>{});routeAudioSession("auto");emit()}
 function resume(){active=!document.hidden;if(active&&primed&&enabled)unlock();else emit()}
 document.addEventListener("visibilitychange",()=>{document.hidden?pause():resume()});
 window.addEventListener("pagehide",pause);
