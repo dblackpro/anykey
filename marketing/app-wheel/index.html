@@ -616,17 +616,16 @@ function result(demo=false){view="result";sound?.scene("result");isDemo=demo;dat
 const pulseFormURL = 'https://tvoyonline.ru/embed/forms/49286384-6df3-4f90-b34c-283cc8cfdcc5';
 function consultationForm() {
     return '<div class="consultation-card ym-hide-content ym-disable-keys"><header class="consultation-author"><h3>Консультацию ведёт:</h3><strong class="consultation-name">Дмитрий Чёрный</strong><p>Генеральный директор компании Кибернетика, основатель SEO.ТОП и разработчик платформы ТВОЙ ОНЛАЙН. В интернет-маркетинге с 2005 года.</p></header>'
-        + (isDemo
-            ? '<p class="contact-status">Чтобы записаться на консультацию, пройди диагностику.</p>'
-            : '<div data-pulse-form><p class="contact-status" role="status">Загружаем форму записи…</p></div>')
+        + '<div data-pulse-form><p class="contact-status" role="status">Загружаем форму записи…</p></div>'
         + '</div>';
 }
 
 function bindContact() {
     const target = grid.querySelector('[data-pulse-form]');
-    if (!target || isDemo) return;
+    if (!target) return;
     const url = new URL(pulseFormURL);
     url.searchParams.set('parent', window.location.origin);
+    if (isDemo) url.searchParams.set('review', '1');
     const frame = document.createElement('iframe');
     frame.title = 'Запись на бесплатную консультацию';
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
@@ -647,6 +646,7 @@ window.addEventListener('message', event => {
     const origin = new URL(pulseFormURL).origin;
     if (!frame || event.origin !== origin || event.source !== frame.contentWindow) return;
     const message = event.data;
+    if (isDemo && !['tvoy-form:ready:v1', 'tvoy-form:resize:v1'].includes(message?.type)) return;
     switch (message?.type) {
         case 'tvoy-form:ready:v1':
             frame.dataset.diagnosticVersion='pulse-1';
