@@ -117,7 +117,7 @@ const scenes=[
  ()=>block(8,90,person,"Клиент",B)+arrow(101,38,123,38)+gridCard(127,10,106,56)+[147,180,213].map((x,i)=>iconAt(star,x,38,Y,.73)).join("")+cap(180,"Доволен?",Y)+arrow(236,38,258,38)+block(262,90,chat,"Отзыв",G),
  // 25. Seven days: equal-sized work and leisure pictograms.
  ()=>{const brief=(x,y,c)=>group(x,y,p("M-6 -10v-4h12v4",c,1.35)+rect(-15,-10,30,22,c,"#172a40",3)+line(-15,-2,15,-2,c)+rect(-3,-4,6,5,c,"#172a40",1)),
- sign=(x,y,c)=>group(x,y,p("M-4 9L10 -13L14 -10L0 12L-5 13Z",c,1.35,"","#172a40")+p("M8 -10l4 3M-4 9l4 3",c,1.2)+p("M-15 0h5l5-4 4-2Q1-7 2-5Q3-3 0-1l-2 2 4 1 4-4q2-2 3 0t-1 4L3 7q-2 3-6 3h-5l-7-3Z",c,1.3,"","#172a40")+p("M-9 0l2 5M-2 1l4 1",c,1.1)),
+ sign=(x,y,c)=>group(x,y,'<image href="assets/writing-hand-openmoji.svg" x="-15" y="-14" width="30" height="26" preserveAspectRatio="xMidYMid meet"/>'),
  money=(x,y,c)=>group(x,y,circ(0,-1,13,c)+t(0,4,"₽",c,15,"middle",650)),
  cocktail=(x,y,c)=>group(x,y,p("M-15 -11H15L0 2Z M0 2V12M-8 12H8M-10 -7H10",c,1.35)+p("M6 -11l7-3",c,1.3)+circ(9,-9,2.4,c,"#302336")),
  family=(x,y,c)=>group(x,y,circ(-8,-11,2.8,c,c)+p("M-10 -7h4l2 8-1 2h-7l-1-2Z",c,.6,"",c)+p("M-11 -5L-15 1M-6 -5L1 0M-10 3L-12 12M-6 3L-4 12",c,1.9)+circ(8,-4,2.2,c,c)+p("M6 -1h4l2 6H5Z",c,.5,"",c)+p("M6 0L1 0M10 0l5 4M7 5l-1 7M10 5l2 7",c,1.6));

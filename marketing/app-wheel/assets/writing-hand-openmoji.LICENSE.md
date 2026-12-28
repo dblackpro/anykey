@@ -1,0 +1,3 @@
+# Writing Hand
+
+The icon `writing-hand-openmoji.svg` is adapted from [Writing Hand (U+270D)](https://github.com/hfg-gmuend/openmoji/blob/master/black/svg/270D.svg), designed by [OpenMoji](https://openmoji.org/) — the open-source emoji and icon project. The adapted icon is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: stroke color and width, cropped viewBox. The license applies to the icon artwork.
