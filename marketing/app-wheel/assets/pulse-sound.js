@@ -86,7 +86,8 @@ function makeThemes(){
  period=COUNT/SR;resultLeft=period;return result;
 }
 function init(){
- if(ctx)return true;
+ if(ctx&&ctx.state!=="closed")return true;
+ ctx=null;buffers=null;session=null;
  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
  try{
   ctx=new Audio();
@@ -95,8 +96,10 @@ function init(){
   fx=ctx.createGain();fx.gain.value=.33;fx.connect(master);
   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.07),ctx.sampleRate);
   const a=noise.getChannelData(0);let lfsr=0x5ca7;for(let i=0;i<a.length;i++){lfsr=(lfsr>>1)|(((lfsr^(lfsr>>1))&1)<<14);a[i]=(lfsr&1)?1:-1}
-  buffers=makeThemes();
-  ctx.onstatechange=()=>{if(ctx.state==="running"&&enabled&&active&&!primed){primed=true;startScene();emit()}};
+  ctx.onstatechange=()=>{
+   if(ctx.state==="running"&&enabled&&active&&!document.hidden)activateAudio();
+   emit();
+  };
   return true;
  }catch(e){try{ctx?.close()}catch{}ctx=null;buffers=null;return false}
 }
@@ -109,7 +112,11 @@ function tickNoise(t,level=.055,frequency=1240,length=.034){
  b.connect(f);f.connect(g);g.connect(fx);b.start(t);b.stop(t+length+.002);
 }
 const wrap=x=>period?((x%period)+period)%period:0;
-function running(){return enabled&&active&&ctx?.state==="running"&&!!buffers}
+function running(){return enabled&&active&&!document.hidden&&ctx?.state==="running"&&!!buffers}
+function activateAudio(){
+ if(!ctx||ctx.state!=="running"||!enabled||!active||document.hidden)return false;
+ try{if(!buffers)buffers=makeThemes();if(!session)startScene();primed=true;return running()&&!!session}catch(error){console.warn("Pulse audio setup failed",error);return false}
+}
 function phaseAt(t){return session?wrap(session.offset+Math.max(0,t-session.at)):position}
 function captureResult(t){
  if(!session||session.name!=="result"||session.resultEnd==null)return;
@@ -157,11 +164,13 @@ function startScene(){
   v.source.stop(end+.05);v.scheduledEnd=end+.05;
  }
 }
-async function unlock(){
- if(!enabled||!active||!init())return false;
- try{if(ctx.state!=="running")await ctx.resume()}catch{return false}
- if(ctx.state==="running"&&!primed){primed=true;startScene();emit()}
- return running();
+async function unlock(gesture=false){
+ // A trusted interaction also recovers a WebView whose activation event was missed.
+ if(gesture&&!document.hidden)active=true;
+ if(!enabled||!active||document.hidden||!init())return false;
+ // Resume immediately, before the relatively expensive synthesis, in the gesture.
+ try{if(gesture||ctx.state!=="running")await ctx.resume()}catch{emit();return false}
+ const ok=activateAudio();emit();return ok;
 }
 function scene(name){
  const change=sceneName!==name;if(!change)return;
@@ -185,17 +194,17 @@ function word(){
 function setEnabled(value){
  enabled=!!value;try{localStorage.setItem(KEY,enabled?"1":"0")}catch{}
  if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(enabled?.62:0,t,.025)}
- if(!enabled)stopTheme();else unlock().then(ok=>{if(ok&&!session)startScene()});
+ if(!enabled)stopTheme();else unlock(true);
  emit();
 }
-function toggle(){if(enabled&&!primed){unlock();return}setEnabled(!enabled)}
-function pause(){active=false;stopTheme();if(ctx?.state==="running")ctx.suspend().catch(()=>{})}
-function resume(){active=!document.hidden;if(active&&primed&&enabled){unlock().then(ok=>{if(ok&&!session)startScene()})}}
+function toggle(){if(enabled&&(!running()||!session)){unlock(true);return}setEnabled(!enabled)}
+function pause(){active=false;stopTheme();if(ctx?.state==="running")ctx.suspend().catch(()=>{});emit()}
+function resume(){active=!document.hidden;if(active&&primed&&enabled)unlock();else emit()}
 document.addEventListener("visibilitychange",()=>{document.hidden?pause():resume()});
 window.addEventListener("pagehide",pause);
 window.addEventListener("pageshow",resume);
 window.PulseSound={
- state:()=>({enabled,primed,supported:!!(window.AudioContext||window.webkitAudioContext)}),unlock,scene,toggle,click,answer,word,themeCue,pause,resume,
+ state:()=>({enabled,primed:running()&&!!session,supported:!!(window.AudioContext||window.webkitAudioContext)}),unlock,scene,toggle,click,answer,word,themeCue,pause,resume,
  boot:()=>{if(enabled&&active&&navigator.getAutoplayPolicy?.("audiocontext")==="allowed")unlock()}
 };
 })();
