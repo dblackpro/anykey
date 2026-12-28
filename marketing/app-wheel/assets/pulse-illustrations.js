@@ -41,85 +41,101 @@ const minus=(x,y,c=M)=>line(x-7,y,x+7,y,c);
 const equals=(x,y,c=M)=>line(x-7,y-3,x+7,y-3,c)+line(x-7,y+3,x+7,y+3,c);
 const divide=(x,y,c=M)=>minus(x,y,c)+circ(x,y-6,1.6,c,c)+circ(x,y+6,1.6,c,c);
 const plus=(x,y,c=M)=>minus(x,y,c)+line(x,y-7,x,y+7,c);
-const tile=(x,w,icon,s,c=M)=>frame(x,w)+icon+label(x+w/2,s,c);
-const cols=(labels,icons,colors=[])=>{
- const n=labels.length, gap=n===4?18:28, w=(344-(n-1)*gap)/n,xs=Array.from({length:n},(_,i)=>8+i*(w+gap));
- return xs.map((x,i)=>tile(x,w,icons[i](x+w/2,40),labels[i],colors[i])+ (i<n-1?arrow(x+w+3,40,x+w+gap-3,40):"")).join("");
+// Layout grid: all icons stay in the 10–66 px band; captions in 72–88 px.
+// Connectors use reserved gutters. No numerical data about the user is implied.
+const cap=(x,s,c=M,size=13)=>t(x,81,s,c,size,"middle",600);
+const iconAt=(f,x,y,c=B,k=.85)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+f(0,0,c)+'</g>';
+const block=(x,w,f,s,c=C,k=.85)=>rect(x,10,w,56,L,"#122337",7)+iconAt(f,x+w/2,38,c,k)+cap(x+w/2,s,c);
+const gutter=(x1,x2,y=38,c=B)=>arrow(x1+2,y,x2-2,y,c);
+const flow=(items)=>{const n=items.length,w=n===4?76:98,start=n===4?8:9,step=n===4?89:122.5;return items.map(([name,fn,c,k],i)=>{const x=start+i*step;return block(x,w,fn,name,c,k??.85)+(i<n-1?gutter(x+w,x+step,38,items[i+1][2]||B):"")}).join("")};
+const gridCard=(x,y,w,h,c=L)=>rect(x,y,w,h,c,"#13263b",7);
+const chip=(x,y,w,caption,c=M)=>rect(x,y-10,w,20,L,"#172a40",5)+t(x+w/2,y+4,caption,c,12,"middle",600);
+const branchIn=(labels,rightLabel,rightIcon)=>{const ys=[18,48,78],x=10,w=110,hub=185;
+ return labels.map(([caption,c],i)=>chip(x,ys[i],w,caption,c)+p("M122 "+ys[i]+"H165Q"+hub+" "+ys[i]+" "+hub+" 48",L,1.3)+p("M122 "+ys[i]+"H165Q"+hub+" "+ys[i]+" "+hub+" 48",c||B,1.4,"pi-flow")).join("")+circ(hub,48,3,C,C,"pi-beat")+arrow(hub+5,48,226,48,C)+gridCard(230,10,120,56,C)+iconAt(rightIcon,290,38,G,.86)+cap(290,rightLabel,G)
 };
+const monoBars=(x,y,vals,w=98,c=B)=>vals.map((v,i)=>rect(x,y+i*19,w,10,L,"#192d45",3)+rect(x,y+i*19,v,10,i===vals.indexOf(Math.max(...vals))?C:c,i===vals.indexOf(Math.max(...vals))?"#407fab":"#254d70",3,i===vals.indexOf(Math.max(...vals))?"pi-mark":"")).join("");
+const docRows=(x,y,c=C)=>rect(x,y,77,34,L,"#172c44",4)+[0,1,2].map(i=>line(x+8,y+9+i*8,x+64-i*6,y+9+i*8,i===0?c:L)).join("");
+const smallCheck=(x,y,c=G)=>circ(x,y,7,c,"#162931")+p("M"+(x-3)+" "+y+"l2 2 4-5",c,1.5);
+const cross=(x,y,c=R)=>circ(x,y,8,c,"#282132")+p("M"+(x-3)+" "+(y-3)+"l6 6m0-6-6 6",c,1.5);
+const online=(x,y)=>group(x,y,p("M-18 -9v-9h9M9 -18h9v9M18 9v9h-9M-9 18h-9V9",R,2.4)+circ(-6,-3,2,C,C)+circ(6,-3,2,C,C)+p("M-5 7h10",C,1.5));
+const bank=(x,y,c=G)=>group(x,y,rect(-19,-16,38,32,c,"#172c35",4)+[[-12,8],[-12,0],[-12,-8]].map(([X,Y])=>rect(X,Y,24,5,c,"#315747",1)).join(""));
 const titles=[
- "Что, как и зачем купить","Чем вы отличаетесь","Спрос по товарам","Маржинальность","Присутствие в интернете",
- "Удобный путь заказа","Актуальная информация","Доверие к компании","Поток новых клиентов","Продвижение",
- "Каналы привлечения","План продвижения","Источники клиентов","Стоимость привлечения","Окупаемость рекламы","Учёт обращений по каналам",
- "Учёт всех обращений","Скорость ответа","Причины отказов","Конверсия в заказы","Клиентская база","Связь с клиентами","Повторные покупки","Обратная связь",
- "План рабочей недели","Распределение задач","Порядок работы","Автоматизация","Искусственный интеллект","Учёт денег","Чистая прибыль","Кассовый разрыв","Финансовый резерв"
+ "Что, как и зачем купить","Чем отличается предложение","Спрос по товарам и услугам","Маржинальность отдельных позиций","Информация о товарах и услугах в интернете",
+ "Простой путь к заказу","Все сведения актуальны","Доказательства качества","Регулярный приток новых клиентов","Постоянные действия по продвижению",
+ "Несколько независимых каналов","План продвижения заранее","Источник каждого клиента","Стоимость привлечения одного клиента","Окупаемость рекламных вложений","Количество обращений по каждому каналу",
+ "Все звонки, сообщения и заявки в одной системе","Своевременный ответ","Выяснение причин отказа","Доля обращений, ставших заказами","Единая клиентская база и история покупок","Регулярная связь с покупателями","Частота и причины повторных покупок","Удовлетворённость клиента",
+ "Запланированная рабочая неделя","Что делать самому и что делегировать","Понятный порядок исполнения заказа","Автоматизация повторяющейся работы","ИИ помогает с задачами и решениями","Учёт доходов и расходов","Прибыль после вычета всех расходов","Прогноз и предотвращение кассового разрыва","Резерв при снижении доходов"
 ];
 const scenes=[
- // 1 offer: what / how / why
- ()=>cols(["Что","Как","Зачем"],[tag,cart,target],[M,M,G]),
- // 2 differentiation: shared traits versus distinguishing value
- ()=>frame(9,115)+browser(67,36,64,28)+label(67,"Конкуренты")+arrow(128,40,153,40)+frame(158,194,C)+rect(169,22,82,36,B,"#17324c",5)+t(210,37,"Ваше",C,12)+t(210,51,"предложение",C,11)+star(299,40,Y,19)+label(255,"Особенность",Y)+glow(324,24,Y),
- // 3 assortment: schematic demand bars
- ()=>tag(36,38)+arrow(64,39,86,39)+bars(96,65,[18,38,28,47],16,11)+t(146,15,"Спрос",C,11)+arrow(205,39,229,39)+rect(236,19,114,42,B,"#14314a",6)+t(293,37,"Выбор",C,13)+t(293,52,"ассортимента",M,11)+label(36,"Товары")+label(147,"Позиции")+label(293,"Фокус",G),
- // 4 margin: revenue minus costs, margin in result
- ()=>frame(8,94)+coin(55,40,Y)+label(55,"Выручка")+minus(114,40)+frame(126,94)+doc(173,40,R)+label(173,"Затраты")+equals(233,40)+frame(246,106,G)+coin(299,40,G)+label(299,"Маржа",G),
- // 5 internet presence
- ()=>browser(65,40,82,42,C)+label(65,"Сайт / страница")+arrow(111,39,155,39)+search(177,38,C)+label(177,"Поиск")+arrow(201,39,251,39)+person(285,42,G)+label(285,"Клиент",G)+glow(309,35,G),
- // 6 ease of order
- ()=>cols(["Связаться","Цена","Заказать"],[chat,coin,cart],[M,Y,G]),
- // 7 updating
- ()=>frame(8,92)+coin(54,39)+label(54,"Цены")+frame(108,92)+tag(154,35)+label(154,"Ассортимент")+frame(208,92)+phone(254,39)+label(254,"Контакты")+arrow(301,41,326,41)+check(339,40,G)+p("M18 7H290",C,1.3,"pi-flow"),
- // 8 trust
- ()=>frame(8,108)+[37,62,87].map(x=>star(x,39,Y,10)).join("")+label(62,"Отзывы")+arrow(120,39,151,39)+doc(180,39,C)+label(180,"Кейсы")+arrow(205,39,246,39)+shield(294,38,G)+label(294,"Доверие",G),
- // 9 customer flow
- ()=>p("M10 26H104Q144 26 180 40T350 54",L,1.5)+p("M10 40H350",C,1.6,"pi-flow")+p("M10 54H104Q144 54 180 40T350 26",L,1.5)+[29,83,137].map((x,i)=>person(x,40,B)).join("")+arrow(161,40,220,40)+[251,299,341].map(x=>person(x,40,G)).join("")+label(86,"Новые клиенты")+label(295,"Регулярный поток",G),
- // 10 promotion
- ()=>ad(48,43,C)+label(48,"Продвижение")+arrow(78,39,127,39)+rect(135,17,89,44,L,"#14273e")+p("M145 48l16-13 12 5 18-14 20 9",C,1.8,"pi-mark")+label(179,"Охват")+arrow(230,39,270,39)+person(307,40,G)+label(307,"Клиент",G),
- // 11 channels
- ()=>[["Поиск",search,21],["Соцсети",chat,48],["Реклама",ad,75]].map(([s,f,y])=>group(42,y,f(0,0,B))+t(76,y+4,s,M,10.5,"start")+arrow(140,y,237,48)).join("")+frame(242,109,C)+person(297,30,G)+t(297,60,"Клиенты",G,11)+glow(328,29,C),
- // 12 promotion plan
- ()=>calendar(41,40,C)+label(41,"План")+arrow(65,39,100,39)+line(113,44,344,44,C)+[133,196,259,323].map((x,i)=>circ(x,44,4,B,B,"pi-beat")+line(x,44,x,24,L)+pill(x-22,15,44,["Цель","Канал","Срок","Итог"][i],i===3?G:C)).join("")+label(229,"Последовательность"),
- // 13 analytics attribution
- ()=>[["Поиск",19],["Реклама",43],["Рекоменд.",67]].map(([s,y])=>pill(9,y-9,84,s)+arrow(95,y,161,42)).join("")+frame(163,92,C)+tag(209,36,C)+label(209,"Источник")+arrow(259,40,285,40)+bars(291,64,[21,35,27],12,5)+label(319,"Анализ",G),
- // 14 CPA: investment / customer = cost
- ()=>frame(8,96)+coin(56,40,Y)+label(56,"Вложения")+divide(119,40)+frame(134,93)+[158,181,204].map(x=>person(x,40,B)).join("")+label(180,"Клиенты")+equals(242,40)+frame(257,95,G)+person(285,40,G)+t(322,44,"₽",Y,19)+label(305,"За клиента",G),
- // 15 ad return
- ()=>coin(38,40,Y)+label(38,"Вложения")+arrow(58,40,123,40)+cart(150,39,C)+label(150,"Продажи")+arrow(176,40,221,40)+frame(227,124,G)+p("M242 52l21-12 17 5 20-20 29 5",G,2,"pi-mark")+glow(329,30,G)+label(289,"Отдача",G),
- // 16 capture inquiries by channel
- ()=>[["Поиск",18],["Реклама",42],["Соцсети",66]].map(([s,y],i)=>pill(10,y-9,84,s)+arrow(97,y,131,y)+bars(142,y+8,[6+i*2,9+i*2,13+i*2],15,7)+arrow(208,y,263,42)).join("")+doc(300,39,C)+label(300,"Учёт",G),
- // 17 calls / messages / forms into CRM
- ()=>[phone(38,20,B),chat(38,48,B),doc(38,77,B)].join("")+[["Звонок",20],["Сообщение",48],["Заявка",77]].map(([str,y])=>t(66,y+4,str,M,10.5,"start")+arrow(134,y,236,48)).join("")+frame(242,110,C)+rect(258,24,78,32,C,"#17354a",4)+t(297,45,"CRM",C,17,"middle",700)+label(297,"Все обращения",G),
- // 18 response speed
- ()=>chat(39,40,B)+label(39,"Запрос")+arrow(64,40,111,40)+clock(141,40,Y)+label(141,"Время ответа")+arrow(161,40,217,40)+chat(248,40,G)+label(248,"Ответ",G)+arrow(271,40,306,40,G)+check(329,38,G),
- // 19 why no
- ()=>person(34,40,B)+label(34,"Клиент")+arrow(56,40,92,40)+rect(99,24,74,34,R,"#302534",5)+t(136,45,"Отказ",R,12)+[["Цена",20],["Срок",46],["Условия",72]].map(([s,y])=>arrow(176,41,215,y)+pill(222,y-9,79,s)).join("")+search(331,43,C)+glow(337,64,C),
- // 20 lead->order funnel, success highlighted
- ()=>p("M14 18H93L119 31H175L201 40H241V56H201L175 65H119L93 78H14Z",B,1.4,"","#172e45")+[29,52,75].map(x=>person(x,47,B)).join("")+p("M102 48H233",C,1.5,"pi-flow")+arrow(247,48,282,48,G)+cart(309,47,G)+t(52,15,"Обращения",M,11)+t(151,19,"Продажи",M,11)+label(310,"Заказы",G),
- // 21 clients and history
- ()=>frame(8,118)+person(37,39,C)+t(67,32,"Контакт",M,11,"start")+line(66,39,113,39,L)+line(66,47,105,47,L)+label(67,"Клиентская база")+arrow(130,40,159,40)+frame(163,189,C)+line(180,42,335,42,C,"pi-flow")+[190,255,324].map((x,i)=>circ(x,42,4,C,C,"pi-beat")+t(x,29,["Обращение","Заказ","История"][i],M,10.5)).join("")+label(258,"История покупок",G),
- // 22 keep in touch
- ()=>person(37,40,B)+label(37,"Клиент")+arrow(60,40,112,40)+calendar(139,40,C)+label(139,"Контакт в план")+arrow(162,40,213,40)+mail(242,40,C)+label(242,"Сообщение")+arrow(263,40,305,40,G)+person(329,40,G)+label(329,"Связь",G),
- // 23 repeat sales cycle
- ()=>cart(57,41,B)+label(57,"Покупка")+arrow(80,40,147,40)+person(175,41,C)+label(175,"Клиент")+arrow(197,40,267,40)+cart(299,41,G)+label(299,"Повтор",G)+p("M299 18V8H57v10",G,1.4,"pi-flow")+p("M52 13l5 6 5-6",G),
- // 24 collect feedback
- ()=>person(37,41,B)+label(37,"Клиент")+arrow(60,40,109,40)+[132,155,178,201,224].map(x=>star(x,39,Y,10)).join("")+label(178,"Оценка")+arrow(238,40,282,40)+chat(312,41,C)+label(312,"Отзыв",G),
- // 25 plan the week
- ()=>{const xs=[9,78,147,216,285],days=["Пн","Вт","Ср","Чт","Пт"];return xs.map((x,i)=>rect(x,12,65,57,L,"#14253c",4)+t(x+32,27,days[i],C,12)+rect(x+8,33,49,8,i===2?G:B,i===2?"#275833":"#26496c",2,i===2?"pi-mark":"")+rect(x+8,45,38-(i%3)*7,8,L,"#233952",2)+line(x+8,60,x+48,60,L)).join("")+t(180,83,"Рабочая неделя",M,12)},
- // 26 delegation
- ()=>frame(8,90)+person(53,38,C)+label(53,"Владелец")+[20,47,75].map(y=>arrow(102,40,183,y)).join("")+[["Сам",20],["Команда",47],["Подрядчик",75]].map(([s,y])=>person(201,y,B)+t(228,y+3,s,M,11,"start")+arrow(286,y,322,y)+circ(337,y,6,G,"#163627","pi-mark")).join(""),
- // 27 workflow
- ()=>cols(["Запрос","Заказ","Работа","Готово"],[chat,doc,gear,check],[B,M,C,G]),
- // 28 repetitive operations => automation
- ()=>[23,51,79].map(x=>doc(x,38,B)).join("")+label(51,"Повторения")+arrow(99,39,151,39)+gear(180,39,C)+p("M159 15a29 29 0 0 1 43 2M200 12l3 6-7 1",C,1.4,"pi-flow")+label(180,"Автоматизация")+arrow(205,39,268,39,G)+check(303,39,G)+label(303,"Выполнено",G),
- // 29 AI: prompt -> assistant -> structured result
- ()=>chat(42,40,B)+label(42,"Задача")+arrow(64,40,130,40)+frame(135,92,C)+group(181,40,p("M-18 -9v-9h9M9 -18h9v9M18 9v9h-9M-9 18h-9V9",R,2)+circ(-6,-3,2,C,C)+circ(6,-3,2,C,C)+p("M-5 7h10",C,1.5))+label(181,"Онлайн",C)+arrow(231,40,282,40)+doc(311,40,G)+label(311,"Результат",G),
- // 30 financial accounting
- ()=>coin(27,22,G)+t(52,26,"Доходы",G,11,"start")+coin(27,67,R)+t(52,71,"Расходы",R,11,"start")+arrow(116,22,177,43,G)+arrow(116,67,177,43,R)+frame(183,167,C)+rect(198,24,136,30,L,"#152c44",3)+line(198,34,334,34,L)+line(243,24,243,54,L)+line(288,24,288,54,L)+[210,254,300].map(x=>line(x,40,x+17,40,G)+line(x,47,x+17,47,R)).join("")+label(266,"Учёт денег",C),
- // 31 net profit
- ()=>frame(9,92)+coin(55,40,G)+label(55,"Доходы",G)+minus(115,40)+frame(128,92)+coin(174,40,R)+label(174,"Расходы",R)+equals(234,40)+frame(247,105,G)+coin(299,40,G)+label(299,"Прибыль",G),
- // 32 cash gap graph
- ()=>rect(8,10,344,64,L,"#14253a",5)+line(22,44,339,44,M)+p("M24 28L78 23L126 34L171 61L215 65L272 35L334 19L334 44H24Z","none",0,"","#1b3c58")+p("M128 44L171 61L215 65L254 44Z","none",0,"","#523143")+line(22,44,339,44,Y,"pi-flow")+p("M24 28L78 23L126 34L171 61L215 65L272 35L334 19",C,2,"pi-mark")+circ(215,65,3.8,R,R,"pi-beat")+t(215,82,"Кассовый разрыв",R,11.5)+t(327,38,"Время",M,10,"end"),
- // 33 financial reserve
- ()=>coin(45,40,Y)+label(45,"Поступления")+arrow(65,40,112,40)+frame(119,122,G)+[0,1,2,3].map(i=>rect(139,54-i*8,78,7,G,i===3?"#497e29":"#244329",2,i===3?"pi-mark":"")).join("")+label(180,"Резерв",G)+arrow(245,40,278,40,G)+shield(316,39,G)+label(316,"Защита",G)
+ // 1. Three questions to be answered by an understandable offer.
+ ()=>flow([["Что купить",tag,B],["Как купить",cart,C],["Зачем",target,G]]),
+ // 2. Compare relevant value dimensions (schematic, not a result).
+ ()=>[["Цена",coin,Y],["Качество",star,C],["Удобство",check,G]].map(([s,f,c],i)=>{const x=9+122.5*i;return gridCard(x,10,98,56,c)+iconAt(f,x+49,23,c,.52)+rect(x+15,40,67,6,L,"#203b57",2)+rect(x+15,40,[45,28,40][i],6,B,"#2b567d",2)+rect(x+15,51,67,6,L,"#203b57",2)+rect(x+15,51,[30,49,58][i],6,c,"#365c59",2,"pi-mark")+cap(x+49,s,c)}).join("")+p("M119 38h10M242 38h10",M,1.4,"pi-mark"),
+ // 3. Demand varies by position; the longest bar indicates which is in demand.
+ ()=>gridCard(8,10,108,56)+iconAt(tag,62,38,C)+cap(62,"Ассортимент",M,12)+arrow(120,38,146,38)+
+    [21,40,59].map((y,i)=>t(157,y+4,["А","Б","В"][i],M,12,"middle",650)+rect(169,y-6,176,12,L,"#192d45",3)+rect(169,y-6,[78,136,104][i],12,i===1?G:B,i===1?"#345f32":"#254d70",3,i===1?"pi-mark":"")).join("")+cap(255,"Сравнение спроса",C),
+ // 4. Per-position margin: direct costs and retained part, not total business profit.
+ ()=>["Товар А","Товар Б","Услуга В"].map((item,i)=>{const y=18+i*24,w=204,retained=[56,117,86][i];return t(10,y+4,item,M,12,"start",600)+rect(113,y-7,w,14,L,"#432d39",3)+rect(113+w-retained,y-7,retained,14,G,"#345f32",3,i===1?"pi-mark":"")}).join("")+
+   rect(10,79,10,8,R,"#432d39",2)+t(26,87,"Прямые затраты",M,11.5,"start")+rect(207,79,10,8,G,"#345f32",2)+t(223,87,"Маржа",G,11.5,"start"),
+ // 5. Client finds the actual offer online.
+ ()=>flow([["Клиент",person,B],["Сайт",(x,y,c)=>browser(x,y,54,34,c),C],["Товары",tag,G]]),
+ // 6. Three distinct steps without obstacles.
+ ()=>flow([["Связаться",chat,B],["Узнать цену",coin,Y],["Заказать",cart,G]]),
+ // 7. Check the four categories independently, including work terms.
+ ()=>[["Цены",coin],["Товары",tag],["Контакты",phone],["Условия",doc]].map(([s,f],i)=>{const x=8+i*89;return gridCard(x,10,76,56)+iconAt(f,x+38,34,C,.7)+smallCheck(x+63,19)+cap(x+38,s,M,12)}).join(""),
+ // 8. Alternative kinds of evidence that a visitor can see.
+ ()=>[["Отзывы",chat],["Примеры",doc],["Результаты",(x,y,c)=>group(x,y,bars(-22,13,[13,23,31],11,6,c))]].map(([s,f],i)=>{const x=9+122.5*i;return block(x,98,f,s,i===2?G:C,.82)+smallCheck(x+84,19,G)}).join(""),
+ // 9. New clients over successive days, no converging lines through people.
+ ()=>p("M38 61H322",L,1.4)+[38,109,180,251,322].map((x,i)=>iconAt(person,x,33,i===4?G:C,.7)+circ(x,61,3,i===4?G:C,i===4?G:C,"pi-beat")+t(x,81,["Пн","Вт","Ср","Чт","Пт"][i],M,12,"middle",600)).join("")+p("M38 61H322",C,1.3,"pi-flow"),
+ // 10. Regular promotion activity rather than a single graph.
+ ()=>flow([["Действия",ad,B,.75],["Каждый день",calendar,C],["Клиенты",person,G]]),
+ // 11. Independent sources flow to a shared result.
+ ()=>branchIn([["Поиск",B],["Соцсети",C],["Реклама",Y]],"Клиенты",person),
+ // 12. Plan steps ahead on a calendar, not just results.
+ ()=>[["Цель",target],["Канал",ad],["Срок",calendar],["План",doc]].map(([s,f],i)=>{const x=8+i*89;return block(x,76,f,s,i===3?G:C,.74)+(i<3?gutter(x+76,x+89):"")}).join(""),
+ // 13. Specific source gets recorded in the request.
+ ()=>branchIn([["Поиск",B],["Реклама",Y],["Рекомендации",C]],"Источник заявки",tag),
+ // 14. Correct formula: investments divided by new customers.
+ ()=>block(8,96,coin,"Вложения",Y)+divide(118,38,C)+gridCard(132,10,94,56)+[154,179,204].map(x=>iconAt(person,x,38,B,.57)).join("")+cap(179,"Новые клиенты",M,12)+equals(240,38,C)+block(254,98,coin,"За клиента",G),
+ // 15. Compare net return: one outcome positive, one negative.
+ ()=>gridCard(8,10,88,56)+iconAt(coin,52,38,Y)+cap(52,"Вложения",Y)+p("M99 38H121Q136 38 136 24H157M121 38Q136 38 136 61H157",L,1.5)+arrow(137,24,155,24,G)+arrow(137,61,155,61,R)+
+    rect(160,10,190,29,G,"#18382f",5)+t(176,29,"Окупается",G,13,"start",650)+smallCheck(333,24,G)+rect(160,47,190,29,R,"#322534",5)+t(176,66,"Не окупается",R,13,"start",650)+cross(333,61,R),
+ // 16. Explicit count of inquiries for each separate channel (no fictional values).
+ ()=>t(221,18,"Обращения по каналу",C,12,"middle",650)+[["Поиск",64],["Реклама",130],["Соцсети",98]].map(([s,v],i)=>{const y=34+i*21;return t(10,y+4,s,M,12,"start",600)+rect(106,y-6,239,12,L,"#192d45",4)+rect(106,y-6,v*1.65,12,i===1?C:B,i===1?"#407fab":"#254d70",4,i===1?"pi-mark":"")}).join(""),
+ // 17. Separate kinds of incoming request are recorded in CRM.
+ ()=>branchIn([["Звонки",B],["Сообщения",C],["Заявки",Y]],"Единая CRM",(x,y,c)=>group(x,y,rect(-26,-15,52,30,c,"#17354a",5)+t(0,5,"CRM",c,15,"middle",750))),
+ // 18. Request -> measured response time -> timely response.
+ ()=>flow([["Запрос",chat,B],["Время ответа",clock,Y],["Ответ вовремя",check,G]]),
+ // 19. Explicitly record the customer's reason for refusing.
+ ()=>gridCard(8,10,92,56,R)+iconAt(person,54,34,B,.74)+cross(85,19,R)+cap(54,"Отказ",R)+p("M102 38H142M142 19V77",L,1.4)+[["Цена",18],["Срок",48],["Условия",78]].map(([s,y])=>arrow(144,y,181,y,B)+chip(185,y,164,s,C)).join(""),
+ // 20. Funnel: input inquiries, resulting share, orders.
+ ()=>gridCard(8,10,98,56)+[30,57,84].map(x=>iconAt(person,x,38,B,.56)).join("")+cap(57,"Обращения",M)+arrow(109,38,133,38)+gridCard(137,10,86,56,C)+t(180,46,"%",C,27,"middle",750)+cap(180,"Конверсия",C)+arrow(226,38,251,38,G)+block(255,97,cart,"Заказы",G),
+ // 21. Contact + purchase history collected in the same record.
+ ()=>gridCard(8,10,344,76,C)+iconAt(person,39,39,C,.85)+t(39,70,"Клиент",M,12,"middle",650)+line(69,19,69,76,L)+rect(83,18,105,24,L,"#172c44",4)+t(135,34,"Контакты",C,12)+rect(83,48,105,24,L,"#172c44",4)+t(135,64,"Покупки",G,12)+arrow(191,44,217,44,C)+docRows(222,28,C)+smallCheck(328,44,G),
+ // 22. Past purchase followed by a planned contact.
+ ()=>flow([["Покупатель",person,B],["Напоминание",calendar,C],["Связь",mail,G]]),
+ // 23. Repeat purchases, interval and reasons both measured.
+ ()=>gridCard(8,10,114,56)+iconAt(cart,36,37,B,.66)+iconAt(cart,94,37,G,.66)+p("M40 20H90M85 16l5 4-5 4",C,1.4,"pi-flow")+cap(65,"Повтор",G)+arrow(125,38,151,38)+gridCard(155,10,197,56,C)+chip(164,27,178,"Как часто?",C)+chip(164,50,178,"Почему возвращаются?",G),
+ // 24. Ask a client how satisfied they are, then record feedback.
+ ()=>block(8,90,person,"Клиент",B)+arrow(101,38,123,38)+gridCard(127,10,106,56)+[147,180,213].map((x,i)=>iconAt(star,x,38,Y,.73)).join("")+cap(180,"Доволен?",Y)+arrow(236,38,258,38)+block(262,90,chat,"Отзыв",G),
+ // 25. Five weekday columns with tasks planned in advance.
+ ()=>[9,78,147,216,285].map((x,i)=>rect(x,10,65,56,L,"#14253c",5)+t(x+32,27,["Пн","Вт","Ср","Чт","Пт"][i],C,12,"middle",650)+rect(x+8,33,49,8,i===2?G:B,i===2?"#275833":"#26496c",2,i===2?"pi-mark":"")+rect(x+8,45,38-(i%3)*7,8,L,"#233952",2)).join("")+cap(180,"Неделя запланирована",C),
+ // 26. Clear split between personal tasks and tasks one can delegate.
+ ()=>gridCard(8,10,100,56)+iconAt(person,58,38,C,.8)+cap(58,"Руководитель",M,12)+p("M111 38H140M140 25V67",L,1.5)+arrow(142,25,178,25,B)+arrow(142,67,178,67,G)+chip(183,25,169,"Делаю сам",C)+chip(183,67,169,"Могу поручить",G),
+ // 27. Four actionable steps from incoming request to delivery.
+ ()=>flow([["Запрос",chat,B],["Заказ",doc,C],["Работа",gear,C,.74],["Готово",check,G]]),
+ // 28. Several repetitive tasks reduced to one automated action.
+ ()=>gridCard(8,10,94,56)+[28,55,82].map(x=>iconAt(doc,x,38,B,.64)).join("")+cap(55,"Рутина",M)+arrow(106,38,131,38)+block(135,90,gear,"Автоматизация",C,.88)+arrow(228,38,253,38,G)+block(257,95,check,"Готово",G),
+ // 29. AI supports task solving and decision-making; no human replacement.
+ ()=>flow([["Задача",chat,B],["ИИ",online,C],["Решение",doc,G]]),
+ // 30. True accounting: income and expense entries captured in a ledger.
+ ()=>chip(8,25,112,"Доходы",G)+chip(8,67,112,"Расходы",R)+p("M123 25H155Q169 25 169 44M123 67H155Q169 67 169 44",L,1.5)+arrow(172,44,208,44,C)+gridCard(212,10,140,56,C)+docRows(242,20,C)+cap(282,"Записи в учёте",C),
+ // 31. Bottom-line profit is all revenue minus all expenses.
+ ()=>block(8,96,coin,"Доходы",G)+minus(118,38,C)+block(132,94,coin,"Все расходы",R)+equals(240,38,C)+block(254,98,coin,"Прибыль",G),
+ // 32. Forecast cash falls below the threshold; early action can avoid it.
+ ()=>gridCard(8,10,344,58)+line(21,40,340,40,Y,"pi-flow")+p("M142 40L167 54L211 57L244 40Z","none",0,"","#583444")+p("M23 27L78 22L126 31L167 54L211 57L267 30L337 19",C,2,"pi-mark")+p("M126 31L167 30L211 27L267 30",G,1.5,"pi-flow")+t(203,21,"План",G,11,"middle",650)+circ(211,57,3.8,R,R,"pi-beat")+p("M211 57V67",R,1.4)+t(211,84,"Риск кассового разрыва",R,12,"middle",650)+t(329,36,"0 ₽",Y,11,"end"),
+ // 33. Reserve pays obligations when revenue falls.
+ ()=>gridCard(8,10,98,56)+p("M23 24L45 31L58 29L89 53",R,2,"pi-mark")+p("M80 53h9v-9",R,1.5)+cap(57,"Доходы ↓",R)+arrow(109,38,131,38)+block(135,90,bank,"Резерв",G)+arrow(228,38,253,38,G)+block(257,95,shield,"Платежи",G)
 ];
 function render(i){
  i=Number(i);if(!Number.isInteger(i)||i<0||i>=scenes.length)return "";
