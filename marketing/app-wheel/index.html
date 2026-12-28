@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=3"></script><script src="assets/pulse-replies.js?v=3"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=2"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=3"></script><script src="assets/pulse-replies.js?v=3"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=3"></script><style>
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
@@ -48,7 +48,7 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .summarytext .online-word{opacity:1}
 .summarytext .online-word.pending-word{opacity:0}
 .online-message .module-name{font-weight:750;color:var(--fg)}
-.result-list{margin-top:26px}.result-list .sectiontitle{display:flex;align-items:center;gap:10px;font-size:var(--type-group);margin-bottom:12px}.result-list ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.result-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}.result-list li strong{font-weight:700;display:block}.result-list li p{margin:4px 0 0;color:var(--muted);font:inherit}.result-symbol{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;font-weight:800;line-height:1;font-size:16px;margin-top:1px}.result-list.good .result-symbol{color:var(--green)}.result-list.growth .result-symbol{color:var(--yellow)}.result-list.now .result-symbol{color:var(--red)}.tinyrow.hit:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.anykey-footer:has(.footer-docs[hidden]){padding:0}html.tg-fullscreen,.tg-fullscreen body{overscroll-behavior-y:contain}.tg-fullscreen [data-pulse-form] iframe{touch-action:pan-y}.summarytext .online-author{margin-right:var(--author-gap,19px)}
+.result-list{margin-top:26px}.result-list .sectiontitle{display:flex;align-items:center;gap:10px;font-size:var(--type-group);margin-bottom:10px}.result-names{margin:0;color:inherit;font:inherit}.result-list ol{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:pulse-priority}.result-list li{counter-increment:pulse-priority;display:flex;align-items:flex-start;gap:12px;padding:0}.result-list li::before{content:counter(pulse-priority);display:inline-grid;place-items:center;flex:none;width:24px;height:24px;font-weight:700;color:var(--gold);line-height:1;font-size:18px;margin-top:1px}.result-list li strong{font-weight:700;display:block}.result-list li p{margin:4px 0 0;color:var(--muted);font:inherit}.result-symbol{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;font-weight:800;line-height:1;font-size:16px;margin-top:1px}.result-list.good .result-symbol{color:var(--green)}.result-list.growth .result-symbol{color:var(--yellow)}.result-list.now .result-symbol{color:var(--green)}.tinyrow.hit:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.anykey-footer:has(.footer-docs[hidden]){padding:0}html.tg-fullscreen,.tg-fullscreen body{overscroll-behavior-y:contain}.tg-fullscreen [data-pulse-form] iframe{touch-action:pan-y}.summarytext .online-author{margin-right:var(--author-gap,19px)}
 @media(prefers-reduced-motion:reduce){.online-avatar *, .summary.is-typing .online-avatar *{animation:none!important;transition:none!important}.summarytext .online-word.pending-word{opacity:1}}
 .visual{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin-top:22px}.wheelsection{padding-bottom:12px}
 .chart{width:100%;height:auto;max-width:440px;margin:0 auto;display:block;overflow:visible}.chart text{font-family:var(--font-system)}.chart circle:not(.hit){pointer-events:none}
@@ -534,15 +534,16 @@ const SUPPORT=["ты хорошо ориентируешься в своём п�
 const tieOrder=[7,2,4,0,1,3,5,6];
 const ranked=()=>data.map((d,i)=>({i,score:d[1],raw:avg(questions.flatMap((q,j)=>q.sector===i?[weighted(answers[j])]:[]))})).filter(x=>x.score!=null).sort((a,b)=>a.score-b.score||(a.raw??a.score)-(b.raw??b.score)||tieOrder.indexOf(a.i)-tieOrder.indexOf(b.i));
 function classify(r){
- if(!r.length)return {strong:[],relative:[],growth:[]};
- const strong=r.filter(x=>x.score>8);
- const hi=r[r.length-1].score,lo=r[0].score;
- const relative=strong.length===0&&r.length>1&&hi>4&&hi!==lo?r.filter(x=>x.score===hi):[];
- const excluded=new Set([...strong,...relative].map(x=>x.i));
- return {strong,relative,growth:r.filter(x=>!excluded.has(x.i)&&x.score<=8).slice(0,3)};
+ const strong=r.filter(x=>x.score>=7);
+ return {strong,growth:r.filter(x=>x.score<7).slice(0,3)};
 }
-function resultList(title,kind,items){if(!items.length)return '';const symbol=kind==='good'?'✓':'!';return '<section class="result-list '+kind+'"><h3 class="sectiontitle"><span class="result-symbol" aria-hidden="true">'+symbol+'</span>'+title+'</h3><ul>'+items.map(x=>'<li><span class="result-symbol" aria-hidden="true">'+symbol+'</span><div><strong>'+x.title+'</strong>'+(x.detail?'<p>'+x.detail+'</p>':'')+'</div></li>').join('')+'</ul></section>'}
-function insight(r){const {strong,relative,growth}=classify(r);const items=list=>list.map(x=>({title:data[x.i][0]}));return resultList('Твои сильные стороны','good',items(strong))+resultList('Твои относительно сильные стороны','good',items(relative))+resultList('Твои точки роста','growth',items(growth))}
+function resultList(title,kind,items){
+ if(!items.length)return '';
+ const symbol=kind==='growth'?'!':'✓';
+ const details=kind==='now'?'<ol>'+items.map(x=>'<li><div><strong>'+x.title+'</strong>'+(x.detail?'<p>'+x.detail+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="result-names">'+items.map(x=>x.title).join(', ')+'</p>';
+ return '<section class="result-list '+kind+'"><h3 class="sectiontitle"><span class="result-symbol" aria-hidden="true">'+symbol+'</span>'+title+'</h3>'+details+'</section>';
+}
+function insight(r){const {strong,growth}=classify(r);const items=list=>list.map(x=>({title:data[x.i][0]}));return resultList('Твои сильные стороны','good',items(strong))+resultList('Твои точки роста','growth',items(growth))}
 function summaryLine(r){
  if(!r.length)return 'Для содержательного вывода пока недостаточно ответов. Вернись к диагностике, когда сможешь оценить хотя бы несколько направлений.';
  const c=classify(r),focus=c.growth[0],openers=['Судя по ответам, ','По результатам диагностики ','Твои ответы показывают, что '],opener=openers[Math.floor(Math.random()*openers.length)];
@@ -550,7 +551,6 @@ function summaryLine(r){
  const low=questions.map((q,j)=>({q,j,v:answers[j]})).filter(x=>x.q.sector===focus.i&&x.v!=null).sort((a,b)=>a.v-b.v||a.j-b.j)[0];
  let first;
  if(c.strong.length){const top=[...c.strong].sort((a,b)=>b.score-a.score)[0];first=opener+SUPPORT[top.i]+'.'}
- else if(c.relative.length){const top=[...c.relative].sort((a,b)=>(b.raw??b.score)-(a.raw??a.score))[0];first=opener+'направление «'+data[top.i][0]+'» выглядит лучше остальных, хотя потенциал для развития сохраняется.'}
  else if(r.length===1){first='По одному направлению трудно судить о состоянии бизнеса целиком.'}
  else if(r.every(x=>x.score===r[0].score)){first=opener+'все оценённые направления развиты примерно одинаково. Не пытайся улучшить всё сразу.'}
  else first=opener+'некоторые базовые процессы ещё нужно укрепить.';
