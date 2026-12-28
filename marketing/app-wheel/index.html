@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=6"></script><script src="assets/pulse-replies.js?v=5"></script><script src="assets/pulse-documents.js?v=1"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=9"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=6"></script><script src="assets/pulse-replies.js?v=5"></script><script src="assets/pulse-documents.js?v=2"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=9"></script><style>
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
@@ -212,7 +212,7 @@ html { touch-action: manipulation; }
   input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
 }
 </style>
-</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent-v2">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy-v2">Политика обработки данных</a></div></footer><script>
+</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent-v3">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy-v2">Политика обработки данных</a></div></footer><script>
 const data=[
 ["Продукт",4,"#42cba5","Сильное предложение: закрепи наиболее востребованные услуги."],
 ["Сайт",3.5,"#42cba5","Проверь, легко ли клиенту понять предложение и оставить заявку."],
@@ -662,8 +662,11 @@ window.addEventListener('message', event => {
     switch (message?.type) {
         case 'tvoy-form:ready:v1':
             frame.dataset.diagnosticVersion='pulse-1';
-            for (const [field,id] of [["consentUrl","pulse-consent-link"],["privacyUrl","pulse-policy-link"]]) {
-                try {const link=new URL(message[field]);if(link.origin===origin&&/^\/documents\/pulse\/(?:policy|consent)(?:-v2)?$/.test(link.pathname))document.getElementById(id).href=link.href;} catch {}
+            for (const [field,id,path] of [
+                ["consentUrl","pulse-consent-link",/^\/documents\/pulse\/consent-v3$/],
+                ["privacyUrl","pulse-policy-link",/^\/documents\/pulse\/policy(?:-v2)?$/],
+            ]) {
+                try {const link=new URL(message[field]);if(link.origin===origin&&path.test(link.pathname)&&!link.username&&!link.password&&!link.search&&!link.hash)document.getElementById(id).href=link.href;} catch {}
             }
             frame.hidden = false;
             frame.previousElementSibling.hidden = true;
