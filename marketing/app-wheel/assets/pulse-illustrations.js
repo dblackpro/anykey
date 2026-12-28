@@ -118,7 +118,7 @@ const scenes=[
  // 25. Seven days: equal-sized work and leisure pictograms.
  ()=>{const brief=(x,y,c)=>group(x,y,p("M-6 -10v-4h12v4",c,1.35)+rect(-15,-10,30,22,c,"#172a40",3)+line(-15,-2,15,-2,c)+rect(-3,-4,6,5,c,"#172a40",1)),
  sign=(x,y,c)=>group(x,y,p("M-4 9L10 -13L14 -10L0 12L-5 13Z",c,1.35,"","#172a40")+p("M8 -10l4 3M-4 9l4 3",c,1.2)+p("M-15 0h5l5-4 4-2Q1-7 2-5Q3-3 0-1l-2 2 4 1 4-4q2-2 3 0t-1 4L3 7q-2 3-6 3h-5l-7-3Z",c,1.3,"","#172a40")+p("M-9 0l2 5M-2 1l4 1",c,1.1)),
- money=(x,y,c)=>group(x,y,'<ellipse cx="0" cy="-1" rx="14.8" ry="12.8" fill="none" stroke="'+c+'" stroke-width="1.35"/>'+t(0,4,"₽",c,15,"middle",650)),
+ money=(x,y,c)=>group(x,y,circ(0,-1,13,c)+t(0,4,"₽",c,15,"middle",650)),
  cocktail=(x,y,c)=>group(x,y,p("M-15 -11H15L0 2Z M0 2V12M-8 12H8M-10 -7H10",c,1.35)+p("M6 -11l7-3",c,1.3)+circ(9,-9,2.4,c,"#302336")),
  family=(x,y,c)=>group(x,y,circ(-8,-11,2.8,c,c)+p("M-10 -7h4l2 8-1 2h-7l-1-2Z",c,.6,"",c)+p("M-11 -5L-15 1M-6 -5L1 0M-10 3L-12 12M-6 3L-4 12",c,1.9)+circ(8,-4,2.2,c,c)+p("M6 -1h4l2 6H5Z",c,.5,"",c)+p("M6 0L1 0M10 0l5 4M7 5l-1 7M10 5l2 7",c,1.6));
  const icons=[brief,brief,sign,money,brief,cocktail,family];return icons.map((f,i)=>{const x=8+i*49,weekend=i>=5,col=weekend?"#ff7b99":C;return rect(x,9,46,78,weekend?"#734151":L,weekend?"#302336":"#14253c",5)+t(x+23,26,["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i],col,13,"middle",650)+iconAt(f,x+23,56,col,.9)}).join("")},
