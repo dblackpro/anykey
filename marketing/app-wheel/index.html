@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=3"></script><script src="assets/pulse-replies.js?v=4"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=9"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Пульс деловой активности</title><script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="assets/pulse-sound.js?v=3"></script><script src="assets/pulse-replies.js?v=4"></script><script src="assets/pulse-documents.js?v=1"></script><script src="../../shared/ru-typography.js?v=1"></script><script src="assets/pulse-illustrations.js?v=9"></script><style>
 /* One global typography system, shared by every view. */
 :root{
  --bg:#0e1420;--outer:#080b12;--card:#161f2c;--line:#29384b;--fg:#edf4ff;--muted:#a3b2c7;--primary:#73aaff;--action:#2874f4;
@@ -69,6 +69,15 @@ h1,h2,h3,p{margin:0}a{color:inherit}
 .secondary button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:var(--radius);padding:10px 4px;min-height:68px;background:transparent;font-size:var(--type-small);line-height:1.25;font-weight:650;min-width:0}
 .action-icon{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .consultation-card{background:#121c29;border:1px solid #354760;border-radius:16px;padding:18px 15px;box-shadow:inset 0 1px 5px #0004;display:grid;gap:20px;margin-top:8px}.consultation-author{display:grid;gap:5px}.consultation-author h3{font-size:var(--type-group);font-weight:650;color:var(--muted)}.consultation-name{font-size:var(--type-heading);font-weight:800;line-height:1.3}.consultation-author p{font-size:inherit;color:var(--muted)}.author-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius)}.preview-note{font-size:var(--type-small);color:var(--muted);margin:0 0 10px}.help-block{margin-top:42px;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
+
+.pulse-doc-dialog{box-sizing:border-box;width:min(calc(100% - 28px),580px);max-width:580px;max-height:min(78vh,740px);max-height:min(78dvh,740px);padding:0;border:1px solid #42546c;border-radius:var(--radius);background:#192637;color:var(--fg);font:inherit;overflow:hidden}
+.pulse-doc-dialog[open]{display:flex;flex-direction:column}.pulse-doc-dialog::backdrop{background:#000a}
+.pulse-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--line);flex:none}.pulse-doc-head h3{margin:0;font-size:var(--type-heading);line-height:1.3}
+.pulse-doc-close{flex:none;color:var(--fg);width:36px;height:36px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:27px;line-height:1}
+.pulse-doc-body{min-height:0;flex:1 1 auto;padding:16px 18px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;overflow-wrap:anywhere;white-space:pre-wrap;line-height:var(--leading-body);font-size:var(--type-body)}
+.pulse-doc-foot{padding:10px 18px 14px;border-top:1px solid var(--line);flex:none}.pulse-doc-foot button{width:100%;border:0;border-radius:var(--radius);padding:12px 16px;background:var(--action);color:#fff;font:inherit}
+body.pulse-doc-open{overflow:hidden}
+
 .modal{position:fixed;inset:0;background:#0008;z-index:110;display:grid;place-items:center;padding:20px}.modal>div{background:#192637;color:var(--fg);border:1px solid #42546c;padding:22px;border-radius:var(--radius);width:min(100%,390px)}.modal h3{font-size:var(--type-heading);margin:0 0 9px}.modal p{margin:0 0 14px;color:var(--muted)}.modal button{background:var(--action);border:0;border-radius:var(--radius);color:white;padding:12px 16px;width:100%}
 .pulse-monitor{position:relative;overflow:hidden;isolation:isolate;width:100%;margin:16px 0 2px;border:1px solid #293d57;border-radius:13px;background:radial-gradient(ellipse at 50% 46%,#142b44 0%,#0b1727 74%);box-shadow:inset 0 1px 0 #ffffff08,inset 0 0 18px #0005}
 .pulse-monitor svg{display:block;width:100%;height:auto;overflow:hidden}
@@ -203,7 +212,7 @@ html { touch-action: manipulation; }
   input[type="url"], input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
 }
 </style>
-</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent" target="_blank" rel="noopener noreferrer">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div></footer><script>
+</head><body><main class="board"><div class="grid" id="grid"></div></main><footer class="anykey-footer"><div class="footer-docs" id="pulse-documents" hidden><a id="pulse-consent-link" href="https://tvoyonline.ru/documents/pulse/consent-v2">Текст согласия</a><a id="pulse-policy-link" href="https://tvoyonline.ru/documents/pulse/policy-v2">Политика обработки данных</a></div></footer><script>
 const data=[
 ["Продукт",4,"#42cba5","Сильное предложение: закрепи наиболее востребованные услуги."],
 ["Сайт",3.5,"#42cba5","Проверь, легко ли клиенту понять предложение и оставить заявку."],
@@ -552,12 +561,16 @@ function summaryLine(r){
  if(!focus)return opener+'у бизнеса есть хорошая основа для развития. Сохрани то, что уже работает, и регулярно проверяй показатели, чтобы вовремя замечать изменения.';
  const low=questions.map((q,j)=>({q,j,v:answers[j]})).filter(x=>x.q.sector===focus.i&&x.v!=null).sort((a,b)=>a.v-b.v||a.j-b.j)[0];
  let first;
- if(c.strong.length){const top=[...c.strong].sort((a,b)=>b.score-a.score)[0];first=opener+SUPPORT[top.i]+'.'}
+ if(c.strong.length){
+  const top=[...c.strong].sort((a,b)=>b.score-a.score)[0];
+  const transitions=[', но в то же время стоит ', ', а вот сейчас особенно важно ', ', но при этом ещё нужно '];
+  first=opener+SUPPORT[top.i]+transitions[Math.floor(Math.random()*transitions.length)]+GROWTH_GOAL[focus.i]+'.';
+ }
  else if(r.length===1){first='По одному направлению трудно судить о состоянии бизнеса целиком.'}
  else if(r.every(x=>x.score===r[0].score)){first=opener+'все оценённые направления развиты примерно одинаково. Не пытайся улучшить всё сразу.'}
  else first=opener+'некоторые базовые процессы ещё нужно укрепить.';
  if(!low)return first;
- return first+' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь '+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=4?'На мой взгляд, это сейчас самое критичное.':'На мой взгляд, это сейчас самый важный шаг.');
+ return first+(c.strong.length?' Для этого в первую очередь ':' Чтобы '+GROWTH_GOAL[focus.i]+', в первую очередь ')+QUESTION_ACTIONS[low.j]+'. '+(focus.score<=4?'На мой взгляд, это сейчас самое критичное.':'На мой взгляд, это сейчас самый важный шаг.');
 }
 function recs(r){const {growth}=classify(r);return resultList('Что сделать прямо сейчас','now',growth.map(v=>({title:advice[v.i][0],detail:advice[v.i][1]})))} 
 function animateOnlineBlink(avatar){
@@ -691,6 +704,26 @@ async function sharePulse(){
  if(shareFile){const a=document.createElement("a");const u=URL.createObjectURL(shareFile);a.href=u;a.download=shareFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
  try{await navigator.clipboard.writeText(caption);modal("Поделиться",shareFile?"Карточка скачана, текст со ссылкой скопирован. Прикрепи её к сообщению.":"Ссылка скопирована. Карточка пока недоступна.")}catch{modal("Поделиться",(shareFile?"Карточка скачана. ":"")+caption)}
 }
+
+function openPulseDocument(link){
+ const path=new URL(link.href).pathname.split('/').pop(), doc=window.PulseDocuments?.[path];
+ if(!doc){modal("Документ временно недоступен","Попробуй открыть его позже.");return;}
+ const dialog=document.createElement("dialog");dialog.className="pulse-doc-dialog";dialog.setAttribute("aria-labelledby","pulse-doc-title");
+ const head=document.createElement("header");head.className="pulse-doc-head";
+ const title=document.createElement("h3");title.id="pulse-doc-title";title.textContent=doc.title;
+ const close=document.createElement("button");close.className="pulse-doc-close";close.type="button";close.setAttribute("aria-label","Закрыть документ");close.textContent="×";head.append(title,close);
+ const body=document.createElement("div");body.className="pulse-doc-body";body.tabIndex=0;
+ // Render only the document's text; do not inject any HTML or external links.
+ body.textContent=doc.text.replace(/^#{1,6}\s+/gm,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").trim();
+ const foot=document.createElement("footer");foot.className="pulse-doc-foot";const ok=document.createElement("button");ok.type="button";ok.textContent="Закрыть";foot.append(ok);
+ dialog.append(head,body,foot);document.body.append(dialog);document.body.classList.add("pulse-doc-open");
+ close.addEventListener("click",()=>dialog.close());ok.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ dialog.addEventListener("close",()=>{document.body.classList.remove("pulse-doc-open");dialog.remove();link.focus({preventScroll:true});},{once:true});
+ dialog.showModal();body.scrollTop=0;close.focus({preventScroll:true});
+}
+document.getElementById("pulse-documents").addEventListener("click",e=>{const link=e.target.closest("a");if(!link)return;e.preventDefault();openPulseDocument(link);});
+
 function modal(title,body){let el=document.createElement("div");el.className="modal";el.innerHTML='<div><h3>'+title+'</h3><p>'+body+'</p><button>Понятно</button></div>';el.addEventListener("click",()=>el.remove());document.body.appendChild(el)}
 async function saveResult(){let svg=grid.querySelector(".chart").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","720");svg.setAttribute("height","600");svg.setAttribute("font-family","Arial, sans-serif");let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));try{let img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});let c=document.createElement("canvas");c.width=780;c.height=1000;let x=c.getContext("2d");x.fillStyle="#0e1420";x.fillRect(0,0,780,1000);x.fillStyle="#edf4ff";x.font="bold 35px Arial";x.textAlign="center";x.fillText("Мой пульс деловой активности",390,65);x.drawImage(img,30,75,720,600);x.textAlign="left";for(let i=0;i<8;i++){let col=i%4<2?0:1,row=Math.floor(i/4)*2+i%2,xx=40+col*370,yy=700+row*55;x.font="21px Arial";x.fillStyle="#edf4ff";x.fillText(data[i][0]+" · "+fr(data[i][1])+"/10",xx,yy);x.fillStyle="#28394e";x.fillRect(xx,yy+12,330,9);x.fillStyle="#73aaff";x.fillRect(xx,yy+12,330*(data[i][1]||0)/10,9)}x.textAlign="center";x.font="18px Arial";x.fillStyle="#a3b2c7";x.fillText((isDemo?"Демонстрационный результат · ":"")+new Date().toLocaleDateString("ru-RU"),390,970);let link=document.createElement("a");link.download="pulse-result.png";link.href=c.toDataURL("image/png");link.click()}catch{modal("Не удалось сохранить","Попробуй открыть приложение в обычном браузере.")}finally{URL.revokeObjectURL(url)}}
 document.addEventListener("click",e=>{const target=e.target.closest("button,a[href],[data-i]");if(!target||target.disabled||target.dataset.action==="sound")return;const first=!sound?.state().primed,opening=first&&target.dataset.action==="start";sound?.unlock().then(ok=>{if(ok){sound.click();if(opening)sound.themeCue("opening")}})},true);
