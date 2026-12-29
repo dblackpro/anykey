@@ -17,7 +17,12 @@
     #rotate { z-index: 4 }
     #rotate-icon { color: #fff; display: block; margin: 0 auto 12px }
     #status { font-size: 1.3rem; font-weight: 700 }
-    #selection { position: absolute; top: max(66px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left)); pointer-events: none; font-size: 0.9rem }
+    #hud { position: absolute; top: max(14px, env(safe-area-inset-top), var(--anykey-inset-top, 0px));
+      left: max(16px, env(safe-area-inset-left), var(--anykey-inset-left, 0px)); pointer-events: none }
+    #hud small { display: block; width: fit-content; padding: 2px 3px; border-radius: 2px; background: #192329a8 }
+    #selection { display: block; margin-top: 12px; font-size: 0.85rem }
+    #view-marker { position: absolute; width: 22px; height: 22px; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); pointer-events: none }
     #pause-screen { z-index: 3; background: #151d25a8 }
     .panel { width: min(100%, 500px); max-height: 100%; overflow: auto; overscroll-behavior: contain;
       padding: 16px 18px; border: 1px solid #aeb9c4; border-radius: 12px; background: #192329 }
@@ -43,7 +48,13 @@
       <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
       <strong>Поверните экран налево</strong>
     </div></div>
-    <output id="selection" aria-live="polite" hidden></output>
+    <div id="hud" hidden>
+      <small>Зимний полигон<br><span id="surface-name">Плотный снег</span></small>
+      <output id="selection" aria-live="polite"></output>
+    </div>
+    <svg id="view-marker" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true" hidden>
+      <path d="M0 11h7m8 0h7M11 0v7m0 8v7"/>
+    </svg>
     <div id="controls" class="anykey-controller" role="group" aria-label="Управление полигоном" hidden></div>
     <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
       <div class="panel">
@@ -60,9 +71,9 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script>window.chanceLabEngineConfig = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-props-2.pck":606160,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};</script>
+  <script>window.chanceLabEngineConfig = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-mobile-2.pck":608592,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};</script>
   <script async src="https://telegram.org/js/telegram-web-app.js?65"></script>
   <script async src="https://st.max.ru/js/max-web-app.js"></script>
-  <script type="module" src="lab-web.mjs?v=props-2"></script>
+  <script type="module" src="lab-web.mjs?v=mobile-2"></script>
 </body>
 </html>

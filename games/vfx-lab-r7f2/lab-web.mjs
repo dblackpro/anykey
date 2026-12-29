@@ -10,7 +10,10 @@ const status = document.querySelector('#status');
 const controls = document.querySelector('#controls');
 const rotate = document.querySelector('#rotate');
 const selection = document.querySelector('#selection');
-const engine = new Engine({ ...window.chanceLabEngineConfig, canvas, mainPack: 'index-props-2.pck' });
+const hud = document.querySelector('#hud');
+const marker = document.querySelector('#view-marker');
+const surfaceName = document.querySelector('#surface-name');
+const engine = new Engine({ ...window.chanceLabEngineConfig, canvas, canvasResizePolicy: 0, mainPack: 'index-mobile-2.pck' });
 let launched = false;
 let paused = false;
 let blocked = false;
@@ -21,8 +24,28 @@ let nativeRequested = false;
 let dragging;
 let controller;
 
+const touchProfile = matchMedia('(pointer: coarse)');
+const phoneProfile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+window.chanceLabSurface = kind => {
+  const surfaces = {packed: 'Плотный снег', powder: 'Рыхлый снег', deep: 'Глубокий снег', metal: 'Металл'};
+  surfaceName.textContent = surfaces[kind] ?? '';
+};
+
 function send(...args) {
   window.chanceLabInput?.(...args);
+}
+
+function fitCanvas() {
+  const mobile = phoneProfile || touchProfile.matches;
+  const ratio = mobile ? Math.min(window.devicePixelRatio || 1, 1.25) : (window.devicePixelRatio || 1);
+  const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+  const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+  window.chanceLabMobile = mobile;
+  send('mobile', mobile);
+  if (canvas.width === width && canvas.height === height) return;
+  canvas.width = width;
+  canvas.height = height;
+  if (launched && !controls.hidden) send('wake', true);
 }
 
 function clear() {
@@ -38,7 +61,8 @@ function updatePause() {
   const unavailable = blocked || inactive || hostInactive;
   overlay.hidden = !launched || unavailable || !paused;
   controls.hidden = !launched || unavailable || paused;
-  selection.hidden = controls.hidden;
+  hud.hidden = controls.hidden;
+  marker.hidden = controls.hidden;
   send('pause', unavailable || paused);
 }
 
@@ -125,6 +149,9 @@ function connectHost() {
 }
 for (const sdk of document.querySelectorAll('script[async]')) sdk.addEventListener('load', connectHost);
 connectHost();
+new ResizeObserver(fitCanvas).observe(canvas);
+touchProfile.addEventListener('change', fitCanvas);
+fitCanvas();
 
 start.addEventListener('click', async () => {
   if (blocked || inactive || hostInactive || start.disabled) return;
@@ -163,6 +190,8 @@ window.addEventListener('keydown', event => {
   if (launched && event.key === 'Escape' && !event.repeat && !blocked) {
     event.preventDefault();
     showPause(!paused);
+  } else if (launched && !controls.hidden) {
+    send('wake', true);
   }
 });
 window.addEventListener('blur', () => { if (launched) showPause(true); });
@@ -185,6 +214,7 @@ canvas.addEventListener('pointerdown', event => {
   dragging = {id: event.pointerId, x: event.clientX, y: event.clientY};
   canvas.setPointerCapture(event.pointerId);
   canvas.focus({preventScroll: true});
+  send('wake', true);
 });
 canvas.addEventListener('pointermove', event => {
   if (dragging?.id !== event.pointerId) return;
