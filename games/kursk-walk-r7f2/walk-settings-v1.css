@@ -39,3 +39,4 @@
 #geo-submit { margin-bottom: 5px }
 #walk-settings :focus-visible, #geo-target:focus-visible { outline: 2px solid #caf5ff; outline-offset: 2px }
 #map-source { position: absolute; z-index: 1; bottom: calc(max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)) + 6px); right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 8px); background: #192329ed; padding: 3px 6px; color: #edf6fb; font-size: 11px }
+#map-source a { color: inherit }

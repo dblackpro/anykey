@@ -106,16 +106,18 @@ export function mountMinimap(canvas, {diagnostics = false} = {}) {
   };
 }
 
-function paintArea(ctx, area) {
+const mapPalette = {ground: '#75828a', land: '#657670', buildings: '#455760', water: '#446477', roads: '#d5c8a9'};
+
+export function paintArea(ctx, area, palette = mapPalette) {
   function path(points) {
     ctx.moveTo(...points[0]);
     for (const point of points.slice(1)) ctx.lineTo(...point);
   }
-  ctx.fillStyle = '#75828a';
+  ctx.fillStyle = palette.ground;
   ctx.fillRect(-area.radius, -area.radius, area.radius * 2, area.radius * 2);
-  for (const [polygons, color] of [[area.land, '#657670'], [area.buildings, '#455760'], [area.water, '#446477']]) {
-    ctx.fillStyle = color;
-    for (const polygon of polygons) {
+  for (const layer of ['land', 'buildings', 'water']) {
+    ctx.fillStyle = palette[layer];
+    for (const polygon of area[layer]) {
       ctx.beginPath();
       for (const ring of polygon) {
         path(ring);
@@ -126,7 +128,7 @@ function paintArea(ctx, area) {
   }
   ctx.beginPath();
   for (const points of area.roads) path(points);
-  ctx.strokeStyle = '#d5c8a9';
+  ctx.strokeStyle = palette.roads;
   ctx.lineWidth = 1.65;
   ctx.stroke();
 }

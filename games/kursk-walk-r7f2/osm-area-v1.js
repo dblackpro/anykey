@@ -1,7 +1,9 @@
 const SOURCE = 'https://vector.openstreetmap.org/shortbread_v1/';
-const CACHE = 'chance-osm-shortbread-v1';
 const ZOOM = 14;
-const LIMIT = 1_500_000;
+const TILE_OPTIONS = {
+  cacheName: 'chance-osm-shortbread-v1', limit: 1_500_000, entries: 16,
+  contentType: /protobuf|vector-tile|octet-stream/i, allowEmpty: true,
+};
 const WEB_MERCATOR_LIMIT = 85.05112878;
 const WORLD_METERS = 40075016.686;
 const layers = {streets: 'roads', buildings: 'buildings', water_polygons: 'water', land: 'land'};
@@ -28,7 +30,7 @@ export function cityPoint({lon, lat}, origin) {
   return origin.blocks.has(id) ? {x, z} : null;
 }
 
-async function boundedBytes(response) {
+async function boundedBytes(response, limit) {
   if (!response.body) return new Uint8Array();
   const reader = response.body.getReader();
   const chunks = [];
@@ -38,7 +40,7 @@ async function boundedBytes(response) {
       const {done, value} = await reader.read();
       if (done) break;
       length += value.length;
-      if (length > LIMIT) throw new Error('size');
+      if (length > limit) throw new Error('size');
       chunks.push(value);
     }
   } finally {
@@ -53,21 +55,20 @@ async function boundedBytes(response) {
   return data;
 }
 
-async function tileBytes(x, y, signal) {
-  const size = 2 ** ZOOM;
-  const url = new URL(`${ZOOM}/${(x + size) % size}/${y}.mvt`, SOURCE).href;
-  const cache = await globalThis.caches?.open(CACHE).catch(() => null);
+export async function readCachedTile(url, signal, options) {
+  const cache = await globalThis.caches?.open(options.cacheName).catch(() => null);
   const saved = await cache?.match(url).catch(() => null);
   if (saved && Date.now() < Number(saved.headers.get('x-chance-expires'))) {
     checkCancelled(signal);
-    return boundedBytes(saved);
+    return boundedBytes(saved, options.limit);
   }
   const response = await fetch(url, {signal, credentials: 'omit'});
   if (!response.ok) throw new Error('source');
-  if (response.status !== 204 && !response.headers.get('content-type')?.match(/protobuf|vector-tile|octet-stream/i)) {
+  if (response.status === 204 ? !options.allowEmpty : !options.contentType.test(response.headers.get('content-type') ?? '')) {
     throw new Error('source');
   }
-  const bytes = response.status === 204 ? new Uint8Array() : await boundedBytes(response);
+  const bytes = response.status === 204 ? new Uint8Array() : await boundedBytes(response, options.limit);
+  if (!options.allowEmpty && bytes.length === 0) throw new Error('source');
   checkCancelled(signal);
   const control = response.headers.get('cache-control') ?? '';
   const maxAge = Number(control.match(/\bmax-age=(\d+)/)?.[1] ?? 604800);
@@ -77,9 +78,15 @@ async function tileBytes(x, y, signal) {
     await cache.delete(url).catch(() => {});
     await cache.put(url, new Response(bytes, {headers: {'x-chance-expires': String(expires)}})).catch(() => {});
     const keys = await cache.keys().catch(() => []);
-    for (const key of keys.slice(0, Math.max(0, keys.length - 16))) await cache.delete(key).catch(() => {});
+    for (const key of keys.slice(0, Math.max(0, keys.length - options.entries))) await cache.delete(key).catch(() => {});
   }
   return bytes;
+}
+
+function tileBytes(x, y, signal) {
+  const size = 2 ** ZOOM;
+  const url = new URL(`${ZOOM}/${(x + size) % size}/${y}.mvt`, SOURCE).href;
+  return readCachedTile(url, signal, TILE_OPTIONS);
 }
 
 function reader(bytes) {
@@ -292,7 +299,7 @@ function decode(data, origin, tile, result) {
   }
 }
 
-export async function fetchOsmArea({lon, lat}, signal) {
+export function projectArea({lon, lat}) {
   if (Math.abs(lat) > WEB_MERCATOR_LIMIT) return null;
   const zoomScale = 2 ** ZOOM;
   const angle = lat * Math.PI / 180;
@@ -300,6 +307,13 @@ export async function fetchOsmArea({lon, lat}, signal) {
   const radius = Math.floor(Math.min(155, meters * 0.46));
   const x = (lon + 180) / 360 * zoomScale;
   const y = Math.max(0, Math.min(zoomScale - 0.00001, (1 - Math.asinh(Math.tan(angle)) / Math.PI) / 2 * zoomScale));
+  return {x, y, meters, radius, zoomScale};
+}
+
+export async function fetchOsmArea(coordinates, signal) {
+  const projection = projectArea(coordinates);
+  if (!projection) return null;
+  const {x, y, meters, radius, zoomScale} = projection;
   const result = {radius, roads: [], buildings: [], water: [], land: [], vertices: 0};
   const delta = radius / meters;
   // Only tiles intersecting this explicitly requested view, up to four tiles.

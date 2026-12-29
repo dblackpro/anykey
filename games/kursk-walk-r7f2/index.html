@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#192329">
   <title>Курск · Зимняя прогулка</title>
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="walk-settings-v1.css">
+  <link rel="stylesheet" href="walk-settings-v1.css?v=relief-1">
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -71,7 +71,7 @@
     <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Курску" hidden></canvas>
     <button id="map-trigger" type="button" aria-label="Карта кварталов Курска. Открыть быстрый переход" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
     <div id="walk-notice" hidden><span id="notice-line" role="status"></span><button id="retry-tiles" type="button" hidden>Повторить</button></div>
-    <a id="map-source" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors · карта без высот</a>
+    <div id="map-source" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Рельеф © Mapterhorn</a><span id="relief-label"></span></div>
     <div id="status" role="status" aria-live="polite" hidden>
       <p><strong id="status-text">Загрузка</strong></p>
     </div>
@@ -121,6 +121,7 @@
         <details id="licenses">
           <summary>Лицензии</summary>
           <p>Карта и контуры · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Художественное оформление и модели · CHANCE-FPS. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Источники и лицензии моделей</a>.</p>
+          <p>Рельеф участков по координатам · © Mapterhorn. <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Исходные наборы высот и лицензии</a>. Используются обзорные тайлы с интерполяцией высот.</p>
           <p>Шаги и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
           <p>Движок · <a href="https://godotengine.org/license/" target="_blank" rel="noopener noreferrer">Godot Engine, MIT</a>. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии сторонних компонентов Godot</a>. Контроллер · AnyKey.</p>
         </details>
@@ -128,6 +129,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v4.js"></script>
+  <script type="module" src="city-walk-v5.js"></script>
 </body>
 </html>
