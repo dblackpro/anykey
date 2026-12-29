@@ -27,19 +27,25 @@ let blocked = false;
 let resumeAfterFirstRotation = false;
 let finishTimer;
 let displayRequested = false;
+let renderScale = 1.0;
+let tuningAt = 0;
+let frameRate = 30;
 const engine = new Engine({ ...window.HaskyGodotConfig, canvas, canvasResizePolicy: 0, focusCanvas: false });
 
-new ResizeObserver(() => {
+function sizeCanvas() {
   const {clientWidth: width, clientHeight: height} = surface;
   if (!width || !height) return;
-  const scale = Math.min(window.devicePixelRatio || 1, 1.2, 1366 / width, 800 / height);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const scale = Math.min(window.devicePixelRatio || 1, renderScale, 1100 / width, 640 / height);
+  const nextWidth = Math.round(width * scale);
+  const nextHeight = Math.round(height * scale);
+  if (canvas.width !== nextWidth) canvas.width = nextWidth;
+  if (canvas.height !== nextHeight) canvas.height = nextHeight;
   hostInsets();
-}).observe(surface);
+}
+new ResizeObserver(sizeCanvas).observe(surface);
 
 function playable() {
-  return dispatch && !panel && !blocked && !document.hidden && !state?.crashed;
+  return dispatch && !panel && !blocked && !document.hidden && !state?.crashed && !state?.race.finished;
 }
 
 function sync() {
@@ -75,17 +81,21 @@ function clear() {
 }
 
 function refreshVisibility() {
-  const hidden = blocked || Boolean(panel) || Boolean(state?.crashed) || !dispatch;
+  const hidden = blocked || Boolean(panel) || Boolean(state?.crashed) || Boolean(state?.race.finished) || !dispatch;
   pad.hidden = hidden;
   hud.hidden = hidden;
   for (const name of panels) byId(name).hidden = name !== panel;
 }
 
 function showPanel(name) {
-  if (state?.crashed) name = 'results';
+  if (state?.crashed || state?.race.finished) name = 'results';
   clear();
   panel = name;
   refreshVisibility();
+  if (name === 'results') {
+    const finished = state.crashed || state.race.finished;
+    dispatch?.('results_mode', finished ? state.race.mode : (state.race.mode || 1));
+  }
   dispatch?.('pause');
 }
 
@@ -101,24 +111,36 @@ function resume(command = 'resume') {
 function update(data) {
   const prior = state;
   state = JSON.parse(data);
+  tuneResolution();
   if (state.gauge[0] > 0) {
     hud.style.setProperty('--gauge-left', state.gauge[0] * 100 + '%');
     hud.style.setProperty('--gauge-bottom', state.gauge[1] * 100 + '%');
     hud.style.setProperty('--gauge-width', state.gauge[2] * 100 + '%');
   }
-  if (state.crashed && !prior?.crashed) {
+  const done = state.crashed || state.race.finished;
+  if (done && !(prior?.crashed || prior?.race.finished)) {
     clear();
     refreshVisibility();
     clearTimeout(finishTimer);
     finishTimer = setTimeout(() => {
-      if (state.crashed) showPanel('results');
-    }, 1200);
+      if (state.crashed || state.race.finished) showPanel('results');
+    }, state.crashed ? 1200 : 250);
   }
   for (const button of views) button.setAttribute('aria-pressed', String(Number(button.dataset.view) === state.camera));
-  byId('retry').hidden = !state.crashed;
-  byId('close-results').hidden = state.crashed;
-  byId('results-title').textContent = state.crashed ? 'Заезд окончен' : 'Заезды';
+  byId('retry').hidden = !done;
+  byId('close-results').hidden = done;
+  byId('results-title').textContent = state.race.finished ? 'Финиш' : (state.crashed ? 'Заезд окончен' : 'Турнирная таблица');
   byId('mode').value = String(state.mode);
+  byId('reverse-hud').hidden = !state.reversing;
+  byId('course-mode').value = String(state.race.mode);
+  const raceHud = byId('course-hud');
+  raceHud.hidden = state.race.mode === 0;
+  if (!raceHud.hidden) {
+    const gate = !state.race.started ? 'Пересеките старт' : state.race.missed ? 'Вернитесь к пропущенному КП'
+      : state.race.outside ? 'Вернитесь на трассу' : state.race.checkpoint < 3 ? 'КП ' + (state.race.checkpoint + 1) + '/3' : 'Финиш';
+    const stat = state.race.mode === 2 ? formatTime(state.race.elapsed) : state.race.points + ' оч.';
+    raceHud.value = stat + ' · ' + gate;
+  }
   if (!prior || prior.location !== state.location) {
     for (const button of byId('track-list').children) {
       button.setAttribute('aria-pressed', String(Number(button.value) === state.location));
@@ -130,13 +152,39 @@ function update(data) {
       output.value = `${input.value} ${unit}`;
     }
   }
-  if (prior && prior.records[0]?.number === state.records[0]?.number) return;
-  const messages = ['Рекорд · ' + state.best + ' оч.'];
-  for (const run of state.records) {
-    const speed = Number.isFinite(run.top_kmh) ? Math.round(run.top_kmh) + ' км/ч' : '— км/ч';
-    messages.push('Заезд ' + run.number + ' · ' + run.distance.toFixed(1) + ' м · ' + speed + ' · ' + run.score + ' оч.');
-  }
+  if (panel === 'results') populateResults();
+}
+
+function formatTime(seconds) {
+  const centiseconds = Math.max(0, Math.floor(seconds * 100));
+  return Math.floor(centiseconds / 6000) + ':' + String(Math.floor(centiseconds / 100) % 60).padStart(2, '0')
+    + '.' + String(centiseconds % 100).padStart(2, '0');
+}
+
+function populateResults() {
+  const race = state.race;
+  const mode = race.results_mode;
+  byId('results-mode').value = String(mode);
+  byId('results-detail').textContent = 'На этом устройстве · ' + (mode ? state.locations[state.location] : 'Свободная езда');
+  const messages = mode ? race.table.map((row, i) => (i + 1) + '. ' + (mode === 2
+    ? formatTime(row.seconds) : row.points + ' оч. · ' + formatTime(row.seconds))) :
+    state.records.map(row => 'Заезд ' + row.number + ' · ' + row.distance.toFixed(1) + ' м · ' + Math.round(row.top_kmh || 0) +
+      ' км/ч · ' + row.score + ' оч.');
+  if (!messages.length) messages.push('Завершённых заездов пока нет.');
   byId('record-list').replaceChildren(...messages.map(text => Object.assign(document.createElement('p'), {textContent: text})));
+}
+
+function tuneResolution() {
+  if (!playable() || state.paused || !state.fps) return;
+  frameRate = frameRate * 0.84 + Math.min(state.fps, 31) * 0.16;
+  const now = performance.now();
+  if (now < tuningAt) return;
+  const next = frameRate < 23 ? Math.max(0.68, renderScale - 0.08)
+    : frameRate > 29 && state.speed < 0.3 ? Math.min(1.0, renderScale + 0.04) : renderScale;
+  tuningAt = now + (next < renderScale ? 3900 : 9000);
+  if (next === renderScale) return;
+  renderScale = next;
+  sizeCanvas();
 }
 
 window.HaskyWeb = {
@@ -153,6 +201,9 @@ window.HaskyWeb = {
       physicsFields.set(key, {input, output, unit});
     }
     const locations = JSON.parse(data).locations;
+    for (const id of ['course-mode', 'results-mode']) {
+      byId(id).replaceChildren(...JSON.parse(data).race.modes.map((name, i) => new Option(name, String(i))));
+    }
     byId('track-list').replaceChildren(...locations.map((name, i) => {
       const button = Object.assign(document.createElement('button'), {type: 'button', textContent: name, value: i});
       button.onclick = () => {
@@ -295,16 +346,20 @@ function activateBrowser(event) {
   }
 }
 surface.addEventListener('pointerup', activateBrowser, true);
+surface.addEventListener('touchstart', activateBrowser, {capture: true, passive: true});
 surface.addEventListener('touchend', activateBrowser, {capture: true, passive: true});
 surface.addEventListener('keyup', activateBrowser, true);
 
 byId('reload').onclick = () => location.reload();
 byId('resume').onclick = () => resume();
 byId('open-tracks').onclick = () => showPanel('tracks');
+byId('restart').onclick = () => resume('reset');
 byId('open-results').onclick = () => showPanel('results');
 byId('close-tracks').onclick = byId('close-results').onclick = () => resume();
 byId('retry').onclick = () => resume('reset');
 byId('mode').onchange = e => dispatch?.('mode', Number(e.target.value));
+byId('course-mode').onchange = e => dispatch?.('course_mode', Number(e.target.value));
+byId('results-mode').onchange = e => dispatch?.('results_mode', Number(e.target.value));
 byId('volume').onchange = e => dispatch?.('mute', !e.target.checked);
 for (const button of views) button.onclick = () => dispatch?.('camera', Number(button.dataset.view));
 

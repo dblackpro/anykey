@@ -12,7 +12,7 @@ main { height: 100dvh; overflow: hidden; }
 #orientation img { display: block; margin-inline: auto; }
 #loading { z-index: 3; grid-template-rows: auto auto auto; align-content: center; gap: clamp(12px, 4dvh, 23px); padding: 5dvh 6vw; background: radial-gradient(ellipse at 50% 34%, #252b2e, #111415 72%); }
 .loading-brand { width: clamp(135px, 21vw, 215px); max-height: 18dvh; }
-.slogan { max-width: 28ch; margin: 0; font: 600 clamp(1.7rem, 4.5vw, 3rem)/1.05 Caveat, 'Segoe Print', cursive; }
+.slogan { max-width: 28ch; margin: 0; font: 600 clamp(1.7rem, 4.5vw, 3rem)/0.88 Caveat, 'Segoe Print', cursive; }
 .load-meter { display: grid; justify-items: center; gap: 7px; color: #e6e9e9; }
 .load-meter p { margin: 0; font-size: .89rem; }
 #progress { accent-color: #e65131; }
@@ -23,9 +23,13 @@ main { height: 100dvh; overflow: hidden; }
 #views button { display: grid; place-items: center; padding: 4px; width: clamp(34px, 9.5dvh, 44px); aspect-ratio: 1; border: 1px solid transparent; background: transparent; }
 #views svg { width: 100%; height: auto; }
 #views button[aria-pressed='true'], #track-list button[aria-pressed='true'] { background: #394244; border-color: #f6a17f; color: #fff; }
-.ride-links { position: absolute; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: var(--gauge-width, 23dvh); left: var(--gauge-left, calc(100% - 25dvh)); top: calc(var(--gauge-bottom, 26%) + 6px); }
-.ride-links button { display: grid; place-items: center; min-height: 38px; padding: 3px; background: #101314e8; }
-.ride-links svg { width: 21px; height: 21px; }
+.ride-links { position: absolute; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; width: var(--gauge-width, 23dvh); left: var(--gauge-left, calc(100% - 25dvh)); top: calc(var(--gauge-bottom, 26%) + 6px); }
+.ride-links button { display: grid; place-items: center; min-height: 42px; padding: 2px; background: #101314e8; }
+.ride-links svg { width: min(100%, 20px); height: auto; }
+#reverse-hud { position: absolute; top: calc(var(--gauge-bottom, 26%) - 33px); left: calc(var(--gauge-left, 88%) + var(--gauge-width, 10%) - 24px); width: 18px; height: 19px; display: grid; place-items: center; border-radius: 4px; background: #101314; color: #ffad48; font: 800 17px/1 system-ui,sans-serif; }
+#course-hud { position: absolute; left: 50%; transform: translateX(-50%); top: calc(max(9px, var(--anykey-inset-top, 0px), env(safe-area-inset-top)) + clamp(41px, 12dvh, 60px)); padding: 4px 8px; border-radius: 5px; background: #101314df; font-size: .79rem; white-space: nowrap; }
+.course-mode { display: grid; gap: 3px; margin: 5px 0 10px; font-size: .81rem; }
+#results-detail { color: #b6c1c6; font-size: .81rem; }
 .sheet { width: min(390px, 94vw); max-height: 89dvh; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; text-align: left; background: #192526; border: 1px solid #627475; border-radius: 12px; padding: 15px; }
 .sheet h1 { font-size: 1.17rem; margin: 0 0 9px; }
 .sheet p { margin: 6px 0; }

@@ -417,10 +417,10 @@ html { touch-action: manipulation; }
             <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Game 2 — альфа" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></td>
             <td><button class="action share" type="button" aria-label="Поделиться: Game 2 — альфа" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button></td>
           </tr>
-          <tr data-app-path="./games/hasky-racing/?v=ride3" data-app-key="hasky-racing" data-app-name="Hasky Racing — альфа">
-            <td><a class="app-icon app-icon-link" href="./games/hasky-racing/?v=ride3" aria-label="Открыть: Hasky Racing — альфа"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
-            <th scope="row" class="app-name"><a class="app-name-link" href="./games/hasky-racing/?v=ride3">Hasky Racing — альфа</a></th>
-            <td><a class="action open" href="./games/hasky-racing/?v=ride3" aria-label="Открыть: Hasky Racing — альфа" title="Запустить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
+          <tr data-app-path="./games/hasky-racing/?v=ride4" data-app-key="hasky-racing" data-app-name="Hasky Racing — альфа">
+            <td><a class="app-icon app-icon-link" href="./games/hasky-racing/?v=ride4" aria-label="Открыть: Hasky Racing — альфа"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
+            <th scope="row" class="app-name"><a class="app-name-link" href="./games/hasky-racing/?v=ride4">Hasky Racing — альфа</a></th>
+            <td><a class="action open" href="./games/hasky-racing/?v=ride4" aria-label="Открыть: Hasky Racing — альфа" title="Запустить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
             <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Hasky Racing — альфа" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></td>
             <td><button class="action share" type="button" aria-label="Поделиться: Hasky Racing — альфа" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button></td>
           </tr>
@@ -464,7 +464,7 @@ html { touch-action: manipulation; }
     const routes = {
       dao: './games/dao/',
       'kursk-walk-r7f2': './games/kursk-walk-r7f2/?v=city-12-audio-1',
-      'hasky-racing': './games/hasky-racing/?v=ride3',
+      'hasky-racing': './games/hasky-racing/?v=ride4',
       'mini-loop': './sound/app-mini-loop/',
       tuner: './sound/app-tuner/',
       voice: './sound/app-voice/',
@@ -501,7 +501,7 @@ html { touch-action: manipulation; }
     }
     if (!inTelegram) return;
     // Keep only non-sensitive client/platform information during navigation.
-    const links = document.querySelectorAll('a[href="./sound/app-tuner/"], a[href="./games/dao/"], a[href="./games/hasky-racing/?v=ride3"]');
+    const links = document.querySelectorAll('a[href="./sound/app-tuner/"], a[href="./games/dao/"], a[href="./games/hasky-racing/?v=ride4"]');
     for (const link of links) link.href = appURL(link.getAttribute('href')).href;
     if (typeof app.ready === 'function') app.ready();
   })();
