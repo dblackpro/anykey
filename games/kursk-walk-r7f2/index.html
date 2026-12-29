@@ -6,207 +6,58 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#192329">
   <title>Курск · Зимняя прогулка</title>
+  <link rel="stylesheet" href="anykey-controller-v1.0.0.css">
   <style>
-    :root {
-      color-scheme: dark;
-      --unit: clamp(32px, 8.5vmin, 52px);
-      --edge: clamp(8px, 3vmin, 20px);
-      --safe-left: 0px;
-      --safe-right: 0px;
-      --safe-bottom: 0px;
-    }
     * { box-sizing: border-box }
-    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none }
-    body { margin: 0; background: #192329; color: #e7eeee; font: 14px system-ui, sans-serif }
     [hidden] { display: none !important }
-    #canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none }
-    #status { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 1.2rem }
-    #status strong { font-size: 1.25rem }
-    #status p { color: #d3dddf }
-    #controls { position: fixed; inset: 0; pointer-events: none; user-select: none }
-    .pad, .actions, .credit { position: absolute; pointer-events: auto }
-    .pad, .actions { display: grid; grid-template-columns: repeat(3, var(--unit)); gap: 3px; touch-action: none; bottom: calc(var(--edge) + max(var(--safe-bottom), env(safe-area-inset-bottom))) }
-    .pad { left: calc(var(--edge) + max(var(--safe-left), env(safe-area-inset-left))) }
-    .actions { right: calc(var(--edge) + max(var(--safe-right), env(safe-area-inset-right))) }
-    button {
-      width: var(--unit);
-      height: var(--unit);
-      padding: 0;
-      border: 1px solid #c6d7dc88;
-      border-radius: 6px;
-      background: #141d25e6;
-      color: #f0f3f5;
-      font: 600 clamp(13px, 3vmin, 19px) system-ui, sans-serif;
-      cursor: pointer;
-      touch-action: none;
+    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none }
+    body { margin: 0; background: #192329; color: #e7eeee; font: 16px system-ui, sans-serif }
+    main { position: fixed; inset: 0; overflow: hidden; background: #192329 }
+    #canvas { display: block; width: 100%; height: 100%; outline: none }
+    #status, #rotate {
+      position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
+      text-align: center; padding: 20px; background: #192329;
     }
-    button:focus-visible { outline: 2px solid #dfeaf0; outline-offset: -3px }
-    button[data-held], button:active { background: #a64c45; border-color: #efb6a9 }
-    .diagonal { color: #c8dce2; background: #18272ed9 }
-    .pad button:not(.diagonal) { border-color: #e7eef0 }
-    .face { border-color: #e7eef0; border-radius: 50% }
+    #rotate { z-index: 3 }
+    #rotate strong, #status strong { font-size: 1.3rem }
+    #status p { margin: 0 }
+    #rotate button, #fullscreen {
+      justify-self: center; color: #f0f3f5; background: #141d25e6;
+      border: 1px solid #c6d7dc88; border-radius: 6px; padding: 10px 12px;
+      font: 600 14px system-ui, sans-serif; cursor: pointer;
+    }
+    #fullscreen {
+      position: absolute; top: max(8px, env(safe-area-inset-top), var(--anykey-inset-top, 0px));
+      right: max(10px, env(safe-area-inset-right), var(--anykey-inset-right, 0px));
+    }
     .credit {
-      left: 50%; transform: translateX(-50%); bottom: max(2px, env(safe-area-inset-bottom));
-      color: #f0f3f5; background: #172027e6; border-radius: 3px; padding: 1px 5px;
-      font-size: 10px; white-space: nowrap; text-align: center;
+      position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: max(3px, env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)); color: #f0f3f5;
+      background: #172027e6; border-radius: 3px; padding: 2px 6px;
+      font-size: 12px; white-space: nowrap;
     }
     .credit a { color: inherit }
-    @media (max-width: 290px) { :root { --unit: 30px; --edge: 4px } }
   </style>
 </head>
 <body>
-  <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Красной площади"></canvas>
-  <div id="status" role="status" aria-live="polite">
-    <strong>Курск · Красная площадь</strong>
-    <p id="status-text">Загружаем прогулку…</p>
-  </div>
-  <div id="controls" hidden>
-    <div class="pad" role="group" aria-label="Перемещение">
-      <button class="diagonal" data-move="-1,-1" aria-label="Вперёд и влево">↖</button>
-      <button data-move="0,-1" aria-label="Вперёд">↑</button>
-      <button class="diagonal" data-move="1,-1" aria-label="Вперёд и вправо">↗</button>
-      <button data-move="-1,0" aria-label="Влево">←</button>
-      <span></span>
-      <button data-move="1,0" aria-label="Вправо">→</button>
-      <button class="diagonal" data-move="-1,1" aria-label="Назад и влево">↙</button>
-      <button data-move="0,1" aria-label="Назад">↓</button>
-      <button class="diagonal" data-move="1,1" aria-label="Назад и вправо">↘</button>
+  <main id="walk" class="anykey-surface">
+    <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Красной площади" hidden></canvas>
+    <div id="status" role="status" aria-live="polite" hidden>
+      <strong>Курск · Красная площадь</strong>
+      <p id="status-text">Загружаем прогулку…</p>
     </div>
-    <div class="actions" role="group" aria-label="Камера и вид">
-      <span></span><button class="face" id="fullscreen" aria-label="На весь экран" title="На весь экран">D</button><span></span>
-      <button class="face" id="reset" aria-label="Вернуться в начало" title="На старт">C</button><span></span>
-      <button class="face" data-turn="1" aria-label="Повернуть камеру вправо" title="Взгляд вправо">B</button>
-      <span></span><button class="face" data-turn="-1" aria-label="Повернуть камеру влево" title="Взгляд влево">A</button><span></span>
+    <div id="rotate" aria-live="polite">
+      <strong>Поверни устройство</strong>
+      <span>Прогулка открывается в горизонтальном режиме.</span>
+      <button type="button" id="rotate-fullscreen">На весь экран</button>
     </div>
-    <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="credits.txt" target="_blank" rel="noopener noreferrer">Модели</a></div>
-  </div>
+    <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
+    <div id="tools" hidden>
+      <button type="button" id="fullscreen">На весь экран</button>
+      <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="credits.txt" target="_blank" rel="noopener noreferrer">Модели</a></div>
+    </div>
+  </main>
   <script src="index.js"></script>
-  <script>
-    'use strict';
-    const canvas = document.getElementById('canvas');
-    const status = document.getElementById('status');
-    const statusText = document.getElementById('status-text');
-    const controls = document.getElementById('controls');
-    const held = new Map();
-    const buttons = new Map();
-    let drag = null;
-    let dx = 0;
-    let dy = 0;
-    let reset = false;
-
-    function release(pointerId) {
-      const current = held.get(pointerId);
-      if (current) current.button.removeAttribute('data-held');
-      held.delete(pointerId);
-      if (drag?.id === pointerId) drag = null;
-    }
-
-    function clearInput() {
-      for (const id of held.keys()) release(id);
-      drag = null;
-      dx = dy = 0;
-    }
-
-    function trackButton(button) {
-      const [x, y] = (button.dataset.move || '0,0').split(',').map(Number);
-      const turn = Number(button.dataset.turn || 0);
-      const state = {button, x, y, turn};
-      buttons.set(button, state);
-      const press = id => { held.set(id, state); button.setAttribute('data-held', ''); };
-      button.addEventListener('pointerdown', event => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        button.setPointerCapture(event.pointerId);
-        press(event.pointerId);
-      });
-      if (button.dataset.move) button.addEventListener('pointermove', event => {
-        if (!button.hasPointerCapture(event.pointerId)) return;
-        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-move]');
-        if (held.get(event.pointerId)?.button === target) return;
-        release(event.pointerId);
-        if (target) {
-          held.set(event.pointerId, buttons.get(target));
-          target.setAttribute('data-held', '');
-        }
-      });
-      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-        button.addEventListener(name, event => release(event.pointerId));
-      }
-      for (const name of ['keydown', 'keyup']) {
-        button.addEventListener(name, event => {
-          if (!['Enter', ' '].includes(event.key)) return;
-          event.preventDefault();
-          if (name === 'keydown') press(button);
-          else release(button);
-        });
-      }
-      button.addEventListener('blur', () => release(button));
-    }
-
-    for (const button of controls.querySelectorAll('[data-move], [data-turn]')) trackButton(button);
-    canvas.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || drag) return;
-      canvas.setPointerCapture(event.pointerId);
-      drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
-    });
-    canvas.addEventListener('pointermove', event => {
-      if (drag?.id !== event.pointerId) return;
-      dx += event.clientX - drag.x;
-      dy += event.clientY - drag.y;
-      drag.x = event.clientX;
-      drag.y = event.clientY;
-    });
-    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      canvas.addEventListener(name, event => release(event.pointerId));
-    }
-    window.addEventListener('blur', clearInput);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
-    document.getElementById('reset').addEventListener('click', () => { reset = true; });
-
-    function fullScreen() {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      }
-    }
-    document.getElementById('fullscreen').addEventListener('click', fullScreen);
-
-    window.chanceWalk = {
-      diagnostics: new URLSearchParams(location.search).has('walk-diagnostics'),
-      ready() {
-        status.hidden = true;
-        controls.hidden = false;
-        document.body.dataset.ready = 'true';
-      },
-      readControls() {
-        const input = {x: 0, y: 0, turn: 0, dx, dy, reset};
-        for (const state of held.values()) {
-          input.x += state.x;
-          input.y += state.y;
-          input.turn += state.turn;
-        }
-        dx = dy = 0;
-        reset = false;
-        return input;
-      },
-      reportPose(x, z, yaw, pitch) { this.pose = {x, z, yaw, pitch}; },
-    };
-
-    const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19638748,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-    config.canvas = canvas;
-    const engine = new Engine(config);
-    const missing = Engine.getMissingFeatures({threads: false});
-    if (missing.length) {
-      statusText.textContent = 'Для прогулки нужен браузер с WebGL 2.';
-    } else {
-      engine.startGame({onProgress(received, total) {
-        if (total > 0) statusText.textContent = `Загружаем прогулку… ${Math.floor(received / total * 100)} %`;
-      }}).catch(error => {
-        console.error(error);
-        statusText.textContent = 'Не удалось загрузить сцену. Обновите страницу для повторной попытки.';
-      });
-    }
-  </script>
+  <script type="module" src="walk-controls-v2.js"></script>
 </body>
 </html>
