@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#192329">
   <title>Курск · Зимняя прогулка</title>
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
+  <link rel="stylesheet" href="walk-settings-v1.css">
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -70,6 +71,7 @@
     <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Курску" hidden></canvas>
     <button id="map-trigger" type="button" aria-label="Карта кварталов Курска. Открыть быстрый переход" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
     <div id="walk-notice" hidden><span id="notice-line" role="status"></span><button id="retry-tiles" type="button" hidden>Повторить</button></div>
+    <a id="map-source" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors · карта без высот</a>
     <div id="status" role="status" aria-live="polite" hidden>
       <p><strong id="status-text">Загрузка</strong></p>
     </div>
@@ -78,8 +80,25 @@
       <strong>Поверните экран налево</strong>
     </div>
     <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
+    <details id="walk-settings" open hidden>
+      <summary>Настройки</summary>
+      <div class="weather-switches">
+        <label><input type="checkbox" name="snow" checked> Снег</label>
+        <label><input type="checkbox" name="wind" checked> Ветер</label>
+        <label><input type="checkbox" name="drift" checked> Позёмка</label>
+        <label><input type="checkbox" name="prints" checked> Следы</label>
+      </div>
+      <label class="weather-quality">Графика <select id="quality" name="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
+      <div class="weather-ranges">
+        <label>Тон света <input type="range" name="temperature" min="-100" max="100" value="0"></label>
+        <label>Освещение <input type="range" name="light" min="25" max="140" value="100"></label>
+        <label>Плотность тумана <input type="range" name="fog" min="0" max="100" value="100"></label>
+        <label>Дальность тумана <input type="range" name="distance" min="45" max="120" value="100"></label>
+      </div>
+      <button id="settings-reset" type="button">Сбросить</button>
+    </details>
     <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
-      <form class="pause-panel visit-panel" id="visit-form">
+      <form class="pause-panel visit-panel" id="visit-form" autocomplete="off">
         <h1 id="visit-title">Быстрый переход</h1>
         <fieldset id="visit-destinations">
           <legend>Сектор прогулки</legend>
@@ -87,8 +106,11 @@
           <label><input type="radio" name="visit-target" value="north">Северный сектор</label>
           <label><input type="radio" name="visit-target" value="south">Южный сектор</label>
         </fieldset>
+        <label class="geo-label" for="geo-target">Долгота, широта</label>
+        <input id="geo-target" name="geo-target" type="text" spellcheck="false" maxlength="64" placeholder="Долгота, широта">
+        <button id="geo-submit" type="submit">По координатам</button>
         <p id="visit-status" role="status" aria-live="polite"></p>
-        <button id="visit-submit" type="submit">Перейти</button>
+        <button id="visit-submit" type="submit">Перейти к сектору</button>
         <button id="visit-cancel" type="button">Отмена</button>
       </form>
     </section>
@@ -96,7 +118,6 @@
       <div class="pause-panel">
         <h1 id="pause-title">Пауза</h1>
         <button id="resume" type="button">Продолжить</button>
-        <label>Графика <select id="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
         <details id="licenses">
           <summary>Лицензии</summary>
           <p>Карта и контуры · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Художественное оформление и модели · CHANCE-FPS. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Источники и лицензии моделей</a>.</p>
@@ -107,6 +128,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v3.js"></script>
+  <script type="module" src="city-walk-v4.js"></script>
 </body>
 </html>
