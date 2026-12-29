@@ -1,9 +1,13 @@
+const MAP_LEFT = -750;
+const MAP_TOP = -1250;
 const PIXELS = 256;
 const RANGE = 85;
 const COMPASS = ['С', 'В', 'Ю', 'З'];
 
 export function mountMinimap(canvas, {diagnostics = false} = {}) {
   const ctx = canvas.getContext('2d', {alpha: true});
+  const source = new Image();
+  source.src = new URL('./city-atlas-v1.png', import.meta.url);
   let heading;
   let pose;
   let dirty = false;
@@ -30,10 +34,11 @@ export function mountMinimap(canvas, {diagnostics = false} = {}) {
     ctx.clip();
     ctx.fillStyle = '#4b5651';
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-    ctx.rotate(-heading);
-    ctx.scale(radius / RANGE, radius / RANGE);
-    ctx.translate(-x, -z);
-    paintTrails(ctx, x, z);
+    if (source.naturalWidth) {
+      ctx.rotate(-heading);
+      ctx.scale(radius / RANGE, radius / RANGE);
+      ctx.drawImage(source, MAP_LEFT - x, MAP_TOP - z, 1000, 2000);
+    }
     ctx.restore();
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -73,6 +78,7 @@ export function mountMinimap(canvas, {diagnostics = false} = {}) {
     if (diagnostics) canvas.dataset.heading = String(heading);
   }
 
+  source.addEventListener('load', () => { dirty = true; draw(); });
   return {
     orient(x, z, yaw) {
       pose = {x, z};
@@ -91,29 +97,4 @@ export function mountMinimap(canvas, {diagnostics = false} = {}) {
     },
     draw,
   };
-}
-
-function paintTrails(ctx, x, z) {
-  const span = RANGE + 32;
-  ctx.strokeStyle = '#b2ad89';
-  ctx.lineWidth = 5.2;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (let lane = Math.floor((x - span) / 126); lane <= Math.ceil((x + span) / 126); lane++) {
-    for (let offset = -span; offset <= span; offset += 3) {
-      const north = z + offset;
-      const east = lane * 126 + 8 * Math.sin(north / 64) + 4 * Math.sin(north / 27);
-      if (offset === -span) ctx.moveTo(east, north);
-      else ctx.lineTo(east, north);
-    }
-  }
-  for (let lane = Math.floor((z - span) / 154); lane <= Math.ceil((z + span) / 154); lane++) {
-    for (let offset = -span; offset <= span; offset += 3) {
-      const east = x + offset;
-      const north = lane * 154 + 22 + 8 * Math.sin(east / 77) - 5 * Math.sin(east / 31);
-      if (offset === -span) ctx.moveTo(east, north);
-      else ctx.lineTo(east, north);
-    }
-  }
-  ctx.stroke();
 }

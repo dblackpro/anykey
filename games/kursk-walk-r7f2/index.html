@@ -22,12 +22,14 @@
     #rotate-icon { color: #fff; margin-inline: auto }
     #rotate strong, #status strong { font-size: 1.3rem }
     #status p { margin: 0 }
-    #minimap {
-      position: absolute; z-index: 1; pointer-events: none;
-      width: clamp(88px, 23vmin, 152px); height: auto;
+    #map-trigger {
+      position: absolute; z-index: 1; width: clamp(88px, 23vmin, 152px);
       top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 12px);
       right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 3.5%);
+      border: 0; padding: 0; background: transparent; border-radius: 50%; cursor: pointer;
     }
+    #map-trigger:focus-visible { outline: 2px solid #caf5ff; outline-offset: 3px }
+    #minimap { width: 100%; height: auto; display: block; pointer-events: none }
     #walk-notice {
       position: absolute; z-index: 1; pointer-events: none; margin: 0;
       bottom: calc(max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)) + 18%);
@@ -36,7 +38,7 @@
       text-align: center; font-size: clamp(11px, 2.8vmin, 15px);
     }
     #retry-tiles { pointer-events: auto; margin-left: 8px; font: inherit }
-    #pause-screen {
+    #pause-screen, #visit-screen {
       position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
       background: #151d25a8;
       padding: max(12px, env(safe-area-inset-top), var(--anykey-inset-top, 0px))
@@ -50,6 +52,12 @@
       border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.45;
     }
     .pause-panel h1 { font-size: 20px; margin: 0 0 10px }
+    .visit-panel { width: min(100%, 365px) }
+    .visit-panel fieldset { display: grid; gap: 4px; padding: 0; border: 0; margin: 0 0 12px }
+    .visit-panel fieldset label { display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer }
+    .visit-panel legend { margin-bottom: 5px }
+    .visit-panel p { margin: 8px 0 }
+    .visit-panel p:empty { display: none }
     .pause-panel button, .pause-panel summary { cursor: pointer; font: inherit }
     .pause-panel button, .pause-panel select { border: 1px solid #d5e0e9; border-radius: 5px; background: #293846; color: white; padding: 6px 12px; font: inherit }
     .pause-panel label { display: inline-block; margin: 8px 0 0 8px }
@@ -60,7 +68,7 @@
 <body>
   <main id="walk" class="anykey-surface">
     <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Курску" hidden></canvas>
-    <canvas id="minimap" width="256" height="256" role="img" aria-label="Карта кварталов Курска с компасом по ходу движения" hidden></canvas>
+    <button id="map-trigger" type="button" aria-label="Карта кварталов Курска. Открыть быстрый переход" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
     <div id="walk-notice" hidden><span id="notice-line" role="status"></span><button id="retry-tiles" type="button" hidden>Повторить</button></div>
     <div id="status" role="status" aria-live="polite" hidden>
       <p><strong id="status-text">Загрузка</strong></p>
@@ -70,6 +78,20 @@
       <strong>Поверните экран налево</strong>
     </div>
     <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
+    <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
+      <form class="pause-panel visit-panel" id="visit-form">
+        <h1 id="visit-title">Быстрый переход</h1>
+        <fieldset id="visit-destinations">
+          <legend>Сектор прогулки</legend>
+          <label><input type="radio" name="visit-target" value="start" checked>Стартовый участок</label>
+          <label><input type="radio" name="visit-target" value="north">Северный сектор</label>
+          <label><input type="radio" name="visit-target" value="south">Южный сектор</label>
+        </fieldset>
+        <p id="visit-status" role="status" aria-live="polite"></p>
+        <button id="visit-submit" type="submit">Перейти</button>
+        <button id="visit-cancel" type="button">Отмена</button>
+      </form>
+    </section>
     <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
       <div class="pause-panel">
         <h1 id="pause-title">Пауза</h1>
@@ -85,6 +107,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v2.js"></script>
+  <script type="module" src="city-walk-v3.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 import {mountAnyKeyController, setupAnyKeySurface} from './anykey-controller-v1.1.0.js';
 import {createFoley} from './foley/foley.js';
-import {mountMinimap} from './open-map-v1.js';
+import {mountMinimap} from './city-map-v2.js';
 
 const root = document.getElementById('walk');
 const canvas = document.getElementById('canvas');
@@ -29,8 +29,9 @@ const notice = document.getElementById('walk-notice');
 const noticeLine = document.getElementById('notice-line');
 const retryButton = document.getElementById('retry-tiles');
 const noticeText = {
-  loading: 'Подготовка следующего участка…',
-  stream_error: 'Участок не удалось подготовить',
+  loading: 'Загрузка соседнего квартала…',
+  stream_error: 'Квартал не удалось загрузить',
+  outside_coverage: 'За этой границей пока нет сохранённой карты',
   low_ceiling: 'Мало места над головой. Вы встанете, когда выйдете из-под препятствия.',
 };
 const snow = createFoley({maxVoices: 2});
@@ -76,11 +77,11 @@ let sounds = 0;
 let audioPreparation;
 
 try {
-  const saved = localStorage.getItem('anykey-synthetic-preview-quality');
+  const saved = localStorage.getItem('kursk-walk-quality');
   if (['auto', 'economy', 'full'].includes(saved)) quality.value = saved;
 } catch { /* The host may not permit storage. */ }
 quality.addEventListener('change', () => {
-  try { localStorage.setItem('anykey-synthetic-preview-quality', quality.value); }
+  try { localStorage.setItem('kursk-walk-quality', quality.value); }
   catch { /* Apply the choice for this session. */ }
 });
 
@@ -358,19 +359,10 @@ function syncDisplay() {
 }
 
 window.chanceWalk = {
+  blockBase: new URL('./blocks/', import.meta.url).href,
   diagnostics,
   weatherProbe: diagnostics && params.has('weather-probe'),
   reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  previewCacheRead() {
-    try { return localStorage.getItem('anykey-synthetic-preview-terrain-v3') ?? ''; }
-    catch { return ''; }
-  },
-  previewCacheWrite(encoded) {
-    try {
-      localStorage.setItem('anykey-synthetic-preview-terrain-v3', encoded);
-      return true;
-    } catch { return false; }
-  },
   ready() {
     ready = true;
     document.body.dataset.ready = 'true';
@@ -394,19 +386,19 @@ window.chanceWalk = {
     retryTiles = false;
     return input;
   },
-  visitResult(state, x, z) {
+  visitResult(state, x, z, yaw) {
     if (state === 'arriving') {
       visitSettling = true;
       visitCancel.disabled = true;
       visitStatus.textContent = 'Подготавливаем участок…';
     } else if (state === 'ready') {
       visitSettling = false;
-      minimap.orient(x, z, 0);
+      minimap.orient(x, z, yaw);
       stopVisit();
     } else if (visitOpen) {
       visitStatus.textContent = state === 'unsafe'
         ? 'В этой точке нет безопасной опоры или свободного места.'
-        : 'Такой тестовый участок недоступен.';
+        : 'Этот сектор сейчас недоступен.';
       visitSubmit.disabled = false;
       visitDestinations.disabled = false;
     }
@@ -425,9 +417,6 @@ window.chanceWalk = {
   },
   reportStream(x, z, visual, peakVisual, pending, failures, signature, targetFps, frames) {
     this.stream = {x, z, visual, peakVisual, pending, failures, signature, targetFps, frames};
-  },
-  reportCache(hits, records, bytes, restored) {
-    this.cache = {hits, records, bytes, restored};
   },
   snowStep(_quiet, softness) {
     playContact(`snow_${snowType(softness)}`);
@@ -460,7 +449,7 @@ function start() {
   const config = {
     canvas, args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8,
     ensureCrossOriginIsolationHeaders: true, executable: 'index', experimentalVK: false,
-    mainPack: 'dev-walk-v1.pck', fileSizes: {'index.wasm': 37686550, 'dev-walk-v1.pck': 52320},
+    mainPack: 'city-walk-v3.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v3.pck': 46912},
     focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4,
   };
   new Engine(config).startGame({onProgress(received, total) {
