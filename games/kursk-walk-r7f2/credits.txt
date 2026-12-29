@@ -1,0 +1,24 @@
+Курск · Зимняя прогулка
+
+Построено на основе данных © OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+
+Авторские модели и зимняя обработка — CHANCE-FPS.
+Исходные гражданские модели под CC0 1.0:
+
+Quaternius · дерево, скамейка, ограждение, фонарь, ель
+https://poly.pizza/m/Mcd2zYqyww
+https://poly.pizza/m/7uSlZo3n9Y
+https://poly.pizza/m/qWKhREFj7H
+https://poly.pizza/m/nFwrlcLvM5
+https://poly.pizza/m/699sFuLCN2
+
+GGBotNet · хэтчбек, седан, универсал
+https://psx.poly.pizza/m/JodemFo2EV
+https://psx.poly.pizza/m/hNJT0MpT1Q
+https://psx.poly.pizza/m/LqTtdNfzos
+
+kernelCAD · куст
+https://kernelcad.com/catalog/nature/dead-bush/
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
