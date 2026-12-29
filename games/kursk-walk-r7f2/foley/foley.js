@@ -61,6 +61,15 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     }));
   }
 
+  function registerCue(event, samples, rate) {
+    if (!audio || disposed) return false;
+    if (cached.has(event)) return true;
+    const buffer = audio.createBuffer(1, samples.length, rate);
+    buffer.copyToChannel(samples, 0);
+    cached.set(event, {buffers: [buffer], bag: []});
+    return true;
+  }
+
   function release(voice) {
     const index = active.indexOf(voice);
     if (index !== -1) active.splice(index, 1);
@@ -119,5 +128,5 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     if (!context && audio?.state !== 'closed') audio?.close();
   }
 
-  return { unlock, prepare, play, stopAll, dispose, get activeVoices() { return active.length; } };
+  return { unlock, prepare, registerCue, play, stopAll, dispose, get activeVoices() { return active.length; } };
 }
