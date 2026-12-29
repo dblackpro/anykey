@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hasky Racing — альфа</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./anykey-controller-v1.1.0.css">
+  <link rel="stylesheet" href="./hasky-web.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
+  
+</head>
+<body>
+  <main id="surface" class="anykey-surface">
+    <canvas id="canvas" aria-label="Hasky Racing" tabindex="-1"></canvas>
+    <div id="controller" class="anykey-controller" hidden></div>
+    <section id="loading" class="cover" aria-live="polite">
+      <div>
+        <p id="load-text">Загрузка</p>
+        <progress id="progress" max="100"></progress>
+        <button id="enter" type="button" hidden>Играть</button>
+      </div>
+    </section>
+    <section id="pause" class="cover" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <h1 id="pause-title">Пауза</h1>
+        <div class="actions">
+          <button id="starter" type="button">Завести двигатель</button>
+          <button id="resume" type="button">Продолжить</button>
+          <button id="camera" type="button">Камера</button>
+          <button id="retry" type="button" hidden>Начать заново</button>
+        </div>
+        <div class="settings">
+          <label>Режим<select id="mode"><option value="0">Видеогейм</option><option value="1">Реалити</option></select></label>
+          <label>Локация<select id="location"></select></label>
+        </div>
+        <label class="volume">Звук <input id="volume" type="checkbox" checked></label>
+        <details><summary>Настройки физики</summary><div id="physics-settings" class="settings"></div></details>
+        <details id="records"><summary>Результаты и рекорд</summary><div id="record-list"></div></details>
+        <details><summary>Лицензии</summary><p>Модель и звуковые эффекты предоставлены для HaskyMoto. AnyKey Virtual Controller 1.1.0. Godot Engine и Jolt Physics распространяются по лицензии MIT.</p><a href="./engine-licenses.txt" target="_blank" rel="noopener">Тексты лицензий движка</a></details>
+      </div>
+    </section>
+    <section id="orientation" class="cover" hidden>
+      <div>
+        <img src="./dao-orientation.svg" width="72" height="72" alt="">
+        <p>Поверните экран налево</p>
+      </div>
+    </section>
+  </main>
+  <script src="index.js"></script>
+  <script>window.HaskyGodotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2862164,"index.wasm":37686550},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};</script>
+  <script type="module" src="./hasky-web.js"></script>
+</body>
+</html>
+
