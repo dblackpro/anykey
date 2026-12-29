@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CHANCE · Зимний полигон</title>
+  <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body { margin: 0; background: #192329; color: #e7eeee; font: 16px system-ui, sans-serif }
+    main { position: fixed; inset: 0; overflow: hidden; background: #192329 }
+    #canvas { display: block; width: 100%; height: 100%; outline: none }
+    #startup, #rotate, #pause-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px }
+    #startup, #rotate { background: #192329; text-align: center }
+    #rotate { z-index: 4 }
+    #rotate-icon { color: #fff; display: block; margin: 0 auto 12px }
+    #status { font-size: 1.3rem; font-weight: 700 }
+    #selection { position: absolute; top: max(66px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left)); pointer-events: none; font-size: 0.9rem }
+    #pause-screen { z-index: 3; background: #151d25a8 }
+    .panel { width: min(100%, 500px); max-height: 100%; overflow: auto; overscroll-behavior: contain;
+      padding: 16px 18px; border: 1px solid #aeb9c4; border-radius: 12px; background: #192329 }
+    .panel h1 { margin: 0 0 10px; font-size: 20px }
+    .panel p { line-height: 1.4 }
+    .panel button { cursor: pointer; font: inherit; border: 1px solid #d5e0e9; border-radius: 5px;
+      background: #293846; color: white; padding: 6px 12px }
+    .panel details { margin-top: 12px }
+    .panel a { color: #d3ecff }
+  </style>
+</head>
+<body>
+  <main id="lab" class="anykey-surface">
+    <canvas id="canvas" tabindex="0" aria-label="Вымышленный зимний полигон"></canvas>
+    <div id="startup" role="status">
+      <section id="welcome" class="panel">
+        <h1>Зимний полигон</h1>
+        <button id="start" type="button">Войти</button>
+      </section>
+      <p id="status" aria-live="polite" hidden></p>
+    </div>
+    <div id="rotate" aria-live="polite" hidden><div>
+      <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
+      <strong>Поверни устройство</strong>
+    </div></div>
+    <output id="selection" aria-live="polite" hidden></output>
+    <div id="controls" class="anykey-controller" role="group" aria-label="Управление полигоном" hidden></div>
+    <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="panel">
+        <h1 id="pause-title">Пауза</h1>
+        <button id="resume" type="button">Продолжить</button>
+        <button id="reset" type="button">Сбросить эффекты</button>
+        <p>WASD или стрелки · перетаскивание · пробел · Q металл · E стекло</p>
+        <details id="licenses">
+          <summary>Лицензии</summary>
+          <p>Автомобили GGBotNet и записи gamin, Joseph SARDIN, DenisChardonnet · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Авторы и источники</a>.</p>
+          <p>Godot Engine · MIT. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии компонентов Godot</a>. Управление AnyKey 1.1.0.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <script src="index.js"></script>
+  <script>window.chanceLabEngineConfig = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":601504,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};</script>
+  <script async src="https://telegram.org/js/telegram-web-app.js?65"></script>
+  <script async src="https://st.max.ru/js/max-web-app.js"></script>
+  <script type="module" src="lab-web.mjs"></script>
+</body>
+</html>
