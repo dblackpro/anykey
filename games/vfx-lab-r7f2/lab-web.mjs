@@ -17,6 +17,7 @@ let blocked = false;
 let inactive = document.hidden;
 let hostInactive = false;
 let host;
+let nativeRequested = false;
 let dragging;
 let controller;
 
@@ -27,8 +28,9 @@ function send(...args) {
 function clear() {
   controller?.clear();
   send('clear', true);
-  if (dragging && canvas.hasPointerCapture(dragging.id)) canvas.releasePointerCapture(dragging.id);
+  const pointer = dragging?.id;
   dragging = undefined;
+  if (pointer !== undefined && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
 }
 
 function updatePause() {
@@ -54,23 +56,31 @@ function showPause(value) {
 controller = mountAnyKeyController(controls, {
   labels: {A: 'Присесть', B: 'Воспроизвести эффект', C: 'Выбрать эффект', D: 'Прыжок'},
   onInput: (key, pressed) => {
-    if (controls.hidden) return;
+    if (controls.hidden || key === 'A') return;
     send(key, pressed);
     if (key === 'C' && pressed) updateSelection();
   },
+  onTap: key => { if (!controls.hidden && key === 'A') send(key, true); },
   onPause: () => showPause(true),
 });
 
+function requestHostFullscreen() {
+  if (!host?.requestFullscreen || host.isVersionAtLeast?.('8.0') === false) return false;
+  if (host.isFullscreen || nativeRequested) return true;
+  try {
+    host.requestFullscreen()?.catch?.(() => {
+      nativeRequested = false;
+      host.expand?.();
+    });
+    nativeRequested = true;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const surface = setupAnyKeySurface(root, {
-  requestHostFullscreen() {
-    if (!host?.requestFullscreen || host.isVersionAtLeast?.('8.0') === false) return false;
-    try {
-      if (!host.isFullscreen) host.requestFullscreen()?.catch?.(() => host.expand?.());
-      return true;
-    } catch {
-      return false;
-    }
-  },
+  requestHostFullscreen,
   onBlocked(value) {
     blocked = value;
     rotate.hidden = !blocked;
@@ -87,7 +97,20 @@ function connectHost() {
   if (!host) return;
   host.ready?.();
   host.expand?.();
-  host.onEvent?.('fullscreenFailed', () => host.expand?.());
+  if (host.isVersionAtLeast?.('7.7') !== false) host.disableVerticalSwipes?.();
+  const syncInsets = () => {
+    for (const edge of ['top', 'right', 'bottom', 'left']) {
+      const inset = Math.max(0, host.safeAreaInset?.[edge] ?? 0, host.contentSafeAreaInset?.[edge] ?? 0);
+      if (Number.isFinite(inset)) root.style.setProperty(`--anykey-inset-${edge}`, `${inset}px`);
+    }
+  };
+  for (const name of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged']) host.onEvent?.(name, syncInsets);
+  host.onEvent?.('fullscreenFailed', () => {
+    nativeRequested = false;
+    host.expand?.();
+  });
+  syncInsets();
+  if (!blocked) requestHostFullscreen();
   const setHostActive = active => {
     hostInactive = !active;
     updatePause();
@@ -139,6 +162,15 @@ window.addEventListener('keydown', event => {
   }
 });
 window.addEventListener('blur', () => { if (launched) showPause(true); });
+window.addEventListener('focus', clear);
+window.addEventListener('pagehide', () => {
+  inactive = true;
+  updatePause();
+});
+window.addEventListener('pageshow', () => {
+  inactive = document.hidden;
+  updatePause();
+});
 document.addEventListener('visibilitychange', () => {
   inactive = document.hidden;
   updatePause();
