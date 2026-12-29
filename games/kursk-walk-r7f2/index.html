@@ -54,14 +54,20 @@
       border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.45;
     }
     .pause-panel h1 { font-size: 20px; margin: 0 0 10px }
-    .visit-panel { width: min(100%, 365px) }
-    .visit-panel fieldset { display: grid; gap: 4px; padding: 0; border: 0; margin: 0 0 12px }
+    .visit-panel { width: min(100%, 365px); font-size: 15px; line-height: 1.34 }
+    .visit-panel fieldset { display: grid; gap: 3px; padding: 0; border: 0; margin: 0 0 8px }
     .visit-panel fieldset label { display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer }
     .visit-panel legend { margin-bottom: 5px }
     .visit-panel p { margin: 8px 0 }
     .visit-panel p:empty { display: none }
+    .geo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+    .visit-panel .geo-field { display: grid; gap: 2px; margin: 0 }
+    .geo-field input { width: 100%; min-width: 0; font: inherit; color: white; background: #293846; border: 1px solid #8799a5; border-radius: 4px; padding: 4px 6px; touch-action: manipulation; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default }
+    .geo-field input:focus-visible { outline: 2px solid #caf5ff; outline-offset: 1px }
+    .visit-panel .geo-help { font-size: .82em; color: #c6d3db; margin: 4px 0 7px }
     .pause-panel button, .pause-panel summary { cursor: pointer; font: inherit }
     .pause-panel button, .pause-panel select { border: 1px solid #d5e0e9; border-radius: 5px; background: #293846; color: white; padding: 6px 12px; font: inherit }
+    .visit-actions { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; bottom: -1px; margin-top: 6px; padding: 5px 0 0; background: #192329 }
     .pause-panel label { display: inline-block; margin: 8px 0 0 8px }
     .pause-panel details { margin-top: 12px }
     .pause-panel a { color: #d3ecff }
@@ -117,18 +123,24 @@
     <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
       <form class="pause-panel visit-panel" id="visit-form" autocomplete="off">
         <h1 id="visit-title">Быстрый переход</h1>
+        <p id="visit-status" role="status" aria-live="polite"></p>
         <fieldset id="visit-destinations">
           <legend>Сектор прогулки</legend>
           <label><input type="radio" name="visit-target" value="start" checked>Стартовый участок</label>
           <label><input type="radio" name="visit-target" value="north">Северный сектор</label>
           <label><input type="radio" name="visit-target" value="south">Южный сектор</label>
         </fieldset>
-        <label class="geo-label" for="geo-target">Долгота, широта</label>
-        <input id="geo-target" name="geo-target" type="text" spellcheck="false" maxlength="64" placeholder="Долгота, широта">
+        <div class="geo-fields">
+          <label class="geo-field">Широта<input id="geo-latitude" name="latitude" type="text" spellcheck="false" maxlength="64" aria-describedby="geo-help"></label>
+          <label class="geo-field">Долгота<input id="geo-longitude" name="longitude" type="text" spellcheck="false" maxlength="64" aria-describedby="geo-help"></label>
+        </div>
+        <p id="geo-help" class="geo-help">Пару «широта, долгота» можно вставить в любое поле.</p>
         <button id="geo-submit" type="submit">По координатам</button>
-        <p id="visit-status" role="status" aria-live="polite"></p>
-        <button id="visit-submit" type="submit">Перейти к сектору</button>
-        <button id="visit-cancel" type="button">Отмена</button>
+        <button id="geo-swap" type="button">Поменять местами</button>
+        <div class="visit-actions">
+          <button id="visit-submit" type="submit">Перейти к сектору</button>
+          <button id="visit-cancel" type="button">Отмена</button>
+        </div>
       </form>
     </section>
     <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
@@ -147,6 +159,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v9.js"></script>
+  <script type="module" src="city-walk-v10.js"></script>
 </body>
 </html>
