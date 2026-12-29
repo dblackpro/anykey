@@ -10,7 +10,7 @@ const status = document.querySelector('#status');
 const controls = document.querySelector('#controls');
 const rotate = document.querySelector('#rotate');
 const selection = document.querySelector('#selection');
-const engine = new Engine({ ...window.chanceLabEngineConfig, canvas });
+const engine = new Engine({ ...window.chanceLabEngineConfig, canvas, mainPack: 'index-props-2.pck' });
 let launched = false;
 let paused = false;
 let blocked = false;
@@ -55,12 +55,16 @@ function showPause(value) {
 
 controller = mountAnyKeyController(controls, {
   labels: {A: 'Присесть', B: 'Воспроизвести эффект', C: 'Выбрать эффект', D: 'Прыжок'},
-  onInput: (key, pressed) => {
-    if (controls.hidden || key === 'A') return;
+  onInput: (key, pressed, event) => {
+    if (controls.hidden) return;
     send(key, pressed);
+    if (key === 'A' && !pressed && event?.type !== 'keyup' &&
+        (event?.type !== 'pointerup' || !document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-anykey="A"]'))) {
+      send('crouch_cancel', true);
+    }
     if (key === 'C' && pressed) updateSelection();
   },
-  onTap: key => { if (!controls.hidden && key === 'A') send(key, true); },
+  onTap: key => { if (!controls.hidden && key === 'A') send('crouch_tap', true); },
   onPause: () => showPause(true),
 });
 
