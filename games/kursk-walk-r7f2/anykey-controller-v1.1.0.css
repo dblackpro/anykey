@@ -1,0 +1,73 @@
+.anykey-surface {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.anykey-controller {
+  position: absolute;
+  container-type: inline-size;
+  inset: max(env(safe-area-inset-top), var(--anykey-inset-top, 0px))
+         max(env(safe-area-inset-right), var(--anykey-inset-right, 0px))
+         max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px))
+         max(env(safe-area-inset-left), var(--anykey-inset-left, 0px));
+  pointer-events: none;
+}
+
+.anykey-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.anykey-hit {
+  position: absolute;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.anykey-round { clip-path: circle(50%); }
+.anykey-hit:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+
+/* Public DAO pause, without the adjacent sound switch. */
+.anykey-pause {
+  position: absolute;
+  left: 50%;
+  bottom: 8.4%;
+  transform: translateX(-50%);
+  width: 11.7%;
+  height: 6.4%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.anykey-pause button {
+  pointer-events: auto;
+  font: 600 clamp(7px, 1.45cqw, 15px)/1 system-ui, sans-serif;
+  letter-spacing: .04em;
+  border: 1px solid #fff;
+  background: transparent;
+  color: rgba(255,255,255,.91);
+  border-radius: 100px;
+  padding: 0 3px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  flex: 1;
+  box-shadow: inset 0 1px 0 #ffffff20;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.anykey-pause button:active { background: rgba(255,255,255,.34); color: #fff; }

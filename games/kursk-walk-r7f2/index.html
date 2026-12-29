@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#192329">
   <title>Курск · Зимняя прогулка</title>
-  <link rel="stylesheet" href="anykey-controller-v1.0.0.css">
+  <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -21,22 +21,24 @@
     #rotate { z-index: 3 }
     #rotate strong, #status strong { font-size: 1.3rem }
     #status p { margin: 0 }
-    #rotate button, #fullscreen {
-      justify-self: center; color: #f0f3f5; background: #141d25e6;
-      border: 1px solid #c6d7dc88; border-radius: 6px; padding: 10px 12px;
-      font: 600 14px system-ui, sans-serif; cursor: pointer;
+    #pause-screen {
+      position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+      background: #151d25a8;
+      padding: max(12px, env(safe-area-inset-top), var(--anykey-inset-top, 0px))
+               max(12px, env(safe-area-inset-right), var(--anykey-inset-right, 0px))
+               max(12px, env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px))
+               max(12px, env(safe-area-inset-left), var(--anykey-inset-left, 0px));
     }
-    #fullscreen {
-      position: absolute; top: max(8px, env(safe-area-inset-top), var(--anykey-inset-top, 0px));
-      right: max(10px, env(safe-area-inset-right), var(--anykey-inset-right, 0px));
+    .pause-panel {
+      width: min(100%, 520px); max-height: 100%; overflow: auto; overscroll-behavior: contain;
+      touch-action: pan-y; background: #192329; border: 1px solid #aeb9c4;
+      border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.45;
     }
-    .credit {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      bottom: max(3px, env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)); color: #f0f3f5;
-      background: #172027e6; border-radius: 3px; padding: 2px 6px;
-      font-size: 12px; white-space: nowrap;
-    }
-    .credit a { color: inherit }
+    .pause-panel h1 { font-size: 20px; margin: 0 0 10px }
+    .pause-panel button, .pause-panel summary { cursor: pointer; font: inherit }
+    .pause-panel button { border: 1px solid #d5e0e9; border-radius: 5px; background: #293846; color: white; padding: 6px 12px }
+    .pause-panel details { margin-top: 12px }
+    .pause-panel a { color: #d3ecff }
   </style>
 </head>
 <body>
@@ -49,15 +51,22 @@
     <div id="rotate" aria-live="polite">
       <strong>Поверни устройство</strong>
       <span>Прогулка открывается в горизонтальном режиме.</span>
-      <button type="button" id="rotate-fullscreen">На весь экран</button>
     </div>
     <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
-    <div id="tools" hidden>
-      <button type="button" id="fullscreen">На весь экран</button>
-      <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="credits.txt" target="_blank" rel="noopener noreferrer">Модели</a></div>
-    </div>
+    <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="pause-panel">
+        <h1 id="pause-title">Пауза</h1>
+        <button id="resume" type="button">Продолжить</button>
+        <details id="licenses">
+          <summary>Лицензии</summary>
+          <p>Карта и контуры · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Высоты преобразованы в игровую сетку.</p>
+          <p>Цвет, снег и авторские модели · CHANCE-FPS. Исходные гражданские модели · Quaternius, GGBotNet и kernelCAD, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Список моделей и источники</a>.</p>
+          <p>Движок · <a href="https://godotengine.org/license/" target="_blank" rel="noopener noreferrer">Godot Engine, MIT</a>. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии сторонних компонентов Godot</a>. Контроллер и шумовой канал · AnyKey.</p>
+        </details>
+      </div>
+    </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="walk-controls-v2.js"></script>
+  <script type="module" src="walk-controls-v4.js"></script>
 </body>
 </html>

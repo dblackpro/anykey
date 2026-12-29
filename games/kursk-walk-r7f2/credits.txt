@@ -3,6 +3,10 @@
 Построено на основе данных © OpenStreetMap contributors.
 https://www.openstreetmap.org/copyright
 
+Рельеф переработан из GEDTM30 v1.2, Y.-F. Ho и T. Hengl (2025), OpenTopography.
+https://doi.org/10.5069/G9BV7DT1
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
 Авторские модели и зимняя обработка — CHANCE-FPS.
 Исходные гражданские модели под CC0 1.0:
 
@@ -22,3 +26,7 @@ kernelCAD · куст
 https://kernelcad.com/catalog/nature/dead-bush/
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Godot Engine · MIT: https://godotengine.org/license/
+Сторонние компоненты: https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt
+Контроллер и NES noise · AnyKey DAO и Пульс бизнеса.
