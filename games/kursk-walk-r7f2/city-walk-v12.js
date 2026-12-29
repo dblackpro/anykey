@@ -1,7 +1,7 @@
 import {mountAnyKeyController, setupAnyKeySurface} from './anykey-controller-v1.1.0.js';
 import {createFoley} from './foley/foley-v2.js?v=city-12-audio-1';
 import {mountMinimap} from './city-map-v3.js?v=relief-1';
-import {attachWalkSettings} from './walk-settings-v2.js';
+import {attachWalkSettings} from './walk-settings-v2.js?v=hands-1';
 import {cityPoint, fetchOsmArea, projectArea} from './osm-area-v1.js?v=relief-1';
 import {readCoordinates, splitCoordinatePair} from './coordinates-v1.js';
 import {fetchRelief, reliefTexture, ReliefUnavailable} from './area-relief-v1.js';
@@ -285,7 +285,7 @@ const controller = mountAnyKeyController(controls, {
     'up-left': 'Вперёд и влево', 'up-right': 'Вперёд и вправо',
     'down-left': 'Назад и влево', 'down-right': 'Назад и вправо',
     D: 'Треугольник — прыжок', A: 'Крестик — удерживайте для приседа, дважды нажмите для фиксации',
-    C: 'Квадрат — следующий предмет', B: 'Круг — аркадное действие, удерживайте для повтора у автомата',
+    C: 'Квадрат — следующий предмет', B: 'Круг — жест пустыми руками или действие предмета',
   },
   onInput(key, pressed, event) {
     if (key === 'B') {
@@ -671,6 +671,9 @@ window.chanceWalk = {
     this.appliedSettings = {snow, wind, drift, prints, light, fog, distance, basemap};
   },
   arcadeCue(item, x, y) { arcade.play(item, x, y); },
+  reportHands(visible, stride, lag, gesture, cameraX, headBob) {
+    this.hands = {visible, stride, lag, gesture, cameraX, headBob};
+  },
   reportArcade(item, pulses, moving) {
     this.arcade = {item, pulses, moving, held: actionSources.size > 0, played: arcade.played, cuesPrepared: arcadeAudioReady};
   },
@@ -692,7 +695,7 @@ function start() {
   const config = {
     canvas, args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8,
     ensureCrossOriginIsolationHeaders: true, executable: 'index', experimentalVK: false,
-    mainPack: 'city-walk-v12.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12.pck': 498640},
+    mainPack: 'city-walk-v12-hands-1.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12-hands-1.pck': 694560},
     focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4,
   };
   new Engine(config).startGame({onProgress(received, total) {
