@@ -3,6 +3,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
   const capacity = Math.max(1, Math.min(4, Math.floor(maxVoices) || 4));
   let audio = context;
   let output;
+  let weatherOutput;
   let manifest;
   let disposed = false;
   const active = [];
@@ -17,6 +18,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
       if (Number.isFinite(values[key])) volume[key] = Math.max(0, Math.min(1, values[key]));
     }
     if (output) output.gain.value = 0.74 * volume.master;
+    if (weatherOutput) weatherOutput.gain.value = 0.74 * volume.master;
     for (const [channel, bus] of buses) bus.gain.value = volume[channel];
   }
 
@@ -24,7 +26,15 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     if (!buses.has(channel)) {
       const bus = audio.createGain();
       bus.gain.value = volume[channel];
-      bus.connect(output);
+      if (channel === 'weather') {
+        // Footstep transients must not change the gain of the continuous weather bus.
+        weatherOutput = audio.createGain();
+        weatherOutput.gain.value = 0.74 * volume.master;
+        weatherOutput.connect(audio.destination);
+        bus.connect(weatherOutput);
+      } else {
+        bus.connect(output);
+      }
       buses.set(channel, bus);
     }
     return buses.get(channel);
@@ -204,6 +214,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     stopAll();
     cached.clear();
     output?.disconnect();
+    weatherOutput?.disconnect();
     if (!context && audio?.state !== 'closed') audio?.close();
   }
 

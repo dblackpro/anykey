@@ -1,5 +1,5 @@
 import {mountAnyKeyController, setupAnyKeySurface} from './anykey-controller-v1.1.0.js';
-import {createFoley} from './foley/foley-v2.js';
+import {createFoley} from './foley/foley-v2.js?v=city-12-audio-1';
 import {mountMinimap} from './city-map-v3.js?v=relief-1';
 import {attachWalkSettings} from './walk-settings-v2.js';
 import {cityPoint, fetchOsmArea, projectArea} from './osm-area-v1.js?v=relief-1';
@@ -7,7 +7,7 @@ import {readCoordinates, splitCoordinatePair} from './coordinates-v1.js';
 import {fetchRelief, reliefTexture, ReliefUnavailable} from './area-relief-v1.js';
 import {items, mountArcadeCues, prepareArcadeCues} from './arcade-cues-v2.js';
 import {registerAstraSteps, stepEvent, warmAstraSteps} from './footsteps-v1.js';
-import {createWindAmbience} from './wind-ambience-v1.js';
+import {createWindAmbience} from './wind-ambience-v1.js?v=city-12-audio-1';
 
 const root = document.getElementById('walk');
 const canvas = document.getElementById('canvas');
