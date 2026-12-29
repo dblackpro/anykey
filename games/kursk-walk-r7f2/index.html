@@ -28,6 +28,13 @@
       top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 12px);
       right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 3.5%);
     }
+    #walk-notice {
+      position: absolute; z-index: 1; pointer-events: none; margin: 0;
+      bottom: calc(max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)) + 18%);
+      left: 50%; transform: translateX(-50%); width: max-content; max-width: 46%;
+      border-radius: 6px; background: #192329de; padding: 5px 9px;
+      text-align: center; font-size: clamp(11px, 2.8vmin, 15px);
+    }
     #pause-screen {
       position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
       background: #151d25a8;
@@ -53,6 +60,7 @@
   <main id="walk" class="anykey-surface">
     <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по Красной площади" hidden></canvas>
     <canvas id="minimap" width="256" height="256" role="img" aria-label="Миникарта OpenStreetMap с компасом по ходу движения" hidden></canvas>
+    <p id="walk-notice" role="status" hidden></p>
     <div id="status" role="status" aria-live="polite" hidden>
       <p><strong id="status-text">Загрузка</strong></p>
     </div>
@@ -77,6 +85,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="walk-controls-v5.js"></script>
+  <script type="module" src="walk-controls-v6.js"></script>
 </body>
 </html>
