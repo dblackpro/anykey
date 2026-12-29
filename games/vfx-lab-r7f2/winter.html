@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CHANCE · Зимний полигон</title>
+  <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body { margin: 0; background: #192329; color: #e7eeee; font: 16px system-ui, sans-serif }
+    main { position: fixed; inset: 0; overflow: hidden; background: #192329 }
+    #canvas { display: block; width: 100%; height: 100%; outline: none }
+    #startup, #rotate, #pause-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px }
+    #startup, #rotate { background: #192329; text-align: center }
+    #rotate { z-index: 4 }
+    #rotate-icon { color: #fff; display: block; margin: 0 auto 12px }
+    #status { font-size: 1.3rem; font-weight: 700 }
+    #hud { position: absolute; top: max(14px, env(safe-area-inset-top), var(--anykey-inset-top, 0px));
+      left: max(16px, env(safe-area-inset-left), var(--anykey-inset-left, 0px)); pointer-events: none }
+    #hud small { display: block; width: fit-content; padding: 2px 3px; border-radius: 2px; background: #192329a8 }
+    #selection { display: block; margin-top: 8px; padding: 5px 8px; border-radius: 4px; background: #192329e8; font-size: 0.9rem; font-weight: 650 }
+    #view-marker { position: absolute; width: 28px; height: 28px; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); pointer-events: none }
+    #minimap { position: absolute; top: max(14px, env(safe-area-inset-top), var(--anykey-inset-top, 0px));
+      right: max(16px, env(safe-area-inset-right), var(--anykey-inset-right, 0px));
+      width: clamp(72px, 12vmin, 104px); aspect-ratio: 1; background: #192329e8; border: 1px solid #c3ced4;
+      border-radius: 5px; pointer-events: none; z-index: 4 }
+    #corner-status:empty { display: none }
+    #pause-screen { z-index: 3; background: #151d25a8 }
+    .panel { width: min(100%, 500px); max-height: 100%; overflow: auto; overscroll-behavior: contain;
+      padding: 16px 18px; border: 1px solid #aeb9c4; border-radius: 12px; background: #192329; touch-action: pan-y }
+    .panel h1 { margin: 0 0 10px; font-size: 20px }
+    .panel p { line-height: 1.4 }
+    .panel button { cursor: pointer; font: inherit; border: 1px solid #d5e0e9; border-radius: 5px;
+      background: #293846; color: white; padding: 6px 12px }
+    .panel details { margin-top: 12px }
+    .panel a { color: #d3ecff }
+    .panel button[aria-pressed="true"] { outline: 2px solid #a9d8e6 }
+    .panel button:disabled { opacity: 0.45 }
+    #winter-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 7px; padding-block: 10px }
+    #winter-settings label, #corner-select { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+    #winter-settings .range { grid-column: span 2 }
+    #winter-settings input[type="range"] { flex: 1; min-width: 90px; max-width: 150px }
+    #corner-select { margin-block: 9px }
+  </style>
+</head>
+<body>
+  <main id="lab" class="anykey-surface">
+    <canvas id="canvas" tabindex="0" aria-label="Вымышленный зимний полигон"></canvas>
+    <div id="startup" role="status">
+      <section id="welcome" class="panel">
+        <h1>Зимний полигон</h1>
+        <button id="start" type="button">Войти</button>
+      </section>
+      <p id="status" aria-live="polite" hidden></p>
+    </div>
+    <div id="rotate" aria-live="polite" hidden><div>
+      <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
+      <strong>Поверните экран налево</strong>
+    </div></div>
+    <div id="hud" hidden>
+      <small>Зимний полигон<br><span id="surface-name">Плотный снег</span></small>
+      <output id="selection" aria-live="polite"></output>
+      <output id="corner-status" aria-live="polite"></output>
+    </div>
+    <svg id="minimap" viewBox="-54 -64 108 108" role="img" aria-label="Мини-карта вымышленного полигона" hidden>
+      <rect x="-50" y="-60" width="100" height="100" fill="#435760" stroke="#9eb0b6" stroke-width="1"/>
+      <rect x="-2.6" y="-60" width="5.2" height="100" fill="#778c97"/>
+      <g id="map-objects"/>
+      <path id="map-player" d="M0 -5L3.5 4 0 2.6 -3.5 4Z" fill="#fff" stroke="#202e34" stroke-width="1"/>
+    </svg>
+    <svg id="view-marker" viewBox="-2 -2 26 26" fill="none" aria-hidden="true" hidden>
+      <path d="M1 11h6m8 0h6M11 1v6m0 8v6" stroke="#203038" stroke-width="4"/>
+      <path d="M1 11h6m8 0h6M11 1v6m0 8v6" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <div id="controls" class="anykey-controller" role="group" aria-label="Управление полигоном" hidden></div>
+    <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="panel">
+        <h1 id="pause-title">Пауза</h1>
+        <button id="resume" type="button">Продолжить</button>
+        <button id="reset" type="button">Сбросить эффекты</button>
+        <p>WASD или стрелки · перетаскивание · пробел · Ctrl присесть · Q металл · E стекло · F свет</p>
+        <details id="weather-options" open>
+          <summary>Зимние эффекты</summary>
+          <div id="winter-settings">
+            <label><input type="checkbox" name="weather"> Погода</label>
+            <label><input type="checkbox" name="snow"> Снегопад</label>
+            <label><input type="checkbox" name="wind"> Ветер</label>
+            <label><input type="checkbox" name="drift"> Позёмка</label>
+            <label><input type="checkbox" name="prints"> Следы</label>
+            <label><input type="checkbox" name="sound"> Звук</label>
+            <label class="range">Снег <input type="range" min="0" max="1" step="0.05" name="snowLevel"></label>
+            <label class="range">Ветер <input type="range" min="0" max="6" step="0.05" name="windSpeed"></label>
+            <label class="range">Позёмка <input type="range" min="0" max="1" step="0.05" name="driftLevel"></label>
+            <label class="range">Время заметания, с <input type="range" min="2" max="120" step="1" name="burial"><output id="burial-value"></output></label>
+          </div>
+        </details>
+        <details id="corner-options">
+          <summary>Перейти в угол полигона</summary>
+          <div id="corner-select">
+            <button type="button" data-corner="0" aria-pressed="false">СЗ</button>
+            <button type="button" data-corner="1" aria-pressed="false">СВ</button>
+            <button type="button" data-corner="2" aria-pressed="false">ЮЗ</button>
+            <button type="button" data-corner="3" aria-pressed="false">ЮВ</button>
+            <button type="button" id="corner-confirm" disabled>Перейти</button>
+            <button type="button" id="corner-cancel">Отмена</button>
+          </div>
+        </details>
+        <details id="licenses">
+          <summary>Лицензии</summary>
+          <p>Автомобили GGBotNet, лавочка и ель Quaternius, записи gamin, Joseph SARDIN, DenisChardonnet · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. <a href="yard-credits.txt" target="_blank" rel="noopener noreferrer">Авторы и источники</a>.</p>
+          <p>Godot Engine · MIT. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии компонентов Godot</a>. Управление AnyKey 1.1.0.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <script src="index.js"></script>
+  <script>window.chanceLabEngineConfig = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-winter-4.pck":805264,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};</script>
+  <script async src="https://telegram.org/js/telegram-web-app.js?65"></script>
+  <script async src="https://st.max.ru/js/max-web-app.js"></script>
+  <script type="module" src="lab-winter-4.mjs"></script>
+</body>
+</html>
