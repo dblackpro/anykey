@@ -5,23 +5,27 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-
 main, #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 main { height: 100dvh; overflow: hidden; }
 #controller { z-index: 1; }
+#controller .anykey-art { filter: drop-shadow(0 1px 1.1px #10181c); }
+#controller .anykey-pause button { text-shadow: 0 1px 2px #10181c; box-shadow: 0 0 0 1px #10181cba; }
 .cover { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 12px; box-sizing: border-box; text-align: center; background: #10191abf; }
 #orientation { z-index: 4; background: #10191a; font-size: 1.15rem; }
 #orientation img { display: block; margin-inline: auto; }
-#loading { z-index: 3; grid-template-rows: auto 1fr auto; padding: 5dvh 6vw; background: radial-gradient(ellipse at 50% 34%, #252b2e, #111415 72%); }
-.loading-brand { width: clamp(167px, 28vw, 285px); max-height: 21dvh; padding: 7px 12px; border-radius: 4px; background: #e9ece8; }
-.slogan { max-width: 24ch; margin: 0; font: 600 clamp(2.05rem, 6vw, 4rem)/1.01 Caveat, 'Segoe Print', cursive; }
+#loading { z-index: 3; grid-template-rows: auto auto auto; align-content: center; gap: clamp(12px, 4dvh, 23px); padding: 5dvh 6vw; background: radial-gradient(ellipse at 50% 34%, #252b2e, #111415 72%); }
+.loading-brand { width: clamp(135px, 21vw, 215px); max-height: 18dvh; }
+.slogan { max-width: 28ch; margin: 0; font: 600 clamp(1.7rem, 4.5vw, 3rem)/1.05 Caveat, 'Segoe Print', cursive; }
 .load-meter { display: grid; justify-items: center; gap: 7px; color: #e6e9e9; }
 .load-meter p { margin: 0; font-size: .89rem; }
 #progress { accent-color: #e65131; }
 #ride-hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 #ride-hud button { pointer-events: auto; }
-.hud-brand { position: absolute; top: max(9px, var(--anykey-inset-top, 0px), env(safe-area-inset-top)); left: max(12px, var(--anykey-inset-left, 0px), env(safe-area-inset-left)); width: clamp(80px, 16vw, 152px); filter: drop-shadow(0 1px 5px #000b); }
+.hud-brand { position: absolute; top: max(9px, var(--anykey-inset-top, 0px), env(safe-area-inset-top)); left: max(12px, var(--anykey-inset-left, 0px), env(safe-area-inset-left)); width: clamp(62px, 12.3vw, 116px); }
 #views { position: absolute; top: max(9px, var(--anykey-inset-top, 0px), env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; padding: 2px; gap: 2px; border: 1px solid #fff4; background: #101314e5; border-radius: 7px; white-space: nowrap; }
-#views button { min-height: 30px; padding: 3px clamp(4px, 1.15vw, 12px); border: 1px solid transparent; background: transparent; font-size: clamp(.72rem, 1.55vw, .87rem); }
+#views button { display: grid; place-items: center; padding: 4px; width: clamp(34px, 9.5dvh, 44px); aspect-ratio: 1; border: 1px solid transparent; background: transparent; }
+#views svg { width: 100%; height: auto; }
 #views button[aria-pressed='true'], #track-list button[aria-pressed='true'] { background: #394244; border-color: #f6a17f; color: #fff; }
-.ride-links { position: absolute; display: flex; gap: 4px; top: calc(max(10px, var(--anykey-inset-top, 0px), env(safe-area-inset-top)) + 26dvh); right: max(9px, var(--anykey-inset-right, 0px), env(safe-area-inset-right)); }
-.ride-links button { min-height: 30px; padding: 3px 8px; background: #101314e8; font-size: .77rem; }
+.ride-links { position: absolute; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: var(--gauge-width, 23dvh); left: var(--gauge-left, calc(100% - 25dvh)); top: calc(var(--gauge-bottom, 26%) + 6px); }
+.ride-links button { display: grid; place-items: center; min-height: 38px; padding: 3px; background: #101314e8; }
+.ride-links svg { width: 21px; height: 21px; }
 .sheet { width: min(390px, 94vw); max-height: 89dvh; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; text-align: left; background: #192526; border: 1px solid #627475; border-radius: 12px; padding: 15px; }
 .sheet h1 { font-size: 1.17rem; margin: 0 0 9px; }
 .sheet p { margin: 6px 0; }

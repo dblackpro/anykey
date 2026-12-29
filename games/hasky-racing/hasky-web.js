@@ -15,9 +15,10 @@ const sent = new Set();
 const pointers = new Map();
 let protectedZones = [];
 const routes = {
-  up: 'enduro_throttle', 'up-left': 'enduro_throttle', 'up-right': 'enduro_throttle',
-  down: 'enduro_brake', 'down-left': 'enduro_brake', 'down-right': 'enduro_brake',
-  C: 'enduro_left', B: 'enduro_right', D: 'enduro_lean_forward', A: 'enduro_lean_back',
+  up: ['enduro_throttle'], 'up-left': ['enduro_throttle', 'enduro_left'], 'up-right': ['enduro_throttle', 'enduro_right'],
+  down: ['enduro_brake'], 'down-left': ['enduro_brake', 'enduro_left'], 'down-right': ['enduro_brake', 'enduro_right'],
+  left: ['enduro_left'], right: ['enduro_right'],
+  C: ['enduro_lean_left'], B: ['enduro_lean_right'], D: ['enduro_lean_forward'], A: ['enduro_lean_back'],
 };
 let dispatch;
 let state;
@@ -43,7 +44,7 @@ function playable() {
 
 function sync() {
   if (!dispatch) return;
-  const next = new Set(playable() ? [...keys].map(key => routes[key]).filter(Boolean) : []);
+  const next = new Set(playable() ? [...keys].flatMap(key => routes[key] ?? []) : []);
   for (const action of sent) if (!next.has(action)) dispatch('input', action, false);
   for (const action of next) if (!sent.has(action)) dispatch('input', action, true);
   sent.clear();
@@ -51,9 +52,10 @@ function sync() {
 }
 
 const controller = mountAnyKeyController(pad, {
-  labels: {up: 'Газ', down: 'Тормоз', left: 'Без действия', right: 'Без действия',
-    'up-left': 'Газ', 'up-right': 'Газ', 'down-left': 'Тормоз', 'down-right': 'Тормоз',
-    C: 'Поворот влево', B: 'Поворот вправо', D: 'Наклон вперёд', A: 'Наклон назад. С тормозом — задний ход'},
+  labels: {up: 'Газ', down: 'Тормоз, затем задний ход', left: 'Руль влево', right: 'Руль вправо',
+    'up-left': 'Газ и руль влево', 'up-right': 'Газ и руль вправо',
+    'down-left': 'Тормоз и руль влево', 'down-right': 'Тормоз и руль вправо',
+    C: 'Перенос веса влево', B: 'Перенос веса вправо', D: 'Перенос веса вперёд', A: 'Перенос веса назад'},
   onInput(key, held) {
     if (held) keys.add(key);
     else keys.delete(key);
@@ -99,6 +101,11 @@ function resume(command = 'resume') {
 function update(data) {
   const prior = state;
   state = JSON.parse(data);
+  if (state.gauge[0] > 0) {
+    hud.style.setProperty('--gauge-left', state.gauge[0] * 100 + '%');
+    hud.style.setProperty('--gauge-bottom', state.gauge[1] * 100 + '%');
+    hud.style.setProperty('--gauge-width', state.gauge[2] * 100 + '%');
+  }
   if (state.crashed && !prior?.crashed) {
     clear();
     refreshVisibility();
