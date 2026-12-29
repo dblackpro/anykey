@@ -67,7 +67,6 @@ window.chanceLabMap = (x, z, yaw) => {
   mapPlayer.setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${-yaw * 180 / Math.PI})`);
 };
 window.chanceLabCornerStatus = (ok, index) => {
-  selection.dataset.cornerStatus = ok ? String(index) : 'blocked';
   document.querySelector('#corner-status').textContent = ok
     ? `Переход · ${cornerButtons[index].textContent}` : 'Появление в выбранном углу недоступно';
 };
@@ -139,8 +138,8 @@ function updatePause() {
   overlay.hidden = !launched || unavailable || !paused;
   controls.hidden = !launched || unavailable || paused;
   hud.hidden = controls.hidden;
-  marker.hidden = controls.hidden;
-  minimap.hidden = !launched || unavailable;
+  marker.toggleAttribute('hidden', controls.hidden);
+  minimap.toggleAttribute('hidden', !launched || unavailable);
   send('pause', unavailable || paused);
 }
 
