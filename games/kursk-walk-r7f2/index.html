@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#192329">
   <title>Курск · Зимняя прогулка</title>
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="walk-settings-v1.css?v=relief-1">
-  <link rel="stylesheet" href="arcade-view-v1.css">
+  <link rel="stylesheet" href="walk-settings-v2.css">
+  <link rel="stylesheet" href="arcade-view-v1.css?v=announcement-1">
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -86,19 +86,32 @@
     <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
     <details id="walk-settings" open hidden>
       <summary>Настройки</summary>
-      <div class="weather-switches">
-        <label><input type="checkbox" name="snow" checked> Снег</label>
-        <label><input type="checkbox" name="wind" checked> Ветер</label>
-        <label><input type="checkbox" name="drift" checked> Позёмка</label>
-        <label><input type="checkbox" name="prints" checked> Следы</label>
-      </div>
-      <label class="weather-quality">Графика <select id="quality" name="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
-      <div class="weather-ranges">
-        <label>Тон света <input type="range" name="temperature" min="-100" max="100" value="0"></label>
-        <label>Освещение <input type="range" name="light" min="25" max="140" value="100"></label>
-        <label>Плотность тумана <input type="range" name="fog" min="0" max="100" value="100"></label>
-        <label>Дальность тумана <input type="range" name="distance" min="45" max="120" value="100"></label>
-      </div>
+      <section class="settings-group" aria-labelledby="graphics-settings-title">
+        <h2 id="graphics-settings-title">Графика</h2>
+        <label class="setting-row quality-row"><span>Качество</span><select id="quality" name="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
+        <label class="setting-row"><span>Тон света</span><input type="range" name="temperature" min="-100" max="100" value="0"><output>0</output></label>
+        <label class="setting-row"><span>Освещение</span><input type="range" name="light" min="25" max="140" value="100"><output>100</output></label>
+        <label class="setting-row"><span>Плотность тумана</span><input type="range" name="fog" min="0" max="100" value="100"><output>100</output></label>
+        <label class="setting-row"><span>Дальность тумана</span><input type="range" name="distance" min="45" max="120" value="100"><output>100</output></label>
+      </section>
+      <section class="settings-group" aria-labelledby="weather-settings-title">
+        <h2 id="weather-settings-title">Погода</h2>
+        <div class="weather-switches">
+          <label><input type="checkbox" name="snow" checked> Снег</label>
+          <label><input type="checkbox" name="wind" checked> Ветер</label>
+          <label><input type="checkbox" name="drift" checked> Позёмка</label>
+          <label><input type="checkbox" name="prints" checked> Следы</label>
+        </div>
+      </section>
+      <details class="settings-group sound-settings">
+        <summary>Звук</summary>
+        <label class="setting-row"><span>Общая громкость</span><input type="range" name="volumeMaster" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label class="setting-row"><span>Шаги</span><input type="range" name="volumeSteps" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label class="setting-row"><span>Игровые действия</span><input type="range" name="volumeAction" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label class="setting-row"><span>Дыхание</span><input type="range" name="volumeBreath" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label class="setting-row"><span>Ветер и погода</span><input type="range" name="volumeWeather" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label class="setting-row" title="Взаимодействия и интерфейс"><span>Интерфейс</span><input type="range" name="volumeInterface" aria-label="Взаимодействия и интерфейс" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+      </details>
       <button id="settings-reset" type="button">Сбросить</button>
     </details>
     <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
@@ -127,13 +140,13 @@
           <p>Карта и контуры · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Художественное оформление и модели · CHANCE-FPS. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Источники и лицензии моделей</a>.</p>
           <p>Рельеф участков по координатам · © Mapterhorn. <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Исходные наборы высот и лицензии</a>. Используются обзорные тайлы с интерполяцией высот.</p>
           <p>Стилизованные модели предметов · Kenney, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. <a href="https://github.com/KenneyNL/Starter-Kit-FPS/tree/185fd2326d74a5cf858cffc616f87cf9696f9cc0/models" target="_blank" rel="noopener noreferrer">Исходные модели</a>. Материалы, анимация и звуковые сигналы · CHANCE-FPS.</p>
-          <p>Шаги и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
+          <p>Шаги по льду и снегу · оригинальные звуки Astra из архивов владельца проекта. Остальное фоли шагов, отталкивания и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
           <p>Движок · <a href="https://godotengine.org/license/" target="_blank" rel="noopener noreferrer">Godot Engine, MIT</a>. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии сторонних компонентов Godot</a>. Контроллер · AnyKey.</p>
         </details>
       </div>
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v6.js"></script>
+  <script type="module" src="city-walk-v7.js"></script>
 </body>
 </html>

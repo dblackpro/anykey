@@ -7,7 +7,28 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
   let disposed = false;
   const active = [];
   const cached = new Map();
+  const buses = new Map();
   const last = new Map();
+  const playedFiles = new Map();
+  const volume = {master: 1, steps: 1, action: 1, breath: 1, weather: 1, interface: 1};
+
+  function setVolumes(values) {
+    for (const key of Object.keys(volume)) {
+      if (Number.isFinite(values[key])) volume[key] = Math.max(0, Math.min(1, values[key]));
+    }
+    if (output) output.gain.value = 0.74 * volume.master;
+    for (const [channel, bus] of buses) bus.gain.value = volume[channel];
+  }
+
+  function channelBus(channel) {
+    if (!buses.has(channel)) {
+      const bus = audio.createGain();
+      bus.gain.value = volume[channel];
+      bus.connect(output);
+      buses.set(channel, bus);
+    }
+    return buses.get(channel);
+  }
 
   async function fetchChecked(relative) {
     const response = await fetch(new URL(relative, root));
@@ -24,7 +45,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     }
     if (!output) {
       output = audio.createGain();
-      output.gain.value = 0.74;
+      output.gain.value = 0.74 * volume.master;
       const limiter = audio.createDynamicsCompressor();
       limiter.threshold.value = -12;
       limiter.knee.value = 14;
@@ -70,6 +91,37 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     return true;
   }
 
+  function registerStream(event, files) {
+    if (!cached.has(event) && files.length) {
+      cached.set(event, {files: [...files], bag: [], recent: [], ready: [], retryAt: 0});
+    }
+  }
+
+  function warmStream(event) {
+    const entry = cached.get(event);
+    if (!audio || disposed || !entry?.files || volume.steps === 0 || volume.master === 0) return;
+    if (entry.pending || entry.ready.length >= 2 || performance.now() < entry.retryAt) return entry.pending;
+    if (!entry.bag.length) entry.bag = entry.files.map((_, index) => index);
+    const excluded = [...entry.recent, ...entry.ready.map(item => item.index)];
+    const candidates = entry.bag.filter(index => !excluded.includes(index));
+    if (!candidates.length) {
+      // Start a new bag while still excluding the previous two contacts.
+      entry.bag = entry.files.map((_, index) => index).filter(index => !excluded.includes(index));
+      candidates.push(...entry.bag);
+    }
+    if (!candidates.length) return;
+    const index = candidates[Math.floor(Math.random() * candidates.length)];
+    entry.bag = entry.bag.filter(value => value !== index);
+    entry.pending = fetchChecked(entry.files[index]).then(async response => {
+      const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+      if (!disposed) entry.ready.push({index, buffer});
+    }).catch(() => {
+      entry.bag.push(index);
+      entry.retryAt = performance.now() + 900;
+    }).finally(() => { entry.pending = undefined; });
+    return entry.pending;
+  }
+
   function release(voice) {
     const index = active.indexOf(voice);
     if (index !== -1) active.splice(index, 1);
@@ -77,10 +129,14 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     voice.level.disconnect();
   }
 
-  function play(event) {
-    if (disposed || audio?.state !== 'running') return false;
-    const entry = cached.get(event);
-    if (!entry?.buffers?.length) return false;
+  function chooseClip(event, entry) {
+    if (entry?.files) {
+      const clip = entry.ready.shift();
+      if (clip) entry.recent = [...entry.recent, clip.index].slice(-2);
+      void warmStream(event);
+      return clip ? {buffer: clip.buffer, file: entry.files[clip.index]} : null;
+    }
+    if (!entry?.buffers?.length) return null;
     if (!entry.bag.length) {
       entry.bag = entry.buffers.map((_, index) => index);
       for (let i = entry.bag.length - 1; i > 0; i--) {
@@ -94,30 +150,45 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     }
     const index = entry.bag.pop();
     last.set(event, index);
+    return {buffer: entry.buffers[index], file: null};
+  }
+
+  function retire(voice, fade = 0) {
+    const at = audio.currentTime;
+    const index = active.indexOf(voice);
+    if (index >= 0) active.splice(index, 1);
+    if (fade > 0) {
+      voice.level.gain.setValueAtTime(voice.level.gain.value, at);
+      voice.level.gain.linearRampToValueAtTime(0, at + fade);
+    }
+    voice.source.stop(at + fade);
+  }
+
+  function play(event, {channel = 'steps', exclusive = false} = {}) {
+    if (disposed || audio?.state !== 'running' || volume.master === 0 || !volume[channel]) return false;
+    const clip = chooseClip(event, cached.get(event));
+    if (!clip) return false;
+    if (exclusive) for (const voice of [...active]) if (voice.channel === channel) retire(voice, 0.008);
     if (active.length >= capacity) {
-      const oldest = active.shift();
-      oldest.source.stop();
-      release(oldest);
+      retire(active[0]);
     }
     const source = audio.createBufferSource();
     const level = audio.createGain();
     const footstep = event.startsWith('snow_');
-    source.buffer = entry.buffers[index];
+    source.buffer = clip.buffer;
     source.playbackRate.value = footstep ? 0.98 + Math.random() * 0.04 : 1;
     level.gain.value = footstep ? 0.90 + Math.random() * 0.13 : 1;
-    source.connect(level).connect(output);
-    const voice = { source, level };
+    source.connect(level).connect(channelBus(channel));
+    const voice = {source, level, channel};
     source.onended = () => release(voice);
     active.push(voice);
     source.start();
+    playedFiles.set(event, clip.file);
     return true;
   }
 
   function stopAll() {
-    for (const voice of active.splice(0)) {
-      voice.source.stop();
-      release(voice);
-    }
+    for (const voice of [...active]) retire(voice);
   }
 
   function dispose() {
@@ -128,5 +199,6 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     if (!context && audio?.state !== 'closed') audio?.close();
   }
 
-  return { unlock, prepare, registerCue, play, stopAll, dispose, get activeVoices() { return active.length; } };
+  return {unlock, prepare, registerCue, registerStream, warmStream, setVolumes, play, stopAll, dispose,
+    get activeVoices() { return active.length; }, lastFile: event => playedFiles.get(event)};
 }

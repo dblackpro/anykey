@@ -1,9 +1,8 @@
 #arcade-item {
   position: absolute;
   z-index: 1;
-  top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + clamp(88px, 23vmin, 152px) + 18px);
+  right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 3.5%);
   display: flex;
   align-items: center;
   gap: .55em;

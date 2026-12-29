@@ -1,0 +1,50 @@
+#walk { touch-action: pan-y }
+#canvas, #controls, #map-trigger { touch-action: none }
+#walk-settings {
+  --panel-top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 9px);
+  --settings-label: clamp(72px, 13vw, 102px);
+  --settings-value: 34px;
+  position: absolute;
+  z-index: 1;
+  top: var(--panel-top);
+  left: calc(max(env(safe-area-inset-left), var(--anykey-inset-left, 0px)) + 12px);
+  width: min(270px, 42vw);
+  max-height: calc(49vh - var(--panel-top));
+  max-height: calc(49dvh - var(--panel-top));
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #192329e8;
+  border: 1px solid #8799a5;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: clamp(12px, 3.2vmin, 15px);
+  line-height: 1.28;
+  scrollbar-width: thin;
+}
+#walk-settings:not([open]) { width: auto }
+#walk-settings summary { padding: 3px 0; cursor: pointer; font-weight: 650 }
+#walk-settings .settings-group { margin: 4px 0 0; border-top: 1px solid #8799a54d; padding: 5px 0 1px }
+#walk-settings h2, #walk-settings .sound-settings summary { font-size: 1em; margin: 0 0 2px; font-weight: 650 }
+#walk-settings input { margin-inline: 0; accent-color: #b6d5e6 }
+.weather-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px }
+.weather-switches label { display: flex; align-items: center; gap: 4px; min-height: 25px }
+.setting-row { display: grid; grid-template-columns: var(--settings-label) minmax(0, 1fr) var(--settings-value); align-items: center; column-gap: 6px; min-height: 29px; line-height: 1.15 }
+.setting-row > span { min-width: 0; overflow-wrap: anywhere }
+.setting-row input[type="range"] { display: block; width: 100%; min-width: 0; height: 24px; touch-action: none; margin: 0 }
+.setting-row output { text-align: right; white-space: nowrap; font-size: .85em; font-variant-numeric: tabular-nums; color: #b9c9d2 }
+.quality-row select { grid-column: 2 / 4; width: 100%; min-width: 0 }
+#walk-settings select, #settings-reset, #geo-target {
+  font: inherit;
+  background: #293846;
+  color: #fff;
+  border: 1px solid #8799a5;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+#settings-reset { cursor: pointer; margin-top: 5px }
+#geo-target { width: 100%; margin: 3px 0 6px; touch-action: manipulation; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default }
+#geo-submit { margin-bottom: 5px }
+#walk-settings :focus-visible, #geo-target:focus-visible { outline: 2px solid #caf5ff; outline-offset: 2px }
+#map-source { position: absolute; z-index: 1; bottom: calc(max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)) + 6px); right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 8px); background: #192329ed; padding: 3px 6px; color: #edf6fb; font-size: 11px }
+#map-source a { color: inherit }

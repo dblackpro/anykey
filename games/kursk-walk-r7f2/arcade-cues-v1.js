@@ -40,9 +40,10 @@ export function mountArcadeCues(root, foley, canPlay) {
   let animations = [];
   let delayed;
   let played = 0;
+  let announcement;
 
   function playCue(index) {
-    if (!foley.play(`arcade_${index}`)) delayed = {index, time: performance.now()};
+    if (!foley.play(`arcade_${index}`, {channel: index === 5 ? 'interface' : 'action'})) delayed = {index, time: performance.now()};
     else {
       delayed = undefined;
       played++;
@@ -59,7 +60,12 @@ export function mountArcadeCues(root, foley, canPlay) {
     infinity.hidden = index < 2;
     hud.dataset.item = String(index);
     root.removeAttribute('data-arcade-frame');
-    if (audible) playCue(5);
+    if (audible) {
+      playCue(5);
+      clearTimeout(announcement);
+      hud.hidden = false;
+      announcement = setTimeout(hideAnnouncement, 1250);
+    }
   }
 
   function play(index, x, y) {
@@ -92,11 +98,18 @@ export function mountArcadeCues(root, foley, canPlay) {
   function flush() {
     const cue = delayed;
     delayed = undefined;
-    if (cue && canPlay() && performance.now() - cue.time < 235 && foley.play(`arcade_${cue.index}`)) played++;
+    if (cue && canPlay() && performance.now() - cue.time < 235 &&
+        foley.play(`arcade_${cue.index}`, {channel: cue.index === 5 ? 'interface' : 'action'})) played++;
+  }
+
+  function hideAnnouncement() {
+    clearTimeout(announcement);
+    hud.hidden = true;
   }
 
   function clear() {
     clearEffects();
+    hideAnnouncement();
     delayed = undefined;
     root.removeAttribute('data-arcade-frame');
   }
