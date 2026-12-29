@@ -6,7 +6,7 @@
   <title>Hasky Racing — альфа</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="./hasky-web.css">
+  <link rel="stylesheet" href="./hasky-web.css?v=ride2">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://st.max.ru/js/max-web-app.js"></script>
   
@@ -15,30 +15,54 @@
   <main id="surface" class="anykey-surface">
     <canvas id="canvas" aria-label="Hasky Racing" tabindex="-1"></canvas>
     <div id="controller" class="anykey-controller" hidden></div>
+    <header id="ride-hud" hidden>
+      <img class="hud-brand" src="./brand.svg" alt="Hasky Racing Team">
+      <div id="views" role="group" aria-label="Ракурс камеры">
+        <button type="button" data-view="0" aria-pressed="false">Из шлема</button>
+        <button type="button" data-view="1" aria-pressed="false">Сзади</button>
+        <button type="button" data-view="2" aria-pressed="true">Под углом</button>
+      </div>
+      <div class="ride-links">
+        <button id="open-tracks" type="button">Трассы</button>
+        <button id="open-results" type="button">Заезды</button>
+      </div>
+    </header>
     <section id="loading" class="cover" aria-live="polite">
-      <div>
-        <p id="load-text">Загрузка</p>
-        <progress id="progress" max="100"></progress>
-        <button id="enter" type="button" hidden>Играть</button>
+      <img class="loading-brand" src="./brand.svg" alt="Hasky Racing Team">
+      <p class="slogan">Там, где кончаются дороги — начинаются хаски.</p>
+      <div class="load-meter">
+        <progress id="progress" aria-label="Загрузка игры" value="0" max="100"></progress>
+        <p id="load-text">Загрузка · осталось 100%</p>
+        <button id="reload" type="button" hidden>Повторить</button>
       </div>
     </section>
     <section id="pause" class="cover" hidden>
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pause-title">
         <h1 id="pause-title">Пауза</h1>
         <div class="actions">
-          <button id="starter" type="button">Завести двигатель</button>
           <button id="resume" type="button">Продолжить</button>
-          <button id="camera" type="button">Камера</button>
-          <button id="retry" type="button" hidden>Начать заново</button>
         </div>
         <div class="settings">
           <label>Режим<select id="mode"><option value="0">Видеогейм</option><option value="1">Реалити</option></select></label>
-          <label>Локация<select id="location"></select></label>
         </div>
         <label class="volume">Звук <input id="volume" type="checkbox" checked></label>
         <details><summary>Настройки физики</summary><div id="physics-settings" class="settings"></div></details>
-        <details id="records"><summary>Результаты и рекорд</summary><div id="record-list"></div></details>
-        <details><summary>Лицензии</summary><p>Модель и звуковые эффекты предоставлены для HaskyMoto. AnyKey Virtual Controller 1.1.0. Godot Engine и Jolt Physics распространяются по лицензии MIT.</p><a href="./engine-licenses.txt" target="_blank" rel="noopener">Тексты лицензий движка</a></details>
+        <details><summary>Лицензии</summary><p>Модель и звуковые эффекты предоставлены для HaskyMoto. Хвойное дерево Quaternius © CC0. AnyKey Virtual Controller 1.1.0.</p><a href="./engine-licenses.txt" target="_blank" rel="noopener">Лицензии движка</a> · <a href="./caveat-OFL.txt" target="_blank" rel="noopener">Лицензия шрифта</a></details>
+      </div>
+    </section>
+    <section id="tracks" class="cover" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tracks-title">
+        <h1 id="tracks-title">Трассы</h1>
+        <div id="track-list"></div>
+        <button id="close-tracks" type="button">Закрыть</button>
+      </div>
+    </section>
+    <section id="results" class="cover" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="results-title">
+        <h1 id="results-title">Заезды</h1>
+        <div id="record-list"></div>
+        <button id="close-results" type="button">Закрыть</button>
+        <button id="retry" type="button" hidden>Начать заново</button>
       </div>
     </section>
     <section id="orientation" class="cover" hidden>
@@ -49,8 +73,8 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script>window.HaskyGodotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2862164,"index.wasm":37686550},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};</script>
-  <script type="module" src="./hasky-web.js"></script>
+  <script>window.HaskyGodotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","mainPack":"ride-2.pck","experimentalVK":false,"fileSizes":{"ride-2.pck":2938884,"index.wasm":37686550},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};</script>
+  <script type="module" src="./hasky-web.js?v=ride2"></script>
 </body>
 </html>
 

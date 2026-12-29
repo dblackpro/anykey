@@ -4,42 +4,46 @@ const byId = id => document.getElementById(id);
 const surface = byId('surface');
 const canvas = byId('canvas');
 const pad = byId('controller');
-const pause = byId('pause');
-const orientation = byId('orientation');
+const hud = byId('ride-hud');
 const loading = byId('loading');
-const enter = byId('enter');
+const orientation = byId('orientation');
+const panels = ['pause', 'tracks', 'results'];
+const views = [...byId('views').querySelectorAll('[data-view]')];
+const physicsFields = new Map();
 const keys = new Set();
 const sent = new Set();
-const physicsFields = new Map();
+const pointers = new Map();
+let protectedZones = [];
 const routes = {
-  up: 'enduro_throttle', down: 'enduro_brake',
-  'up-left': 'enduro_throttle', 'up-right': 'enduro_throttle',
-  'down-left': 'enduro_brake', 'down-right': 'enduro_brake',
+  up: 'enduro_throttle', 'up-left': 'enduro_throttle', 'up-right': 'enduro_throttle',
+  down: 'enduro_brake', 'down-left': 'enduro_brake', 'down-right': 'enduro_brake',
   C: 'enduro_left', B: 'enduro_right', D: 'enduro_lean_forward', A: 'enduro_lean_back',
 };
 let dispatch;
 let state;
-let paused = false;
+let panel = null;
 let blocked = false;
-let booting = false;
+let resumeAfterFirstRotation = false;
 let finishTimer;
-let activeLocations = '';
+let displayRequested = false;
 const engine = new Engine({ ...window.HaskyGodotConfig, canvas, canvasResizePolicy: 0, focusCanvas: false });
 
-function resize() {
+new ResizeObserver(() => {
   const {clientWidth: width, clientHeight: height} = surface;
-  const scale = Math.min(window.devicePixelRatio || 1, 1.35, 1366 / width, 800 / height);
-  if (!width || !height || !Number.isFinite(scale)) return;
+  if (!width || !height) return;
+  const scale = Math.min(window.devicePixelRatio || 1, 1.2, 1366 / width, 800 / height);
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
+  hostInsets();
+}).observe(surface);
+
+function playable() {
+  return dispatch && !panel && !blocked && !document.hidden && !state?.crashed;
 }
-new ResizeObserver(resize).observe(surface);
-resize();
 
 function sync() {
   if (!dispatch) return;
-  const next = new Set(!paused && !blocked && !document.hidden && !state?.crashed
-    ? [...keys].map(key => routes[key]).filter(Boolean) : []);
+  const next = new Set(playable() ? [...keys].map(key => routes[key]).filter(Boolean) : []);
   for (const action of sent) if (!next.has(action)) dispatch('input', action, false);
   for (const action of next) if (!sent.has(action)) dispatch('input', action, true);
   sent.clear();
@@ -49,13 +53,13 @@ function sync() {
 const controller = mountAnyKeyController(pad, {
   labels: {up: 'Газ', down: 'Тормоз', left: 'Без действия', right: 'Без действия',
     'up-left': 'Газ', 'up-right': 'Газ', 'down-left': 'Тормоз', 'down-right': 'Тормоз',
-    C: 'Поворот влево', B: 'Поворот вправо', D: 'Наклон вперёд', A: 'Наклон назад'},
+    C: 'Поворот влево', B: 'Поворот вправо', D: 'Наклон вперёд', A: 'Наклон назад. С тормозом — задний ход'},
   onInput(key, held) {
     if (held) keys.add(key);
     else keys.delete(key);
     sync();
   },
-  onPause() { showPause(); },
+  onPause() { showPanel('pause'); },
 });
 pad.querySelector('.anykey-pause button').textContent = 'Пауза';
 
@@ -63,24 +67,32 @@ function clear() {
   controller.clear();
   keys.clear();
   sent.clear();
+  for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  pointers.clear();
   dispatch?.('clear');
 }
 
-function showPause() {
+function refreshVisibility() {
+  const hidden = blocked || Boolean(panel) || Boolean(state?.crashed) || !dispatch;
+  pad.hidden = hidden;
+  hud.hidden = hidden;
+  for (const name of panels) byId(name).hidden = name !== panel;
+}
+
+function showPanel(name) {
+  if (state?.crashed) name = 'results';
   clear();
-  paused = true;
-  pause.hidden = false;
-  pad.hidden = true;
+  panel = name;
+  refreshVisibility();
   dispatch?.('pause');
 }
 
 function resume(command = 'resume') {
   if (blocked || document.hidden || !dispatch) return;
   clear();
-  pause.hidden = true;
-  paused = false;
-  pad.hidden = false;
+  panel = null;
   dispatch(command);
+  refreshVisibility();
   dispatch('mute', !byId('volume').checked);
 }
 
@@ -89,39 +101,35 @@ function update(data) {
   state = JSON.parse(data);
   if (state.crashed && !prior?.crashed) {
     clear();
-    pad.hidden = true;
+    refreshVisibility();
     clearTimeout(finishTimer);
     finishTimer = setTimeout(() => {
-      if (state.crashed) showPause();
+      if (state.crashed) showPanel('results');
     }, 1200);
   }
-  byId('pause-title').textContent = state.crashed ? 'Заезд окончен' : 'Пауза';
-  byId('starter').hidden = state.crashed || state.running || state.starting;
-  byId('resume').hidden = state.crashed;
+  for (const button of views) button.setAttribute('aria-pressed', String(Number(button.dataset.view) === state.camera));
   byId('retry').hidden = !state.crashed;
-  byId('camera').disabled = state.crashed;
-  byId('camera').textContent = state.first_person ? 'Камера снаружи' : 'Камера из шлема';
+  byId('close-results').hidden = state.crashed;
+  byId('results-title').textContent = state.crashed ? 'Заезд окончен' : 'Заезды';
   byId('mode').value = String(state.mode);
-  const locations = state.locations.join('\n');
-  if (activeLocations !== locations) {
-    activeLocations = locations;
-    byId('location').replaceChildren(...state.locations.map((name, i) => new Option(name, String(i))));
+  if (!prior || prior.location !== state.location) {
+    for (const button of byId('track-list').children) {
+      button.setAttribute('aria-pressed', String(Number(button.value) === state.location));
+    }
   }
-  byId('location').value = String(state.location);
-  if (paused || !prior) {
+  if (panel === 'pause' || !prior) {
     for (const [key, {input, output, unit}] of physicsFields) {
       input.value = state.settings[key];
       output.value = `${input.value} ${unit}`;
     }
   }
-  const list = byId('record-list');
-  if (!byId('records').open && prior && prior.records.length === state.records.length) return;
-  const messages = ['Рекорд: ' + state.best + ' оч.'];
+  if (prior && prior.records[0]?.number === state.records[0]?.number) return;
+  const messages = ['Рекорд · ' + state.best + ' оч.'];
   for (const run of state.records) {
     const speed = Number.isFinite(run.top_kmh) ? Math.round(run.top_kmh) + ' км/ч' : '— км/ч';
     messages.push('Заезд ' + run.number + ' · ' + run.distance.toFixed(1) + ' м · ' + speed + ' · ' + run.score + ' оч.');
   }
-  list.replaceChildren(...messages.map(text => Object.assign(document.createElement('p'), {textContent: text})));
+  byId('record-list').replaceChildren(...messages.map(text => Object.assign(document.createElement('p'), {textContent: text})));
 }
 
 window.HaskyWeb = {
@@ -137,21 +145,37 @@ window.HaskyWeb = {
       byId('physics-settings').append(label);
       physicsFields.set(key, {input, output, unit});
     }
+    const locations = JSON.parse(data).locations;
+    byId('track-list').replaceChildren(...locations.map((name, i) => {
+      const button = Object.assign(document.createElement('button'), {type: 'button', textContent: name, value: i});
+      button.onclick = () => {
+        if (state.location !== i) dispatch('location', i);
+        resume();
+      };
+      return button;
+    }));
     update(data);
     loading.hidden = true;
-    showPause();
+    hostInsets();
+    resumeAfterFirstRotation = blocked || document.hidden;
+    refreshVisibility();
+    if (resumeAfterFirstRotation) dispatch('pause');
   },
   publish: update,
 };
 
 const telegram = window.Telegram?.WebApp;
 const max = window.WebApp;
-const telegramHost = !!(telegram?.platform && telegram.platform !== 'unknown');
-const miniApp = telegramHost ? telegram : (max?.initData ? max : null);
+const miniApp = telegram?.platform && telegram.platform !== 'unknown' ? telegram : (max?.initData ? max : null);
 function hostInsets() {
+  const values = {};
   for (const side of ['top', 'right', 'bottom', 'left']) {
     const px = Math.max(Number(miniApp?.safeAreaInset?.[side]) || 0, Number(miniApp?.contentSafeAreaInset?.[side]) || 0);
+    values[side] = px;
     surface.style.setProperty('--anykey-inset-' + side, px + 'px');
+  }
+  if (surface.clientHeight && surface.clientWidth) {
+    dispatch?.('hud_insets', values.top / surface.clientHeight, values.right / surface.clientWidth);
   }
 }
 function hostFullscreen() {
@@ -160,11 +184,20 @@ function hostFullscreen() {
   try { miniApp.requestFullscreen()?.catch?.(() => {}); return true; }
   catch { return false; }
 }
+function resumeInitialDisplay() {
+  if (!resumeAfterFirstRotation || blocked || document.hidden) return;
+  resumeAfterFirstRotation = false;
+  resume();
+}
 const gameSurface = setupAnyKeySurface(surface, {
   onBlocked(value) {
     blocked = value;
     orientation.hidden = !value;
-    if (value && dispatch) showPause();
+    if (value && dispatch && !resumeAfterFirstRotation) showPanel(panel || 'pause');
+    else {
+      refreshVisibility();
+      resumeInitialDisplay();
+    }
   },
   requestHostFullscreen: hostFullscreen,
 });
@@ -180,43 +213,101 @@ if (miniApp) {
   } catch { /* Browser and landscape fallbacks remain available. */ }
 }
 
-enter.hidden = false;
-byId('load-text').hidden = true;
-byId('progress').hidden = true;
-enter.addEventListener('click', () => {
-  if (booting || blocked) return;
-  booting = true;
-  enter.hidden = true;
-  byId('load-text').hidden = false;
-  byId('progress').hidden = false;
-  gameSurface.requestDisplay();
-  engine.startGame({onProgress(current, total) {
-    if (total > 0) {
-      const percent = Math.min(100, Math.floor(current * 100 / total));
-      byId('progress').value = percent;
-      byId('load-text').textContent = 'Загрузка · ' + percent + '%';
-    }
-  }}).catch(() => {
-    byId('load-text').textContent = 'Не удалось загрузить игру. Обновите страницу для повторного запуска.';
-    byId('progress').hidden = true;
-  });
+engine.startGame({onProgress(current, total) {
+  if (total <= 0) return;
+  const percent = Math.min(100, Math.floor(current * 100 / total));
+  byId('progress').value = percent;
+  byId('load-text').textContent = 'Загрузка · осталось ' + (100 - percent) + '%';
+}}).catch(() => {
+  byId('load-text').textContent = 'Не удалось загрузить игру.';
+  byId('progress').hidden = true;
+  byId('reload').hidden = false;
 });
 
+function updateProtectedZones() {
+  const buttons = [...pad.querySelectorAll('[data-anykey]')];
+  const groups = [buttons.filter(button => !button.classList.contains('anykey-round')),
+    buttons.filter(button => button.classList.contains('anykey-round')),
+    [pad.querySelector('.anykey-pause button')]];
+  protectedZones = groups.map(group => {
+    const zones = group.map(button => button.getBoundingClientRect());
+    const margin = 19;
+    return {left: Math.min(...zones.map(rect => rect.left)) - margin,
+      right: Math.max(...zones.map(rect => rect.right)) + margin,
+      top: Math.min(...zones.map(rect => rect.top)) - margin,
+      bottom: Math.max(...zones.map(rect => rect.bottom)) + margin};
+  });
+}
+
+function insideController(x, y) {
+  return protectedZones.some(zone => x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom);
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (!playable() || event.button !== 0 || pointers.size >= 2) return;
+  updateProtectedZones();
+  if (insideController(event.clientX, event.clientY)) return;
+  pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  const previous = pointers.get(event.pointerId);
+  if (!previous || !playable()) return;
+  const next = {x: event.clientX, y: event.clientY};
+  pointers.set(event.pointerId, next);
+  const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+  if ([previous, next, other].some(point => point && insideController(point.x, point.y))) return;
+  const dx = next.x - previous.x;
+  const dy = next.y - previous.y;
+  if (!other) {
+    dispatch('camera_motion', dx, dy, 1);
+    return;
+  }
+  const oldDistance = Math.hypot(previous.x - other.x, previous.y - other.y);
+  const newDistance = Math.hypot(next.x - other.x, next.y - other.y);
+  if (oldDistance > 16 && newDistance > 16) dispatch('camera_motion', dx * 0.26, dy * 0.26, newDistance / oldDistance);
+});
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(event, e => pointers.delete(e.pointerId));
+}
+canvas.addEventListener('wheel', event => {
+  updateProtectedZones();
+  if (!playable() || insideController(event.clientX, event.clientY)) return;
+  event.preventDefault();
+  dispatch('camera_motion', 0, 0, Math.exp(-event.deltaY * 0.0017));
+}, {passive: false});
+
+function activateBrowser(event) {
+  if (!dispatch || !event.isTrusted) return;
+  // Godot listens for activation on its canvas. The controls are HTML siblings.
+  canvas.dispatchEvent(new MouseEvent('mousedown', {button: 0}));
+  canvas.dispatchEvent(new MouseEvent('mouseup', {button: 0}));
+  if (!displayRequested && event.type === 'pointerup' && event.pointerType === 'touch' && !blocked) {
+    displayRequested = true;
+    gameSurface.requestDisplay();
+  }
+}
+surface.addEventListener('pointerup', activateBrowser, true);
+surface.addEventListener('touchend', activateBrowser, {capture: true, passive: true});
+surface.addEventListener('keyup', activateBrowser, true);
+
+byId('reload').onclick = () => location.reload();
 byId('resume').onclick = () => resume();
-byId('starter').onclick = () => resume('starter');
-byId('retry').onclick = () => resume('reset_start');
-byId('camera').onclick = () => dispatch?.('camera');
-byId('location').onchange = e => dispatch?.('location', Number(e.target.value));
+byId('open-tracks').onclick = () => showPanel('tracks');
+byId('open-results').onclick = () => showPanel('results');
+byId('close-tracks').onclick = byId('close-results').onclick = () => resume();
+byId('retry').onclick = () => resume('reset');
 byId('mode').onchange = e => dispatch?.('mode', Number(e.target.value));
 byId('volume').onchange = e => dispatch?.('mute', !e.target.checked);
-byId('records').ontoggle = () => { if (state) update(JSON.stringify(state)); };
+for (const button of views) button.onclick = () => dispatch?.('camera', Number(button.dataset.view));
 
-window.addEventListener('blur', () => { if (dispatch) showPause(); });
+window.addEventListener('blur', () => { if (dispatch && !panel) showPanel('pause'); });
 window.addEventListener('focus', clear);
-window.addEventListener('pagehide', () => { if (dispatch) showPause(); });
+window.addEventListener('pagehide', () => { if (dispatch && !panel) showPanel('pause'); });
 window.addEventListener('pageshow', clear);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && dispatch) showPause();
+  if (document.hidden && dispatch && !panel) showPanel('pause');
   else clear();
+  resumeInitialDisplay();
 });
 surface.addEventListener('touchcancel', clear, {passive: true});
