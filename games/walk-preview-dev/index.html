@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#192329">
+  <title>Зимняя прогулка · синтетический стенд</title>
+  <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none }
+    body { margin: 0; background: #192329; color: #e7eeee; font: 16px system-ui, sans-serif }
+    main { position: fixed; inset: 0; overflow: hidden; background: #192329 }
+    #canvas { display: block; width: 100%; height: 100%; outline: none }
+    #status, #rotate {
+      position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
+      text-align: center; padding: 20px; background: #192329;
+    }
+    #rotate { z-index: 3 }
+    #rotate-icon { color: #fff; margin-inline: auto }
+    #rotate strong, #status strong { font-size: 1.3rem }
+    #status p { margin: 0 }
+    #map-trigger {
+      position: absolute; z-index: 1; width: clamp(88px, 23vmin, 152px);
+      top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 12px);
+      right: calc(max(env(safe-area-inset-right), var(--anykey-inset-right, 0px)) + 3.5%);
+      border: 0; padding: 0; background: transparent; border-radius: 50%; cursor: pointer;
+    }
+    #map-trigger:focus-visible { outline: 2px solid #caf5ff; outline-offset: 3px }
+    #minimap { width: 100%; height: auto; display: block; pointer-events: none }
+    #walk-notice {
+      position: absolute; z-index: 1; pointer-events: none; margin: 0;
+      bottom: calc(max(env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px)) + 18%);
+      left: 50%; transform: translateX(-50%); width: max-content; max-width: 46%;
+      border-radius: 6px; background: #192329de; padding: 5px 9px;
+      text-align: center; font-size: clamp(11px, 2.8vmin, 15px);
+    }
+    #retry-tiles { pointer-events: auto; margin-left: 8px; font: inherit }
+    #pause-screen, #visit-screen {
+      position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+      background: #151d25a8;
+      padding: max(12px, env(safe-area-inset-top), var(--anykey-inset-top, 0px))
+               max(12px, env(safe-area-inset-right), var(--anykey-inset-right, 0px))
+               max(12px, env(safe-area-inset-bottom), var(--anykey-inset-bottom, 0px))
+               max(12px, env(safe-area-inset-left), var(--anykey-inset-left, 0px));
+    }
+    .pause-panel {
+      width: min(100%, 520px); max-height: 100%; overflow: auto; overscroll-behavior: contain;
+      touch-action: pan-y; background: #192329; border: 1px solid #aeb9c4;
+      border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.45;
+    }
+    .pause-panel h1 { font-size: 20px; margin: 0 0 10px }
+    .visit-panel { width: min(100%, 365px) }
+    .visit-panel fieldset { display: grid; gap: 4px; padding: 0; border: 0; margin: 0 0 12px }
+    .visit-panel fieldset label { display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer }
+    .visit-panel legend { margin-bottom: 5px }
+    .visit-panel p { margin: 8px 0 }
+    .visit-panel p:empty { display: none }
+    .pause-panel button, .pause-panel summary { cursor: pointer; font: inherit }
+    .pause-panel button, .pause-panel select { border: 1px solid #d5e0e9; border-radius: 5px; background: #293846; color: white; padding: 6px 12px; font: inherit }
+    .pause-panel label { display: inline-block; margin: 8px 0 0 8px }
+    .pause-panel details { margin-top: 12px }
+    .pause-panel a { color: #d3ecff }
+  </style>
+</head>
+<body>
+  <main id="walk" class="anykey-surface">
+    <canvas id="canvas" tabindex="0" aria-label="Зимняя прогулка по вымышленному миру" hidden></canvas>
+    <button id="map-trigger" type="button" aria-label="Быстрый переход через мини-карту" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
+    <div id="walk-notice" hidden><span id="notice-line" role="status"></span><button id="retry-tiles" type="button" hidden>Повторить</button></div>
+    <div id="status" role="status" aria-live="polite" hidden>
+      <p><strong id="status-text">Загрузка</strong></p>
+    </div>
+    <div id="rotate" aria-live="polite">
+      <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
+      <strong>Поверните экран налево</strong>
+    </div>
+    <div id="controls" class="anykey-controller" role="group" aria-label="Управление прогулкой" hidden></div>
+    <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
+      <form class="pause-panel visit-panel" id="visit-form">
+        <h1 id="visit-title">Быстрый переход</h1>
+        <fieldset id="visit-destinations">
+          <legend>Точка синтетической сцены</legend>
+          <label><input type="radio" name="visit-target" value="trailhead" checked>Стартовая тропа</label>
+          <label><input type="radio" name="visit-target" value="ridge">Снежный гребень</label>
+          <label><input type="radio" name="visit-target" value="clearing">Лесная опушка</label>
+        </fieldset>
+        <p id="visit-status" role="status" aria-live="polite"></p>
+        <button id="visit-submit" type="submit">Перейти</button>
+        <button id="visit-cancel" type="button">Отмена</button>
+      </form>
+    </section>
+    <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="pause-panel">
+        <h1 id="pause-title">Пауза</h1>
+        <button id="resume" type="button">Продолжить</button>
+        <label>Графика <select id="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
+        <details id="licenses">
+          <summary>Лицензии</summary>
+          <p>Вымышленный мир, рельеф, тропы, растительность и погодное оформление · CHANCE-FPS.</p>
+          <p>Шаги и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
+          <p>Движок · <a href="https://godotengine.org/license/" target="_blank" rel="noopener noreferrer">Godot Engine, MIT</a>. <a href="https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt" target="_blank" rel="noopener noreferrer">Лицензии сторонних компонентов Godot</a>. Контроллер · AnyKey.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <script src="index.js"></script>
+  <script type="module" src="dev-walk-v1.js"></script>
+</body>
+</html>
