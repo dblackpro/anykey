@@ -33,6 +33,7 @@ export function mountEpisode({changeMode, releaseInput, restorePlayFocus, refres
   });
 
   return {
+    get mode() { return state.mode; },
     get locked() { return presented || result; },
     get active() { return state.mode !== 'off'; },
     get indoors() { return state.mode === 'module'; },

@@ -1,14 +1,15 @@
 import {mountAnyKeyController, setupAnyKeySurface} from './anykey-controller-v1.1.0.js';
-import {createFoley} from './foley/foley-v2.js?v=city-12-audio-1';
+import {createFoley} from './foley/foley-v2.js?v=episode-5';
 import {mountMinimap} from './city-map-v3.js?v=relief-1';
-import {attachWalkSettings} from './walk-settings-v2.js?v=episode-4';
+import {attachWalkSettings} from './walk-settings-v2.js?v=episode-5';
 import {cityPoint, fetchOsmArea, projectArea} from './osm-area-v1.js?v=relief-1';
 import {readCoordinatePair} from './coordinates-v1.js?v=episode-4';
 import {fetchRelief, reliefTexture, ReliefUnavailable} from './area-relief-v1.js';
 import {items, mountArcadeCues, prepareArcadeCues} from './arcade-cues-v2.js?v=episode-4';
 import {registerAstraSteps, stepEvent, warmAstraSteps} from './footsteps-v1.js';
 import {createWindAmbience} from './wind-ambience-v1.js?v=city-12-audio-1';
-import {mountEpisode} from './episode/episode.js?v=episode-4';
+import {mountEpisode} from './episode/episode.js?v=episode-5';
+import {createEpisodeAudio} from './episode/audio.js?v=episode-5';
 
 const root = document.getElementById('walk');
 const canvas = document.getElementById('canvas');
@@ -128,11 +129,13 @@ const episode = mountEpisode({changeMode(mode) {
   episodeCommand = mode;
   canvas.focus({preventScroll:true});
 }, releaseInput:clearInput, restorePlayFocus:() => canvas.focus({preventScroll:true}), refresh:syncDisplay});
+const episodeAudio = createEpisodeAudio(snow);
 
 winter.subscribe(settings => {
   snow.setVolumes({master: settings.volumeMaster / 100, steps: settings.volumeSteps / 100,
     action: settings.volumeAction / 100, breath: settings.volumeBreath / 100,
-    weather: settings.volumeWeather / 100, interface: settings.volumeInterface / 100});
+    weather: settings.volumeWeather / 100, interface: settings.volumeInterface / 100,
+    music: settings.volumeMusic / 100});
   if (astraReady && settings.volumeSteps > 0 && settings.volumeMaster > 0) void warmAstraSteps(snow);
   syncWind();
 });
@@ -142,6 +145,12 @@ function syncWind() {
   const audible = ready && !paused && !blocked && !visitOpen && !profileVisible && !episode.locked && !episode.indoors && !document.hidden &&
     settings.wind && settings.volumeWeather > 0 && settings.volumeMaster > 0;
   windAmbience.update(audible ? windMode : undefined, windIntensity);
+  syncEpisodeAudio();
+}
+
+function syncEpisodeAudio(forcePause = false) {
+  episodeAudio.update({mode: episode.mode, chooser: episode.locked, profile: profileVisible,
+    settings: winter.settings, paused: forcePause || !ready || blocked || paused || visitOpen || document.hidden});
 }
 
 function mobileProfile() {
@@ -155,6 +164,7 @@ function unlockSnow() {
   if (activation && !activation.isActive) return;
   const unlocking = snow.unlock();
   windAmbience.unlock();
+  episodeAudio.unlock();
   unlocking.then(unlocked => {
     if (!unlocked) return;
     if (!arcadeAudioReady) {
@@ -320,7 +330,7 @@ function clearInput() {
   held.clear();
   physical.clear();
   inputAt = -Infinity;
-  snow.stopAll();
+  snow.stopAll('game');
 }
 
 function setPaused(value) {
@@ -467,7 +477,10 @@ for (const name of ['pointercancel', 'touchcancel', 'blur', 'focus', 'pageshow',
   if (name === 'focus') window.addEventListener(name, clearInput);
   else window.addEventListener(name, clearInput, {capture: true});
 }
-window.addEventListener('pagehide', () => windAmbience.update(undefined));
+window.addEventListener('pagehide', () => {
+  windAmbience.update(undefined);
+  syncEpisodeAudio(true);
+});
 window.addEventListener('pageshow', syncWind);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && visitOpen && !visitSettling) stopVisit();
@@ -629,14 +642,21 @@ window.chanceWalk = {
     episode.update(state);
   },
   episodeError(message) { episode.error(message); },
-  episodeEvent(kind) { root.dispatchEvent(new CustomEvent('chance:episode', {detail:{kind}})); },
+  episodeEvent(kind) {
+    episodeAudio.cue(kind);
+    root.dispatchEvent(new CustomEvent('chance:episode', {detail:{kind}}));
+  },
   profileState(open) {
     profileVisible = open;
     if (diagnostics) this.profileOpen = open;
     clearInput();
     syncDisplay();
   },
-  profileEvent(kind) { root.dispatchEvent(new CustomEvent('chance:profile', {detail:{kind}})); },
+  profileEvent(kind) {
+    episodeAudio.cue(kind === 'profile_open' || kind === 'profile_select' ? 'console' : kind);
+    root.dispatchEvent(new CustomEvent('chance:profile', {detail:{kind}}));
+  },
+  get episodeAudio() { return diagnostics ? episodeAudio.state : undefined; },
   cameraMode(thirdPerson) {
     cameraButton.setAttribute('aria-pressed', String(thirdPerson));
     cameraButton.textContent = thirdPerson ? 'Вид от первого лица' : 'Вид со спины';
@@ -748,7 +768,7 @@ function start() {
   const config = {
     canvas, args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8,
     ensureCrossOriginIsolationHeaders: true, executable: 'index', experimentalVK: false,
-    mainPack: 'city-walk-v12-episode-4.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12-episode-4.pck': 3347848},
+    mainPack: 'city-walk-v12-episode-5.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12-episode-5.pck': 3348104},
     focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4,
   };
   new Engine(config).startGame({onProgress(received, total) {

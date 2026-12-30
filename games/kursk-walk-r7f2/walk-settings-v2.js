@@ -4,7 +4,7 @@ const defaults = {
   decorSigns: true, decorShops: true, decorSpruce: true, decorShrub: true, decorMetal: true,
   decorWire: true, decorCross: true, decorSignals: true, decorCables: true, decorFences: true,
   decorDeciduous: true, decorAC: true, decorDish: true, decorAntenna: true,
-  volumeMaster: 100, volumeSteps: 100, volumeAction: 100, volumeBreath: 100, volumeWeather: 100, volumeInterface: 100,
+  music: true, volumeMusic: 28, volumeMaster: 100, volumeSteps: 100, volumeAction: 100, volumeBreath: 100, volumeWeather: 100, volumeInterface: 100,
 };
 
 export function attachWalkSettings(panel) {

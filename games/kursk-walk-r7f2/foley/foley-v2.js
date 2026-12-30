@@ -11,7 +11,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
   const buses = new Map();
   const last = new Map();
   const playedFiles = new Map();
-  const volume = {master: 1, steps: 1, action: 1, breath: 1, weather: 1, interface: 1};
+  const volume = {master: 1, steps: 1, action: 1, breath: 1, weather: 1, interface: 1, music: 1};
 
   function setVolumes(values) {
     for (const key of Object.keys(volume)) {
@@ -26,11 +26,13 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     if (!buses.has(channel)) {
       const bus = audio.createGain();
       bus.gain.value = volume[channel];
-      if (channel === 'weather') {
-        // Footstep transients must not change the gain of the continuous weather bus.
-        weatherOutput = audio.createGain();
-        weatherOutput.gain.value = 0.74 * volume.master;
-        weatherOutput.connect(audio.destination);
+      if (channel === 'weather' || channel === 'music') {
+        // Continuous tracks stay outside the transient limiter.
+        if (!weatherOutput) {
+          weatherOutput = audio.createGain();
+          weatherOutput.gain.value = 0.74 * volume.master;
+          weatherOutput.connect(audio.destination);
+        }
         bus.connect(weatherOutput);
       } else {
         bus.connect(output);
@@ -109,6 +111,18 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     return true;
   }
 
+  async function prepareSprite(response, mapping) {
+    if (!audio || disposed) throw new Error('Unlock Foley before preparing its sprite');
+    const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+    if (disposed) return;
+    for (const [event, regions] of Object.entries(mapping)) {
+      if (regions.some(([offset, duration]) => offset < 0 || duration <= 0 || offset + duration > buffer.duration + 0.001)) {
+        throw new Error('Audio sprite region is out of bounds');
+      }
+      cached.set(event, {buffers: regions.map(() => buffer), regions, bag: []});
+    }
+  }
+
   function registerStream(event, files) {
     if (!cached.has(event) && files.length) {
       cached.set(event, {files: [...files], bag: [], recent: [], ready: [], retryAt: 0});
@@ -168,7 +182,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     }
     const index = entry.bag.pop();
     last.set(event, index);
-    return {buffer: entry.buffers[index], file: null};
+    return {buffer: entry.buffers[index], file: null, region: entry.regions?.[index]};
   }
 
   function retire(voice, fade = 0) {
@@ -182,7 +196,7 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     voice.source.stop(at + fade);
   }
 
-  function play(event, {channel = 'steps', exclusive = false} = {}) {
+  function play(event, {channel = 'steps', exclusive = false, gain = 1, group = 'game'} = {}) {
     if (disposed || audio?.state !== 'running' || volume.master === 0 || !volume[channel]) return false;
     const clip = chooseClip(event, cached.get(event));
     if (!clip) return false;
@@ -195,18 +209,21 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     const footstep = event.startsWith('snow_');
     source.buffer = clip.buffer;
     source.playbackRate.value = footstep ? 0.98 + Math.random() * 0.04 : 1;
-    level.gain.value = footstep ? 0.90 + Math.random() * 0.13 : 1;
+    level.gain.value = gain * (footstep ? 0.90 + Math.random() * 0.13 : 1);
     source.connect(level).connect(channelBus(channel));
-    const voice = {source, level, channel};
+    const voice = {source, level, channel, group};
     source.onended = () => release(voice);
     active.push(voice);
-    source.start();
+    if (clip.region) source.start(0, ...clip.region);
+    else source.start();
     playedFiles.set(event, clip.file);
     return true;
   }
 
-  function stopAll() {
-    for (const voice of [...active]) retire(voice);
+  function stopAll(group) {
+    for (const voice of [...active]) {
+      if (!group || voice.group === group) retire(voice);
+    }
   }
 
   function dispose() {
@@ -218,6 +235,6 @@ export function createFoley({ root = new URL('./', import.meta.url), context, ma
     if (!context && audio?.state !== 'closed') audio?.close();
   }
 
-  return {unlock, prepare, registerCue, registerStream, warmStream, setVolumes, play, stopAll, dispose, attachMedia,
+  return {unlock, prepare, prepareSprite, registerCue, registerStream, warmStream, setVolumes, play, stopAll, dispose, attachMedia,
     get activeVoices() { return active.length; }, lastFile: event => playedFiles.get(event)};
 }

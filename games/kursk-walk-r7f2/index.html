@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#192329">
   <title>Game 2 — альфа</title>
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="walk-settings-v2.css?v=episode-4">
+  <link rel="stylesheet" href="walk-settings-v2.css?v=episode-5">
   <link rel="stylesheet" href="arcade-view-v1.css?v=announcement-1">
   <link rel="stylesheet" href="episode/episode.css?v=episode-4">
   <style>
@@ -149,6 +149,8 @@
       <details class="settings-group sound-settings">
         <summary>Звук</summary>
         <label class="setting-row"><span>Общая громкость</span><input type="range" name="volumeMaster" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
+        <label><input type="checkbox" name="music" checked> Музыка</label>
+        <label class="setting-row"><span>Громкость музыки</span><input type="range" name="volumeMusic" min="0" max="100" value="28"><output data-unit="%">28%</output></label>
         <label class="setting-row"><span>Шаги</span><input type="range" name="volumeSteps" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
         <label class="setting-row"><span>Игровые действия</span><input type="range" name="volumeAction" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
         <label class="setting-row"><span>Дыхание</span><input type="range" name="volumeBreath" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
@@ -180,6 +182,7 @@
           <p>Рельеф участков по координатам · © Mapterhorn. <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Исходные наборы высот и лицензии</a>. Используются обзорные тайлы с интерполяцией высот.</p>
           <p>Стилизованные модели предметов · <a href="https://quaternius.com/packs/ultimategun.html" target="_blank" rel="noopener noreferrer">Quaternius</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. Материалы, анимация и звуковые сигналы · CHANCE-FPS.</p>
           <p>Пилот и клипы движения · <a href="https://opengame.io/gcd" target="_blank" rel="noopener noreferrer">OpenGame Game Character Database</a>. Зимние руки и позы пальцев · <a href="https://drillimpact.itch.io/psx-first-person-arms-free" target="_blank" rel="noopener noreferrer">Drillimpact, CC0</a>.</p>
+          <p>Музыка и эффекты эпизода «После тишины» · оригинальные пакеты Astra для CHANCE-FPS.</p>
           <p>Шаги по льду и снегу · оригинальные звуки Astra из архивов владельца проекта. Остальное фоли шагов, отталкивания и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
           <p>Ветер · три оригинальные петли Astra из архива владельца проекта.</p>
           <p>Ель, лавочка и ограждение · Quaternius. Сухой куст · kernelCAD. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. Декоративные обломки · CHANCE-FPS.</p>
@@ -189,6 +192,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v12.js?v=city-12-episode-4"></script>
+  <script type="module" src="city-walk-v12.js?v=city-12-episode-5"></script>
 </body>
 </html>
