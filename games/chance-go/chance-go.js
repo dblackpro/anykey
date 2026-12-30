@@ -36,6 +36,7 @@ const stamina = document.querySelector('#stamina');
 const packFill = document.querySelector('#pack-fill');
 const fpsLimit = document.querySelector('#fps-limit');
 const touchControls = document.querySelector('#touch-controls');
+const touchControlsPreference = 'chance-go:touch-controls-v2';
 const selection = document.querySelector('#selected-item');
 const cameraTool = document.querySelector('#enduro-camera-tool');
 const cameraButton = document.querySelector('#enduro-camera');
@@ -52,6 +53,8 @@ const coarsePointer = matchMedia('(pointer:coarse)');
 const mobile = navigator.maxTouchPoints > 0 && coarsePointer.matches;
 fpsLimit.value = mobile ? '30' : '60';
 const held = new Set();
+const walkKeys = new Set();
+const walkBindings = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'KeyC', 'Space']);
 const taps = new Set();
 let phase = 'loading';
 let look = null;
@@ -73,7 +76,8 @@ try {
   cameraMotion.checked = localStorage.getItem('chance-go:camera-motion') !== 'false';
   const savedLimit = localStorage.getItem('chance-go:fps-limit');
   if (['30','45','60'].includes(savedLimit)) fpsLimit.value = savedLimit;
-  const savedTouch = localStorage.getItem('chance-go:touch-controls');
+  // The earlier setting could hide the controller as soon as the game opened on desktop.
+  const savedTouch = localStorage.getItem(touchControlsPreference);
   if (['auto','on','off'].includes(savedTouch)) touchControls.value = savedTouch;
 } catch { /* Optional storage. */ }
 
@@ -156,6 +160,7 @@ function releaseLook() {
 
 function clearInput() {
   rideKeys.clear();
+  walkKeys.clear();
   controller.clear();
   held.clear();
   taps.clear();
@@ -166,7 +171,7 @@ function clearInput() {
 
 function refresh() {
   const active = booted && !blocked && (phase === 'capsule' || phase === 'outside');
-  const touchPad = touchControls.value === 'on' || touchControls.value === 'auto' && navigator.maxTouchPoints > 0 && coarsePointer.matches;
+  const touchPad = touchControls.value !== 'off';
   game.dataset.touchControls = String(touchPad);
   if (!active || mapOpen) releaseLook();
   controls.hidden = blocked || mapOpen || (!active && phase !== 'inventory');
@@ -309,7 +314,9 @@ window.chanceGo = {
     const pressed = index => !!gamepad?.buttons[index]?.pressed;
     const edge = index => pressed(index) && !pad[index];
     const inventory = phase === 'inventory';
-    const movePad = inventory || mapOpen;
+    const walking = !riding && !mapOpen && (phase === 'outside' || phase === 'capsule');
+    const movePad = walking || inventory || mapOpen;
+    const key = (...codes) => walking && codes.some(code => walkKeys.has(code));
     const mapDirection = Number(pressed(13) || gamepad?.axes[1] > .45) - Number(pressed(12) || gamepad?.axes[1] < -.45);
     if (mapOpen && mapDirection && mapDirection !== pad.mapDirection) {
       const options = Array.from(mapScreen.querySelectorAll('input[type="radio"]:enabled'));
@@ -324,11 +331,11 @@ window.chanceGo = {
     const visit = !visitButton.disabled && (taps.has('visit') || mapOpen && edge(0));
     const input = {
       dx, dy,
-      forward: any('up', 'up-left', 'up-right') || movePad && (pressed(12) || gamepad?.axes[1] < -.45),
-      back: any('down', 'down-left', 'down-right') || movePad && (pressed(13) || gamepad?.axes[1] > .45),
-      left: any('left', 'up-left', 'down-left') || movePad && (pressed(14) || gamepad?.axes[0] < -.45),
-      right: any('right', 'up-right', 'down-right') || movePad && (pressed(15) || gamepad?.axes[0] > .45),
-      sprint: running, crouch: any('A'), jump: any('D'),
+      forward: key('KeyW') || any('up', 'up-left', 'up-right') || movePad && (pressed(12) || gamepad?.axes[1] < -.45),
+      back: key('KeyS') || any('down', 'down-left', 'down-right') || movePad && (pressed(13) || gamepad?.axes[1] > .45),
+      left: key('KeyA') || any('left', 'up-left', 'down-left') || movePad && (pressed(14) || gamepad?.axes[0] < -.45),
+      right: key('KeyD') || any('right', 'up-right', 'down-right') || movePad && (pressed(15) || gamepad?.axes[0] > .45),
+      sprint: running || key('ShiftLeft', 'ShiftRight'), crouch: any('A') || key('KeyC'), jump: any('D') || key('Space'),
       use: taps.has('B') || taps.has('ride-use') || inventory && edge(0) || !mapOpen && !inventory && (riding ? edge(2) : edge(1)),
       next: !inventory && !riding && (taps.has('C') || edge(2)),
       cancel: taps.has('A') || inventory && edge(1),
@@ -421,11 +428,10 @@ fpsLimit.addEventListener('change', () => {
   try { localStorage.setItem('chance-go:fps-limit', fpsLimit.value); } catch { /* Optional storage. */ }
 });
 touchControls.addEventListener('change', () => {
-  try { localStorage.setItem('chance-go:touch-controls', touchControls.value); } catch { /* Optional storage. */ }
+  try { localStorage.setItem(touchControlsPreference, touchControls.value); } catch { /* Optional storage. */ }
   clearInput();
   refresh();
 });
-coarsePointer.addEventListener('change', refresh);
 
 function primeGameAudio() {
   void foley.unlock().then(unlocked => {
@@ -482,17 +488,33 @@ window.addEventListener('keydown', event => {
   event.preventDefault();
   event.stopPropagation();
 }, {capture:true});
-game.addEventListener('keydown', event => {
-  if (blocked || !booted || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+window.addEventListener('keydown', event => {
+  if (blocked || !booted || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+  const live = (phase === 'outside' || phase === 'capsule') && !mapOpen;
+  const target = event.target;
+  const editing = target instanceof Element && target.closest('input, select, textarea, [contenteditable]');
+  if (live && !riding && !editing && walkBindings.has(event.code) &&
+      !(event.code === 'Space' && target instanceof Element && target.closest('button, a, summary'))) {
+    if (!event.repeat) walkKeys.add(event.code);
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+  if (event.repeat) return;
   if (event.code === 'Escape' && mapOpen) closeMap();
   else if (event.code === 'Escape' && phase === 'pause') taps.add('resume');
   else if (event.code === 'Escape' && phase === 'inventory') taps.add('inventory');
-  else if ((phase === 'outside' || phase === 'capsule') && !mapOpen && event.target === canvas) {
+  else if (live && !editing && (!riding || target === canvas)) {
     if (riding && event.code === 'KeyE') return;
     const action = {Tab:'inventory', KeyF:'B', KeyE:'C', Escape:'pause'}[event.code];
     if (!action) return;
     taps.add(action);
   } else return;
+  event.preventDefault();
+  event.stopPropagation();
+}, {capture:true});
+window.addEventListener('keyup', event => {
+  if (!walkKeys.delete(event.code)) return;
   event.preventDefault();
   event.stopPropagation();
 }, {capture:true});
