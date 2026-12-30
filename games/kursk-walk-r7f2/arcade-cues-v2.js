@@ -95,8 +95,12 @@ export function mountArcadeCues(root, foley, canPlay) {
     effects.dataset.cue = String(style);
     if (style >= 2) {
       animations.push(spark.animate([{opacity: .37, transform: 'scale(.68)'}, {opacity: 0, transform: 'scale(1.16)'}], {duration: 105, easing: 'ease-out'}));
+      animations.push(pieces[0].animate([
+        {opacity: .76, transform: 'translate(6px, 1px) rotate(18deg) scale(1.65,.85)'},
+        {opacity: 0, transform: 'translate(26px, 8px) rotate(74deg) scale(.8,.65)'},
+      ], {duration: 165, easing: 'ease-out'}));
     }
-    for (let i = 0; i < pieces.length; i++) {
+    for (let i = style >= 2 ? 1 : 0; i < pieces.length; i++) {
       const direction = 3.2 + i * .42;
       const radius = 9 + (i % 3) * 6;
       const dx = Math.cos(direction) * radius;

@@ -1,18 +1,20 @@
 import {mountAnyKeyController, setupAnyKeySurface} from './anykey-controller-v1.1.0.js';
 import {createFoley} from './foley/foley-v2.js?v=city-12-audio-1';
 import {mountMinimap} from './city-map-v3.js?v=relief-1';
-import {attachWalkSettings} from './walk-settings-v2.js?v=hands-1';
+import {attachWalkSettings} from './walk-settings-v2.js?v=episode-4';
 import {cityPoint, fetchOsmArea, projectArea} from './osm-area-v1.js?v=relief-1';
-import {readCoordinates, splitCoordinatePair} from './coordinates-v1.js';
+import {readCoordinatePair} from './coordinates-v1.js?v=episode-4';
 import {fetchRelief, reliefTexture, ReliefUnavailable} from './area-relief-v1.js';
-import {items, mountArcadeCues, prepareArcadeCues} from './arcade-cues-v2.js';
+import {items, mountArcadeCues, prepareArcadeCues} from './arcade-cues-v2.js?v=episode-4';
 import {registerAstraSteps, stepEvent, warmAstraSteps} from './footsteps-v1.js';
 import {createWindAmbience} from './wind-ambience-v1.js?v=city-12-audio-1';
+import {mountEpisode} from './episode/episode.js?v=episode-4';
 
 const root = document.getElementById('walk');
 const canvas = document.getElementById('canvas');
 const status = document.getElementById('status');
 const statusText = document.getElementById('status-text');
+const startupRetry = document.getElementById('startup-retry');
 const controls = document.getElementById('controls');
 const rotate = document.getElementById('rotate');
 const menu = document.getElementById('pause-screen');
@@ -26,15 +28,10 @@ const map = document.getElementById('minimap');
 const mapTrigger = document.getElementById('map-trigger');
 const visitScreen = document.getElementById('visit-screen');
 const visitForm = document.getElementById('visit-form');
-const visitDestinations = document.getElementById('visit-destinations');
 const visitStatus = document.getElementById('visit-status');
 const visitSubmit = document.getElementById('visit-submit');
 const visitCancel = document.getElementById('visit-cancel');
-const latitudeInput = document.getElementById('geo-latitude');
-const longitudeInput = document.getElementById('geo-longitude');
-const geoInputs = [latitudeInput, longitudeInput];
-const geoSubmit = document.getElementById('geo-submit');
-const geoSwap = document.getElementById('geo-swap');
+const coordinateInput = document.getElementById('geo-coordinates');
 const held = new Set();
 const physical = new Set();
 const movementKeys = {
@@ -72,11 +69,7 @@ let drag = null;
 let dx = 0;
 let dy = 0;
 let jump = false;
-const MAX_TAP_MS = 240;
-const DOUBLE_TAP_MS = 380;
-let crouchPress = null;
-let previousCrouchTap = null;
-let crouchLocked = false;
+const crouchSources = new Set();
 let arcadeItem = 0;
 let actionPress = false;
 const actionSources = new Set();
@@ -95,6 +88,8 @@ let incomingArea = null;
 let displayingArea = false;
 let started = false;
 let ready = false;
+let startupPercent = 0;
+let startupCanRetryTiles = false;
 let displayGesture = false;
 let host;
 let nativeRequested = false;
@@ -110,6 +105,29 @@ let stepContacts = 0;
 const recentSteps = [];
 let windMode = 'open';
 let windIntensity = 0.8;
+let episodeCommand = '';
+let episodeInteract = false;
+let profileRequested = false;
+let profileVisible = false;
+let cameraRequested = false;
+const cameraButton = document.getElementById('switch-camera');
+
+document.getElementById('open-profile').addEventListener('click', () => {
+  clearInput();
+  profileRequested = true;
+  canvas.focus({preventScroll:true});
+});
+cameraButton.addEventListener('click', () => {
+  clearInput();
+  cameraRequested = true;
+  canvas.focus({preventScroll:true});
+});
+
+const episode = mountEpisode({changeMode(mode) {
+  clearInput();
+  episodeCommand = mode;
+  canvas.focus({preventScroll:true});
+}, releaseInput:clearInput, restorePlayFocus:() => canvas.focus({preventScroll:true}), refresh:syncDisplay});
 
 winter.subscribe(settings => {
   snow.setVolumes({master: settings.volumeMaster / 100, steps: settings.volumeSteps / 100,
@@ -121,7 +139,7 @@ winter.subscribe(settings => {
 
 function syncWind() {
   const settings = winter.settings;
-  const audible = ready && !paused && !blocked && !visitOpen && !document.hidden &&
+  const audible = ready && !paused && !blocked && !visitOpen && !profileVisible && !episode.locked && !episode.indoors && !document.hidden &&
     settings.wind && settings.volumeWeather > 0 && settings.volumeMaster > 0;
   windAmbience.update(audible ? windMode : undefined, windIntensity);
 }
@@ -168,7 +186,7 @@ function unlockSnow() {
 }
 
 function arcadeEnabled() {
-  return ready && !blocked && !paused && !visitOpen && !document.hidden;
+  return ready && !blocked && !paused && !visitOpen && !episode.locked && !document.hidden;
 }
 
 function cycleArcade() {
@@ -252,50 +270,23 @@ function addSdk(src, connect) {
   document.head.append(sdk);
 }
 
-function pressCrouch(source, event) {
-  if (crouchPress) return;
-  crouchPress = {source, time: event.timeStamp, x: event.clientX, y: event.clientY, unlocking: crouchLocked};
-  if (crouchLocked) {
-    crouchLocked = false;
-    previousCrouchTap = null;
-  }
-}
-
-function releaseCrouch(source, event) {
-  if (crouchPress?.source !== source) return;
-  const press = crouchPress;
-  crouchPress = null;
-  const pointerTap = event?.type === 'pointerup' &&
-    Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 24;
-  const buttonTap = pointerTap || event?.type === 'keyup';
-  const time = event?.timeStamp;
-  if (!buttonTap || press.unlocking || time - press.time > MAX_TAP_MS) {
-    previousCrouchTap = null;
-    return;
-  }
-  if (previousCrouchTap?.source === source && time - previousCrouchTap.time <= DOUBLE_TAP_MS) {
-    crouchLocked = true;
-    previousCrouchTap = null;
-  } else previousCrouchTap = {source, time};
-}
-
 const controller = mountAnyKeyController(controls, {
   labels: {
     up: 'Вперёд', down: 'Назад', left: 'Шаг влево', right: 'Шаг вправо',
     'up-left': 'Вперёд и влево', 'up-right': 'Вперёд и вправо',
     'down-left': 'Назад и влево', 'down-right': 'Назад и вправо',
-    D: 'Треугольник — прыжок', A: 'Крестик — удерживайте для приседа, дважды нажмите для фиксации',
-    C: 'Квадрат — следующий предмет', B: 'Круг — жест пустыми руками или действие предмета',
+    D: 'Треугольник — прыжок', A: 'Крестик — удерживайте для приседа',
+    C: 'Квадрат — следующий предмет', B: 'Круг — аркадное действие, удерживайте для повтора у автомата',
   },
-  onInput(key, pressed, event) {
+  onInput(key, pressed) {
     if (key === 'B') {
       if (pressed) beginArcade('controller');
       else actionSources.delete('controller');
       return;
     }
     if (key === 'A') {
-      if (!pressed) releaseCrouch('controller', event);
-      else if (!blocked && !paused && !visitOpen && ready && !document.hidden) pressCrouch('controller', event);
+      if (!pressed) crouchSources.delete('controller');
+      else if (!blocked && !paused && !visitOpen && ready && !document.hidden) crouchSources.add('controller');
       return;
     }
     if (!pressed || blocked || paused || visitOpen || !ready || document.hidden) {
@@ -307,7 +298,10 @@ const controller = mountAnyKeyController(controls, {
   },
   onTap(key) {
     if (blocked || paused || visitOpen || !ready || document.hidden) return;
-    if (key === 'C') cycleArcade();
+    if (key === 'C') {
+      if (episode.active) episodeInteract = true;
+      else cycleArcade();
+    }
   },
   onPause: () => setPaused(true),
 });
@@ -315,11 +309,12 @@ const controller = mountAnyKeyController(controls, {
 function clearInput() {
   const oldDrag = drag;
   drag = null;
-  crouchPress = previousCrouchTap = null;
+  crouchSources.clear();
   if (oldDrag && canvas.hasPointerCapture(oldDrag.id)) canvas.releasePointerCapture(oldDrag.id);
   controller.clear();
   dx = dy = 0;
   jump = actionPress = false;
+  episodeInteract = false;
   actionSources.clear();
   arcade.clear();
   held.clear();
@@ -358,70 +353,47 @@ function stopVisit() {
 }
 
 mapTrigger.addEventListener('click', () => {
-  if (blocked || paused || !ready) return;
+  if (blocked || paused || !ready || episode.active) return;
   visitOpen = true;
   setVisitBusy(false);
   visitCancel.disabled = false;
   visitStatus.textContent = '';
+  coordinateInput.removeAttribute('aria-invalid');
   clearInput();
   syncDisplay();
-  visitDestinations.querySelector(':checked')?.focus({preventScroll: true});
+  coordinateInput.focus({preventScroll: true});
 });
 
-function fillCoordinatePair(text) {
-  const pair = splitCoordinatePair(text);
-  if (!pair) return false;
-  [latitudeInput.value, longitudeInput.value] = pair;
-  visitStatus.textContent = '';
-  return true;
-}
-
-for (const input of geoInputs) {
-  input.addEventListener('paste', event => {
-    if (fillCoordinatePair(event.clipboardData?.getData('text/plain') ?? '')) event.preventDefault();
-  });
-  input.addEventListener('input', () => {
-    fillCoordinatePair(input.value);
-    visitStatus.textContent = '';
-  });
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing) {
-      event.preventDefault();
-      visitForm.requestSubmit(geoSubmit);
-    }
-  });
-}
-geoSwap.addEventListener('click', () => {
-  [latitudeInput.value, longitudeInput.value] = [longitudeInput.value, latitudeInput.value];
+coordinateInput.addEventListener('input', () => {
+  coordinateInput.removeAttribute('aria-invalid');
   visitStatus.textContent = '';
 });
 
 visitForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!visitOpen || visitSubmit.disabled) return;
-  if (event.submitter === geoSubmit || (!event.submitter && geoInputs.includes(document.activeElement))) {
-    const coordinates = readCoordinates(latitudeInput.value, longitudeInput.value);
-    if (coordinates.invalid) {
-      const invalidLatitude = coordinates.invalid === 'latitude';
-      visitStatus.textContent = invalidLatitude ? 'Введите широту от −90 до 90. Дробная часть через точку.' : 'Введите долготу от −180 до 180. Дробная часть через точку.';
-      (invalidLatitude ? latitudeInput : longitudeInput).focus({preventScroll: true});
-      return;
-    }
-    geographicSelection = coordinates;
-    geographicPoint = cityPoint(coordinates, geographicCoverage);
-    waitForVisit(geographicPoint ? 'Проверяем готовый участок…' : 'Загружаем данные OpenStreetMap…');
-    if (geographicPoint) visitTarget = 'coordinate';
-    else void readOsmArea(coordinates);
+  const coordinates = readCoordinatePair(coordinateInput.value);
+  if (coordinates.invalid) {
+    const messages = {
+      pair: 'Введите широту и долготу через запятую.',
+      latitude: 'Широта — от −90 до 90. Дробная часть через точку.',
+      longitude: 'Долгота — от −180 до 180. Дробная часть через точку.',
+    };
+    visitStatus.textContent = messages[coordinates.invalid];
+    coordinateInput.setAttribute('aria-invalid', 'true');
+    coordinateInput.focus({preventScroll: true});
     return;
   }
-  geographicSelection = null;
-  geographicPoint = undefined;
-  visitTarget = visitForm.elements['visit-target'].value;
-  if (visitTarget) waitForVisit('Проверяем опору и свободное место…');
+  geographicSelection = coordinates;
+  geographicPoint = cityPoint(coordinates, geographicCoverage);
+  waitForVisit(geographicPoint ? 'Проверяем готовый участок…' : 'Загружаем данные OpenStreetMap…');
+  if (geographicPoint) visitTarget = 'coordinate';
+  else void readOsmArea(coordinates);
 });
 
 function setVisitBusy(busy) {
-  for (const control of [visitSubmit, geoSubmit, geoSwap, visitDestinations, ...geoInputs]) control.disabled = busy;
+  visitSubmit.disabled = busy;
+  coordinateInput.disabled = busy;
 }
 
 function waitForVisit(text) {
@@ -469,13 +441,13 @@ async function readOsmArea(coordinates) {
 }
 
 for (const type of ['selectstart', 'copy', 'cut', 'contextmenu']) {
-  window.addEventListener(type, event => { if (geoInputs.includes(event.target)) event.stopPropagation(); }, true);
+  window.addEventListener(type, event => { if (event.target === coordinateInput) event.stopPropagation(); }, true);
 }
 
 visitCancel.addEventListener('click', stopVisit);
 
 canvas.addEventListener('pointerdown', event => {
-  if (blocked || paused || visitOpen || !ready || document.hidden || event.button !== 0) return;
+  if (blocked || paused || visitOpen || profileVisible || !ready || document.hidden || event.button !== 0) return;
   if (drag && (drag.id === event.pointerId || !canvas.hasPointerCapture(drag.id) || event.isPrimary)) clearInput();
   if (drag) return;
   try { canvas.setPointerCapture(event.pointerId); }
@@ -504,6 +476,7 @@ document.addEventListener('visibilitychange', () => {
   syncWind();
 });
 window.addEventListener('keydown', event => {
+  if (episode.locked || profileVisible) return;
   if (event.code === 'Escape' && ready && !blocked) {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -518,19 +491,20 @@ window.addEventListener('keydown', event => {
   } else if (ready && !menu.contains(event.target) && movementKeys[event.code]) {
     event.preventDefault();
     if (!event.repeat) physical.add(event.code);
-  } else if (event.target === canvas && ['Space', 'KeyC', 'KeyV', 'KeyB'].includes(event.code)) {
+  } else if (event.target === canvas && ['Space', 'KeyC', 'KeyV', 'KeyB', 'KeyF'].includes(event.code)) {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;
     if (event.code === 'Space') jump = true;
-    if (event.code === 'KeyC') pressCrouch('keyboard', event);
-    if (event.code === 'KeyV') cycleArcade();
+    if (event.code === 'KeyC') crouchSources.add('keyboard');
+    if (event.code === 'KeyV' && !episode.active) cycleArcade();
     if (event.code === 'KeyB') beginArcade('keyboard');
+    if (event.code === 'KeyF' && ready && episode.active) episodeInteract = true;
   }
 }, true);
 window.addEventListener('keyup', event => {
   physical.delete(event.code);
-  if (event.code === 'KeyC') releaseCrouch('keyboard', event);
+  if (event.code === 'KeyC') crouchSources.delete('keyboard');
   if (event.code === 'KeyB') actionSources.delete('keyboard');
 }, true);
 
@@ -538,16 +512,40 @@ function syncDisplay() {
   rotate.hidden = !blocked;
   canvas.hidden = blocked;
   status.hidden = blocked || ready;
-  controls.hidden = blocked || !ready || paused || visitOpen;
+  controls.hidden = blocked || !ready || paused || visitOpen || profileVisible || episode.locked;
   settingsPanel.hidden = controls.hidden;
   mapSource.hidden = blocked || !ready || !displayingArea;
-  mapTrigger.hidden = controls.hidden;
+  mapTrigger.hidden = controls.hidden || episode.indoors;
   mapTrigger.setAttribute('aria-expanded', String(visitOpen));
   if (!mapTrigger.hidden) minimap.draw();
   menu.hidden = blocked || !paused;
   visitScreen.hidden = blocked || !visitOpen;
+  episode.display(blocked || !ready, !(paused || visitOpen || profileVisible));
+  cameraButton.hidden = episode.active;
   syncWind();
 }
+
+function showStartupProgress(percent) {
+  startupPercent = Math.max(startupPercent, Math.floor(percent));
+  const text = `Загрузка ${startupPercent} %`;
+  if (statusText.textContent !== text) statusText.textContent = text;
+  startupRetry.hidden = true;
+}
+
+function showStartupError(text, retry = false, retryFromEngine = false) {
+  statusText.textContent = text;
+  startupCanRetryTiles = retryFromEngine;
+  startupRetry.hidden = !retry;
+}
+
+startupRetry.addEventListener('click', () => {
+  if (!startupCanRetryTiles) {
+    location.reload();
+    return;
+  }
+  retryTiles = true;
+  showStartupProgress(startupPercent);
+});
 
 window.chanceWalk = {
   blockBase: new URL('./blocks/', import.meta.url).href,
@@ -559,15 +557,35 @@ window.chanceWalk = {
   readSettings() { return winter.settings; },
   weatherProbe: diagnostics && params.has('weather-probe'),
   reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  startupStatus(phase, blocks, total, patches, patchTotal) {
+    if (diagnostics) this.startup = {phase, blocks, total, patches, patchTotal};
+    switch (phase) {
+      case 'geometry': showStartupProgress(55 + 30 * blocks / Math.max(1, total)); break;
+      case 'physics': showStartupProgress(85); break;
+      case 'decor': showStartupProgress(90 + 8 * patches / Math.max(1, patchTotal)); break;
+      case 'frame': showStartupProgress(99); break;
+      case 'outside_coverage': showStartupError('Для стартовой сцены нет данных.'); break;
+      case 'terrain_unavailable': showStartupError('Не удалось подготовить поверхность стартового участка.', true); break;
+      case 'stream_error': showStartupError('Не удалось загрузить стартовые участки.', true, true); break;
+    }
+  },
   ready() {
-    ready = true;
-    document.body.dataset.ready = 'true';
-    syncDisplay();
+    // Godot invokes this after drawing the complete scene. Present it on the next browser frame.
+    requestAnimationFrame(() => {
+      showStartupProgress(100);
+      ready = true;
+      if (diagnostics) this.startup.presented = true;
+      document.body.dataset.ready = 'true';
+      syncDisplay();
+    });
   },
   readControls() {
     const visitVisible = visitOpen && !blocked && !document.hidden;
     const input = {x: 0, y: 0, dx: 0, dy: 0, jump: false, crouch: false, arcadeItem, arcadeStyle: items[arcadeItem].style, actionPress: false, actionHeld: false,
-      mobile: mobileProfile(), blocked: blocked || paused || visitOpen || document.hidden,
+      mobile: mobileProfile(), blocked: blocked || paused || visitOpen || (ready && episode.locked) || document.hidden,
+      episodeCommand: ready && !blocked ? episodeCommand : '', episodeInteract: false,
+      openProfile: ready && !blocked && profileRequested,
+      switchCamera: ready && !blocked && !profileVisible && cameraRequested,
       settingsRevision: winter.revision, interacting: false, retryTiles: false, visitOpen: visitVisible,
       visitTarget: visitVisible ? visitTarget : ''};
     if (input.visitTarget === 'coordinate') {
@@ -578,17 +596,50 @@ window.chanceWalk = {
       pendingArea = undefined;
     }
     visitTarget = '';
+    if (input.openProfile) profileRequested = false;
+    if (input.switchCamera) cameraRequested = false;
+    if (input.episodeCommand) episodeCommand = '';
     if (input.blocked) return input;
+    if (!ready) {
+      input.retryTiles = retryTiles;
+      retryTiles = false;
+      return input;
+    }
     for (const key of new Set([...held, ...Array.from(physical, code => movementKeys[code])])) {
       input.x += directions[key][0];
       input.y += directions[key][1];
     }
-    Object.assign(input, {dx, dy, jump, crouch: crouchLocked || crouchPress !== null, actionPress, actionHeld: actionSources.size > 0,
-      interacting: !!drag || !!crouchPress || actionPress || actionSources.size > 0 || performance.now() - inputAt < 120, retryTiles});
+    const crouch = crouchSources.size > 0;
+    Object.assign(input, {dx, dy, jump, crouch, actionPress, actionHeld: actionSources.size > 0, episodeInteract,
+      interacting: !!drag || crouch || episodeInteract || actionPress || actionSources.size > 0 || performance.now() - inputAt < 120, retryTiles});
     dx = dy = 0;
     jump = actionPress = false;
+    episodeInteract = false;
     retryTiles = false;
     return input;
+  },
+  episodeState(json) {
+    const state = JSON.parse(json);
+    if (diagnostics) this.episode = state;
+    const active = state.mode !== 'off';
+    controls.querySelector('[data-anykey="C"]').setAttribute('aria-label',
+      active ? 'Квадрат — осмотреть или взять' : 'Квадрат — следующий предмет');
+    controls.querySelector('[data-anykey="B"]').setAttribute('aria-label',
+      active ? 'Круг — жест рукой' : 'Круг — аркадное действие');
+    episode.update(state);
+  },
+  episodeError(message) { episode.error(message); },
+  episodeEvent(kind) { root.dispatchEvent(new CustomEvent('chance:episode', {detail:{kind}})); },
+  profileState(open) {
+    profileVisible = open;
+    if (diagnostics) this.profileOpen = open;
+    clearInput();
+    syncDisplay();
+  },
+  profileEvent(kind) { root.dispatchEvent(new CustomEvent('chance:profile', {detail:{kind}})); },
+  cameraMode(thirdPerson) {
+    cameraButton.setAttribute('aria-pressed', String(thirdPerson));
+    cameraButton.textContent = thirdPerson ? 'Вид от первого лица' : 'Вид со спины';
   },
   visitResult(state, x, z, yaw, basemap) {
     if (state === 'arriving') {
@@ -617,6 +668,7 @@ window.chanceWalk = {
     }
   },
   walkNotice(kind) {
+    if (!ready) return;
     noticeLine.textContent = noticeText[kind] ?? '';
     retryButton.hidden = kind !== 'stream_error';
     notice.hidden = !noticeLine.textContent;
@@ -626,7 +678,7 @@ window.chanceWalk = {
   },
   reportMotion(x, z, limit, standPending, steps, recoveries, contacts) {
     this.motion = {x, z, limit, standPending, steps, recoveries, contacts,
-      crouchHeld: crouchPress !== null, crouchLocked};
+      crouchHeld: crouchSources.size > 0};
   },
   reportStream(x, z, visual, peakVisual, pending, failures, signature, targetFps, frames) {
     this.stream = {x, z, visual, peakVisual, pending, failures, signature, targetFps, frames};
@@ -655,6 +707,7 @@ window.chanceWalk = {
     this.weather = {clock, coverage, oldest, visible, wind};
   },
   reportWind(mode, intensity) {
+    if (windMode !== mode) this.profileEvent('ambience_transition');
     windMode = mode;
     windIntensity = intensity;
     syncWind();
@@ -671,11 +724,11 @@ window.chanceWalk = {
     this.appliedSettings = {snow, wind, drift, prints, light, fog, distance, basemap};
   },
   arcadeCue(item, x, y) { arcade.play(item, x, y); },
-  reportHands(visible, stride, lag, gesture, cameraX, headBob) {
-    this.hands = {visible, stride, lag, gesture, cameraX, headBob};
-  },
   reportArcade(item, pulses, moving) {
     this.arcade = {item, pulses, moving, held: actionSources.size > 0, played: arcade.played, cuesPrepared: arcadeAudioReady};
+  },
+  reportHands(visible, stride, lag, gesture, cameraX, headBob) {
+    this.hands = {visible, stride, lag, gesture, cameraX, headBob};
   },
   reportRelief(grid, heightRange, buildUsec, collisionHits, collisionError) {
     this.relief = {grid, heightRange, buildUsec, collisionHits, collisionError};
@@ -689,20 +742,20 @@ function start() {
   if (started) return;
   started = true;
   if (Engine.getMissingFeatures({threads: false}).length) {
-    statusText.textContent = 'Для прогулки нужен браузер с WebGL 2.';
+    showStartupError('Для прогулки нужен браузер с WebGL 2.');
     return;
   }
   const config = {
     canvas, args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8,
     ensureCrossOriginIsolationHeaders: true, executable: 'index', experimentalVK: false,
-    mainPack: 'city-walk-v12-hands-1.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12-hands-1.pck': 694560},
+    mainPack: 'city-walk-v12-episode-4.pck', fileSizes: {'index.wasm': 37686550, 'city-walk-v12-episode-4.pck': 3347848},
     focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4,
   };
   new Engine(config).startGame({onProgress(received, total) {
-    if (total > 0) statusText.textContent = `Загрузка ${Math.floor(received / total * 100)} %`;
+    if (total > 0 && !ready) showStartupProgress(55 * Math.min(1, received / total));
   }}).catch(error => {
     console.error(error);
-    statusText.textContent = 'Не удалось загрузить сцену. Обновите страницу для повторной попытки.';
+    showStartupError('Не удалось запустить сцену.', true);
   });
 }
 

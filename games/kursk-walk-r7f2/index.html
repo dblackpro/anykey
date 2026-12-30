@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#192329">
-  <title>Курск · Зимняя прогулка</title>
+  <title>Game 2 — альфа</title>
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="walk-settings-v2.css">
+  <link rel="stylesheet" href="walk-settings-v2.css?v=episode-4">
   <link rel="stylesheet" href="arcade-view-v1.css?v=announcement-1">
+  <link rel="stylesheet" href="episode/episode.css?v=episode-4">
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -20,10 +21,13 @@
       position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
       text-align: center; padding: 20px; background: #192329;
     }
-    #rotate { z-index: 3 }
+    #status { z-index: 4 }
+    #rotate { z-index: 5 }
+    @media (orientation: landscape) { #walk:not([data-orientation]) #rotate { display: none } }
     #rotate-icon { color: #fff; margin-inline: auto }
     #rotate strong, #status strong { font-size: 1.3rem }
     #status p { margin: 0 }
+    #startup-retry { font: inherit; margin-inline: auto }
     #map-trigger {
       position: absolute; z-index: 1; width: clamp(88px, 23vmin, 152px);
       top: calc(max(env(safe-area-inset-top), var(--anykey-inset-top, 0px)) + 12px);
@@ -55,19 +59,14 @@
     }
     .pause-panel h1 { font-size: 20px; margin: 0 0 10px }
     .visit-panel { width: min(100%, 365px); font-size: 15px; line-height: 1.34 }
-    .visit-panel fieldset { display: grid; gap: 3px; padding: 0; border: 0; margin: 0 0 8px }
-    .visit-panel fieldset label { display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer }
-    .visit-panel legend { margin-bottom: 5px }
-    .visit-panel p { margin: 8px 0 }
+    .visit-panel p { margin: 8px 0 0 }
     .visit-panel p:empty { display: none }
-    .geo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
-    .visit-panel .geo-field { display: grid; gap: 2px; margin: 0 }
-    .geo-field input { width: 100%; min-width: 0; font: inherit; color: white; background: #293846; border: 1px solid #8799a5; border-radius: 4px; padding: 4px 6px; touch-action: manipulation; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default }
-    .geo-field input:focus-visible { outline: 2px solid #caf5ff; outline-offset: 1px }
-    .visit-panel .geo-help { font-size: .82em; color: #c6d3db; margin: 4px 0 7px }
+    #geo-coordinates { width: 100%; min-width: 0; font: inherit; color: white; background: #293846; border: 1px solid #8799a5; border-radius: 4px; padding: 8px 10px; touch-action: manipulation; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default }
+    #geo-coordinates::placeholder { color: #c6d3db }
+    #geo-coordinates:focus-visible { outline: 2px solid #caf5ff; outline-offset: 1px }
     .pause-panel button, .pause-panel summary { cursor: pointer; font: inherit }
     .pause-panel button, .pause-panel select { border: 1px solid #d5e0e9; border-radius: 5px; background: #293846; color: white; padding: 6px 12px; font: inherit }
-    .visit-actions { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; bottom: -1px; margin-top: 6px; padding: 5px 0 0; background: #192329 }
+    .visit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px }
     .pause-panel label { display: inline-block; margin: 8px 0 0 8px }
     .pause-panel details { margin-top: 12px }
     .pause-panel a { color: #d3ecff }
@@ -79,11 +78,29 @@
     <div id="arcade-frame" aria-hidden="true"></div>
     <div id="arcade-cues" aria-hidden="true"><div class="arcade-spark"></div><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <output id="arcade-item" aria-live="polite" hidden><span>Пустые руки</span><b aria-label="Бесконечный боезапас" hidden>∞</b></output>
-    <button id="map-trigger" type="button" aria-label="Карта кварталов Курска. Открыть быстрый переход" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
+    <button id="map-trigger" type="button" aria-label="Карта кварталов Курска. Открыть окно телепорта" aria-haspopup="dialog" aria-controls="visit-screen" aria-expanded="false" hidden><canvas id="minimap" width="256" height="256" aria-hidden="true"></canvas></button>
     <div id="walk-notice" hidden><span id="notice-line" role="status"></span><button id="retry-tiles" type="button" hidden>Повторить</button></div>
     <div id="map-source" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Рельеф © Mapterhorn</a><span id="relief-label"></span></div>
-    <div id="status" role="status" aria-live="polite" hidden>
-      <p><strong id="status-text">Загрузка</strong></p>
+    <div id="status">
+      <p role="status" aria-live="polite"><strong id="status-text">Загрузка 0 %</strong></p>
+      <button id="startup-retry" type="button" hidden>Повторить</button>
+    </div>
+    <section id="episode-chooser" role="dialog" aria-modal="true" aria-labelledby="episode-title" hidden>
+      <div class="pause-panel">
+        <h1 id="episode-title">После тишины</h1>
+        <p id="episode-chooser-text">Выберите, с чего начать.</p>
+        <div class="episode-options">
+          <button type="button" id="episode-start">Начать эпизод</button>
+          <button type="button" id="episode-resume" hidden>Продолжить эпизод</button>
+          <button type="button" id="episode-continue">Свободная прогулка</button>
+        </div>
+      </div>
+    </section>
+    <div id="episode-hud" hidden>
+      <p id="episode-objective"><span id="episode-heading" aria-hidden="true">↑</span><strong id="episode-task"></strong><span id="episode-meters"></span></p>
+      <span id="episode-reticle" aria-hidden="true">·</span>
+      <p id="episode-prompt" hidden></p>
+      <p id="episode-msg" role="status" aria-live="polite" hidden></p>
     </div>
     <div id="rotate" aria-live="polite">
       <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
@@ -95,14 +112,11 @@
       <section class="settings-group" aria-labelledby="graphics-settings-title">
         <h2 id="graphics-settings-title">Графика</h2>
         <label class="setting-row quality-row"><span>Качество</span><select id="quality" name="quality"><option value="auto">Авто</option><option value="economy">Экономия</option><option value="full">Полная</option></select></label>
+        <label><input type="checkbox" name="headBob" checked> Покачивание камеры</label>
         <label class="setting-row"><span>Тон света</span><input type="range" name="temperature" min="-100" max="100" value="0"><output>0</output></label>
         <label class="setting-row"><span>Освещение</span><input type="range" name="light" min="25" max="140" value="100"><output>100</output></label>
         <label class="setting-row"><span>Плотность тумана</span><input type="range" name="fog" min="0" max="100" value="100"><output>100</output></label>
         <label class="setting-row"><span>Дальность тумана</span><input type="range" name="distance" min="45" max="120" value="100"><output>100</output></label>
-      </section>
-      <section class="settings-group" aria-labelledby="motion-settings-title">
-        <h2 id="motion-settings-title">Движение</h2>
-        <div class="weather-switches"><label><input type="checkbox" name="headBob" checked> Покачивание камеры</label></div>
       </section>
       <section class="settings-group" aria-labelledby="weather-settings-title">
         <h2 id="weather-settings-title">Погода</h2>
@@ -113,6 +127,25 @@
           <label><input type="checkbox" name="prints" checked> Следы</label>
         </div>
       </section>
+      <details class="settings-group">
+        <summary>Декор</summary>
+        <div class="weather-switches">
+          <label><input type="checkbox" name="decorSigns" checked> Знаки</label>
+          <label><input type="checkbox" name="decorShops" checked> Вывески</label>
+          <label><input type="checkbox" name="decorSpruce" checked> Ели</label>
+          <label><input type="checkbox" name="decorDeciduous" checked> Лиственные деревья</label>
+          <label><input type="checkbox" name="decorShrub" checked> Кусты</label>
+          <label><input type="checkbox" name="decorFences" checked> Заборы</label>
+          <label><input type="checkbox" name="decorMetal" checked> Металлические обломки</label>
+          <label><input type="checkbox" name="decorWire" checked> Остатки проволоки</label>
+          <label><input type="checkbox" name="decorCross" checked> Ржавые крестовины</label>
+          <label><input type="checkbox" name="decorSignals" checked> Светофоры</label>
+          <label><input type="checkbox" name="decorCables" checked> Провода</label>
+          <label><input type="checkbox" name="decorAC" checked> Кондиционеры</label>
+          <label><input type="checkbox" name="decorDish" checked> Спутниковые тарелки</label>
+          <label><input type="checkbox" name="decorAntenna" checked> Антенны</label>
+        </div>
+      </details>
       <details class="settings-group sound-settings">
         <summary>Звук</summary>
         <label class="setting-row"><span>Общая громкость</span><input type="range" name="volumeMaster" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
@@ -123,28 +156,18 @@
         <label class="setting-row" title="Взаимодействия и интерфейс"><span>Интерфейс</span><input type="range" name="volumeInterface" aria-label="Взаимодействия и интерфейс" min="0" max="100" value="100"><output data-unit="%">100%</output></label>
       </details>
       <button id="settings-reset" type="button">Сбросить</button>
+      <button id="episode-menu-opener" type="button">Выбор режима</button>
+      <button id="open-profile" type="button">Профиль персонажа</button>
+      <button id="switch-camera" type="button" aria-pressed="false">Вид со спины</button>
     </details>
-    <section id="visit-screen" role="dialog" aria-modal="true" aria-labelledby="visit-title" hidden>
+    <section id="visit-screen" role="dialog" aria-modal="true" aria-label="Телепорт" hidden>
       <form class="pause-panel visit-panel" id="visit-form" autocomplete="off">
-        <h1 id="visit-title">Быстрый переход</h1>
-        <p id="visit-status" role="status" aria-live="polite"></p>
-        <fieldset id="visit-destinations">
-          <legend>Сектор прогулки</legend>
-          <label><input type="radio" name="visit-target" value="start" checked>Стартовый участок</label>
-          <label><input type="radio" name="visit-target" value="north">Северный сектор</label>
-          <label><input type="radio" name="visit-target" value="south">Южный сектор</label>
-        </fieldset>
-        <div class="geo-fields">
-          <label class="geo-field">Широта<input id="geo-latitude" name="latitude" type="text" spellcheck="false" maxlength="64" aria-describedby="geo-help"></label>
-          <label class="geo-field">Долгота<input id="geo-longitude" name="longitude" type="text" spellcheck="false" maxlength="64" aria-describedby="geo-help"></label>
-        </div>
-        <p id="geo-help" class="geo-help">Пару «широта, долгота» можно вставить в любое поле.</p>
-        <button id="geo-submit" type="submit">По координатам</button>
-        <button id="geo-swap" type="button">Поменять местами</button>
+        <input id="geo-coordinates" name="coordinates" type="text" placeholder="Введите координаты" aria-label="Координаты в порядке «широта, долгота»" aria-describedby="visit-status" autocapitalize="off" spellcheck="false" maxlength="128">
         <div class="visit-actions">
-          <button id="visit-submit" type="submit">Перейти к сектору</button>
+          <button id="visit-submit" type="submit">Телепорт</button>
           <button id="visit-cancel" type="button">Отмена</button>
         </div>
+        <p id="visit-status" role="status" aria-live="polite"></p>
       </form>
     </section>
     <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
@@ -156,6 +179,7 @@
           <p>Карта и контуры · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Художественное оформление и модели · CHANCE-FPS. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Источники и лицензии моделей</a>.</p>
           <p>Рельеф участков по координатам · © Mapterhorn. <a href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener noreferrer">Исходные наборы высот и лицензии</a>. Используются обзорные тайлы с интерполяцией высот.</p>
           <p>Стилизованные модели предметов · <a href="https://quaternius.com/packs/ultimategun.html" target="_blank" rel="noopener noreferrer">Quaternius</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. Материалы, анимация и звуковые сигналы · CHANCE-FPS.</p>
+          <p>Пилот и клипы движения · <a href="https://opengame.io/gcd" target="_blank" rel="noopener noreferrer">OpenGame Game Character Database</a>. Зимние руки и позы пальцев · <a href="https://drillimpact.itch.io/psx-first-person-arms-free" target="_blank" rel="noopener noreferrer">Drillimpact, CC0</a>.</p>
           <p>Шаги по льду и снегу · оригинальные звуки Astra из архивов владельца проекта. Остальное фоли шагов, отталкивания и приземления · <a href="https://bigsoundbank.com/on-snow-s0208.html" target="_blank" rel="noopener noreferrer">gamin</a> и Joseph SARDIN (<a href="https://bigsoundbank.com/steps-in-the-snow-3-s3363.html" target="_blank" rel="noopener noreferrer">снег</a>, <a href="https://bigsoundbank.com/great-trash-on-foot-s0687.html" target="_blank" rel="noopener noreferrer">металлическая поверхность</a>), <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
           <p>Ветер · три оригинальные петли Astra из архива владельца проекта.</p>
           <p>Ель, лавочка и ограждение · Quaternius. Сухой куст · kernelCAD. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. Декоративные обломки · CHANCE-FPS.</p>
@@ -165,6 +189,6 @@
     </section>
   </main>
   <script src="index.js"></script>
-  <script type="module" src="city-walk-v12.js?v=city-12-hands-1"></script>
+  <script type="module" src="city-walk-v12.js?v=city-12-episode-4"></script>
 </body>
 </html>

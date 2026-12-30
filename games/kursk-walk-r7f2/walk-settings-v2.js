@@ -1,6 +1,9 @@
 const key = 'chance-walk-settings-v1';
 const defaults = {
   snow: true, wind: true, drift: true, prints: true, headBob: true, quality: 'auto', temperature: 0, light: 100, fog: 100, distance: 100,
+  decorSigns: true, decorShops: true, decorSpruce: true, decorShrub: true, decorMetal: true,
+  decorWire: true, decorCross: true, decorSignals: true, decorCables: true, decorFences: true,
+  decorDeciduous: true, decorAC: true, decorDish: true, decorAntenna: true,
   volumeMaster: 100, volumeSteps: 100, volumeAction: 100, volumeBreath: 100, volumeWeather: 100, volumeInterface: 100,
 };
 
