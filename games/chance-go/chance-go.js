@@ -19,13 +19,18 @@ const cameraMotion = document.querySelector('#camera-motion');
 const map = document.querySelector('#minimap');
 const minimap = mountMinimap(map);
 const foley = createFoley();
+const effortRegions = {
+  effort_first: [[0, .210], [.210, .220], [.430, .215]],
+  effort_second: [[.645, .265], [.910, .285], [1.195, .260]],
+};
 const audio = createEpisodeAudio(foley);
 const wind = createWindAmbience(foley);
 const tools = document.querySelector('#walk-tools');
-const pauseButton = document.querySelector('#pause-button');
 const packButton = document.querySelector('#pack-button');
 const mapButton = document.querySelector('#map-button');
 const mapScreen = document.querySelector('#map-screen');
+const visitButton = document.querySelector('#visit-button');
+const homeVisit = document.querySelector('#visit-home');
 const entryScreen = document.querySelector('#entry-screen');
 const stamina = document.querySelector('#stamina');
 const selection = document.querySelector('#selected-item');
@@ -48,6 +53,8 @@ let blocked = false;
 let booted = false;
 let displayRequested = false;
 let soundReady = false;
+let soundPreparation;
+let effortPreparation;
 let muted = false;
 
 try {
@@ -69,6 +76,20 @@ for (const [id, control] of Object.entries(settings)) {
   });
 }
 
+for (const slider of pauseScreen.querySelectorAll('input[type="range"]')) {
+  const output = document.createElement('output');
+  output.htmlFor.add(slider.id);
+  slider.after(output);
+  const showPercentage = () => {
+    const min = Number(slider.min || 0);
+    const max = Number(slider.max || 100);
+    const value = max > min ? Math.round((slider.valueAsNumber - min) * 100 / (max - min)) : 0;
+    output.value = `${Math.max(0, Math.min(100, value))}%`;
+  };
+  slider.addEventListener('input', showPercentage);
+  showPercentage();
+}
+
 function audioState() {
   const volume = muted ? 0 : setting('mix-master');
   foley.setVolumes({master: volume, steps: setting('mix-steps'), music: setting('mix-music'), weather: setting('mix-weather'), interface: .8});
@@ -78,6 +99,7 @@ function audioState() {
     paused: phase === 'pause' || phase === 'inventory' || mapOpen || blocked || document.hidden,
     settings: {volumeMaster: volume, volumeMusic: setting('mix-music'), volumeWeather: setting('mix-weather'), volumeInterface: .8, volumeBreath: .65, music:true, wind:true},
   });
+  if (phase !== 'outside' || mapOpen || blocked || document.hidden || muted) foley.stopAll('effort');
   updateWind();
 }
 
@@ -87,6 +109,7 @@ function updateWind() {
 }
 
 const controller = mountAnyKeyController(controls, {
+  onPause() { taps.add('pause'); },
   labels: {A: 'Присесть', B: 'Действие', C: 'Сменить предмет', D: 'Прыжок'},
   onInput(key, down) {
     if (down) {
@@ -169,7 +192,16 @@ window.chanceGo = {
   blockBase: new URL('blocks/', location.href).href,
   testLayout(value) { if (this.inspect) window.chanceGoLayout = JSON.parse(value); },
   showMap(x, z, vx, vz, yaw) { minimap.update(x, z, vx, vz, yaw); updateWind(); },
-  sound(kind) { audio.cue(kind); },
+  sound(kind) {
+    if (!Object.hasOwn(effortRegions, kind)) {
+      audio.cue(kind);
+      return;
+    }
+    if (phase === 'outside' && !mapOpen && !blocked && !document.hidden) {
+      return foley.play(kind, {channel: 'breath', group: 'effort', gain: .85});
+    }
+    return false;
+  },
   stamina(value, maximum) { stamina.value = maximum > 0 ? value / maximum : 1; },
   selected(title) {
     selection.textContent = title;
@@ -178,8 +210,8 @@ window.chanceGo = {
     selectionTimer = setTimeout(() => { selection.hidden = true; }, 1200);
   },
   canVisit(available) {
-    document.querySelector('#visit-button').disabled = !available;
-    document.querySelector('#visit-home').disabled = !available;
+    homeVisit.disabled = !available;
+    updateVisitButton();
   },
   visitResult(message) {
     if (mapOpen) {
@@ -210,6 +242,17 @@ window.chanceGo = {
     const edge = index => pressed(index) && !pad[index];
     const inventory = phase === 'inventory';
     const movePad = inventory || mapOpen;
+    const mapDirection = Number(pressed(13) || gamepad?.axes[1] > .45) - Number(pressed(12) || gamepad?.axes[1] < -.45);
+    if (mapOpen && mapDirection && mapDirection !== pad.mapDirection) {
+      const options = Array.from(mapScreen.querySelectorAll('input[type="radio"]:enabled'));
+      const current = options.findIndex(option => option.checked);
+      const next = options[current < 0 ? (mapDirection > 0 ? 0 : options.length - 1) : (current + mapDirection + options.length) % options.length];
+      if (next) {
+        next.checked = true;
+        next.focus({preventScroll:true});
+        updateVisitButton();
+      }
+    }
     const input = {
       dx, dy,
       forward: any('up', 'up-left', 'up-right') || movePad && (pressed(12) || gamepad?.axes[1] < -.45),
@@ -221,12 +264,12 @@ window.chanceGo = {
       next: !inventory && (taps.has('C') || edge(2)),
       cancel: taps.has('A') || inventory && edge(1),
       inventory: taps.has('inventory'), pause: taps.has('pause'),
-      entry, mapOpen, visit: taps.has('visit') || mapOpen && edge(0) && !document.querySelector('#visit-button').disabled,
+      entry, mapOpen, visit: !visitButton.disabled && (taps.has('visit') || mapOpen && edge(0)),
       prints: settings['prints-visible'].checked, printOpacity: setting('print-opacity'),
       resume: taps.has('resume'), cameraMotion: cameraMotion.checked,
     };
     if (mapOpen && edge(1)) closeMap();
-    pad = {0: pressed(0), 1: pressed(1), 2: pressed(2)};
+    pad = {0: pressed(0), 1: pressed(1), 2: pressed(2), mapDirection};
     entry = '';
     dx = dy = 0;
     taps.clear();
@@ -247,15 +290,18 @@ audioToggle.addEventListener('click', () => {
 });
 inventoryExit.addEventListener('click', () => taps.add('inventory'));
 packButton.addEventListener('click', () => taps.add('inventory'));
-pauseButton.addEventListener('click', () => taps.add('pause'));
 document.querySelector('#entry-prep').addEventListener('click', () => { entry = 'prep'; });
 document.querySelector('#entry-walk').addEventListener('click', () => { entry = 'walk'; });
 mapButton.addEventListener('click', () => {
   clearInput();
   mapOpen = true;
+  homeVisit.checked = false;
+  updateVisitButton();
   refresh();
-  document.querySelector('#visit-button').focus({preventScroll:true});
 });
+function updateVisitButton() {
+  visitButton.disabled = !mapScreen.querySelector('input:checked:not(:disabled)');
+}
 function closeMap() {
   mapOpen = false;
   clearInput();
@@ -263,19 +309,32 @@ function closeMap() {
   canvas.focus({preventScroll:true});
 }
 document.querySelector('#map-cancel').addEventListener('click', closeMap);
-document.querySelector('#visit-button').addEventListener('click', () => taps.add('visit'));
+mapScreen.addEventListener('change', updateVisitButton);
+visitButton.addEventListener('click', () => taps.add('visit'));
+for (const event of ['gesturestart', 'gesturechange']) {
+  game.addEventListener(event, gesture => gesture.preventDefault(), {passive:false});
+}
 document.querySelector('#resume').addEventListener('click', () => taps.add('resume'));
 cameraMotion.addEventListener('change', () => {
   try { localStorage.setItem('chance-go:camera-motion', String(cameraMotion.checked)); } catch { /* Optional storage. */ }
 });
 
-game.addEventListener('pointerdown', () => {
-  if (!soundReady) {
-    void foley.unlock().then(() => registerAstraSteps(foley)).then(() => { soundReady = true; audio.unlock(); wind.unlock(); }).catch(() => {});
-  } else {
-    void foley.unlock().then(() => { audio.unlock(); wind.unlock(); });
-  }
-}, {capture: true});
+function primeGameAudio() {
+  void foley.unlock().then(unlocked => {
+    if (!unlocked) return;
+    effortPreparation ??= fetch(new URL('./chance-effort-v1.wav', import.meta.url)).then(response => {
+      if (!response.ok) throw new Error('Effort sounds unavailable');
+      return foley.prepareSprite(response, effortRegions);
+    }).catch(() => { effortPreparation = undefined; });
+    soundPreparation ??= registerAstraSteps(foley).then(() => { soundReady = true; })
+      .catch(() => { soundPreparation = undefined; });
+    audio.unlock();
+    wind.unlock();
+  }).catch(() => {});
+}
+game.addEventListener('pointerup', primeGameAudio, {capture: true});
+game.addEventListener('click', primeGameAudio);
+game.addEventListener('keydown', primeGameAudio);
 
 game.addEventListener('pointerup', () => {
   if (!displayRequested) {

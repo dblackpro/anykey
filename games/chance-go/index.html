@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>CHANCE GO</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="chance-go.css?v=alpha-3">
+  <link rel="stylesheet" href="chance-go.css?v=alpha-4">
 </head>
 <body>
   <main id="game" class="anykey-surface" aria-label="CHANCE GO">
@@ -15,7 +15,6 @@
     <div id="controller" class="anykey-controller" hidden></div>
     <button id="map-button" type="button" aria-label="Карта и телепорт" hidden><canvas id="minimap" width="256" height="256" hidden></canvas></button>
     <div id="walk-tools" hidden>
-      <button id="pause-button" type="button" aria-label="Пауза">☰</button>
       <div id="run-control"><button type="button" aria-pressed="false">БЕГ</button></div>
       <button id="pack-button" type="button">РЮКЗАК</button>
       <meter id="stamina" min="0" max="1" value="1" aria-label="Выносливость"></meter>
@@ -29,15 +28,15 @@
         <p id="entry-status" role="status"></p>
       </div>
     </section>
-    <section id="map-screen" class="cover" hidden>
+    <section id="map-screen" class="cover" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
       <div class="pause-panel">
-        <h1>Популярные места</h1>
-        <label><input id="visit-home" type="radio" name="visit" checked> Курск — Красная площадь</label>
-        <label><input type="radio" disabled> Москва — Красная площадь <small>Участок недоступен</small></label>
-        <label><input type="radio" disabled> Ивантеевка — плотина <small>Участок недоступен</small></label>
-        <label><input type="radio" disabled> Ивантеевка — Первомайская площадь <small>Участок недоступен</small></label>
+        <h1 id="map-title">Популярные места</h1>
+        <label><input id="visit-home" type="radio" name="visit" value="kursk"><span>Курск — Красная площадь</span></label>
+        <label><input type="radio" name="visit" value="moscow" disabled><span>Москва — Красная площадь <small>Участок недоступен</small></span></label>
+        <label><input type="radio" name="visit" value="ivanteevka-dam" disabled><span>Ивантеевка — плотина <small>Участок недоступен</small></span></label>
+        <label><input type="radio" name="visit" value="ivanteevka-square" disabled><span>Ивантеевка — Первомайская площадь <small>Участок недоступен</small></span></label>
         <p id="map-status" role="status"></p>
-        <button id="visit-button" type="button">Телепорт</button>
+        <button id="visit-button" type="button" disabled>Телепорт</button>
         <button id="map-cancel" type="button">Отмена</button>
       </div>
     </section>
@@ -46,18 +45,22 @@
       <div class="pause-panel">
         <h1 id="pause-title">Пауза</h1>
         <button id="resume" type="button">Продолжить</button>
-        <button id="audio-toggle" type="button" aria-pressed="false">Звук включён</button>
-        <label><input id="camera-motion" type="checkbox" checked> Качание камеры</label>
-        <fieldset id="sound-settings"><legend>Звук</legend>
-          <label>Общая громкость <input id="mix-master" type="range" min="0" max="1" step=".05" value="1"></label>
-          <label>Шаги <input id="mix-steps" type="range" min="0" max="1" step=".05" value="1"></label>
-          <label>Музыка <input id="mix-music" type="range" min="0" max="1" step=".05" value=".45"></label>
-          <label>Ветер <input id="mix-weather" type="range" min="0" max="1" step=".05" value=".65"></label>
-        </fieldset>
-        <fieldset id="effects-settings"><legend>Эффекты</legend>
-          <label><input id="prints-visible" type="checkbox" checked> Следы на снегу</label>
-          <label>Интенсивность следов <input id="print-opacity" type="range" min="0" max="1" step=".05" value="1"></label>
-        </fieldset>
+        <details id="pause-settings">
+          <summary>Настройки</summary>
+          <button id="audio-toggle" type="button" aria-pressed="false">Звук включён</button>
+          <label><input id="camera-motion" type="checkbox" checked> Качание камеры</label>
+          <fieldset id="sound-settings"><legend>Звук</legend>
+            <label>Общая громкость <input id="mix-master" type="range" min="0" max="1" step=".05" value="1"></label>
+            <label>Шаги <input id="mix-steps" type="range" min="0" max="1" step=".05" value="1"></label>
+            <label>Музыка <input id="mix-music" type="range" min="0" max="1" step=".05" value=".45"></label>
+            <label>Ветер <input id="mix-weather" type="range" min="0" max="1" step=".05" value=".65"></label>
+          </fieldset>
+          <fieldset id="effects-settings"><legend>Эффекты</legend>
+            <label><input id="prints-visible" type="checkbox" checked> Следы на снегу</label>
+            <label>Интенсивность следов <input id="print-opacity" type="range" min="0" max="1" step=".05" value="1"></label>
+          </fieldset>
+        </details>
+
         <details>
           <summary>Лицензии</summary>
           <p>Карта · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
@@ -72,7 +75,7 @@
     </div>
   </main>
   <script src="index.js"></script>
-  <script>window.chanceGoConfig = {"gdextensionLibs":[],"executable":"index","mainPack":"chance-go-alpha-3.pck","fileSizes":{"index.wasm":37686550,"chance-go-alpha-3.pck":15210352},"canvasResizePolicy":0,"args":[],"focusCanvasOnStart":true};</script>
-  <script type="module" src="chance-go.js?v=alpha-3"></script>
+  <script>window.chanceGoConfig = {"gdextensionLibs":[],"executable":"index","mainPack":"chance-go-alpha-4.pck","fileSizes":{"index.wasm":37686550,"chance-go-alpha-4.pck":15210720},"canvasResizePolicy":0,"args":[],"focusCanvasOnStart":true};</script>
+  <script type="module" src="chance-go.js?v=alpha-4"></script>
 </body>
 </html>

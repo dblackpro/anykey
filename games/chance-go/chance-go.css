@@ -110,8 +110,16 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; col
   color:white; text-shadow:0 1px 3px #001318; font:600 14px system-ui;
 }
 #entry-screen p:empty, #map-screen p:empty { display:none; }
-#map-screen label, #sound-settings label, #effects-settings label { display:block; margin:4px 0; }
+#map-screen .pause-panel { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px); touch-action:pan-y; }
+#map-screen label { display:flex; align-items:center; gap:9px; min-height:34px; margin:2px 0; font-size:16px; touch-action:pan-y; }
+#map-screen input { flex:none; width:19px; height:19px; margin:0; touch-action:pan-y; }
+#map-screen label:has(input:checked) { color:#caf5ff; }
+#map-screen label:has(input:disabled) { color:#c6cfd3; }
+#sound-settings label, #effects-settings label { display:block; margin:4px 0; }
 #map-screen small { opacity:.7; }
-#sound-settings label, #effects-settings label { display:grid; grid-template-columns:minmax(110px, 1fr) minmax(100px, 140px); align-items:center; }
+#sound-settings label, #effects-settings label { display:grid; grid-template-columns:minmax(94px, 1fr) minmax(70px, 140px) 3.2em; gap:7px; align-items:center; }
+#pause-settings input[type="range"] { min-width:0; width:100%; margin:0; }
+#pause-settings output { font-variant-numeric:tabular-nums; text-align:right; }
 #effects-settings label:first-of-type { display:block; }
 #controller.inventory-mode { z-index:3; }
+#controller.inventory-mode .anykey-pause { visibility:hidden; }
