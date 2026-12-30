@@ -6,6 +6,7 @@ const COMPASS = ['С', 'В', 'Ю', 'З'];
 const ATLASES = {
   kursk: ['./city-atlas-v1.png', MAP_LEFT, MAP_TOP, 1000, 2000],
   ivanteevka: ['./regions/ivanteevka/atlas.png', -250, -250, 1500, 1000],
+  moscow: ['./regions/moscow/atlas.png', -250, -250, 500, 500],
 };
 
 export function mountMinimap(canvas, {diagnostics = false} = {}) {

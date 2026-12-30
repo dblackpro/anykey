@@ -206,7 +206,8 @@ window.chanceGo = {
   inspect: new URLSearchParams(location.search).has('local-check') && location.hostname === '127.0.0.1',
   blockBase: new URL('blocks/', location.href).href,
   townBlockBase(town) {
-    return new URL(town === 'ivanteevka' ? 'regions/ivanteevka/blocks/' : 'blocks/', location.href).href;
+    const paths = {ivanteevka:'regions/ivanteevka/blocks/', moscow:'regions/moscow/blocks/'};
+    return new URL(Object.hasOwn(paths, town) ? paths[town] : 'blocks/', location.href).href;
   },
   showTown(town) { minimap.setTown(town); game.dataset.town = town; },
   testLayout(value) { if (this.inspect) window.chanceGoLayout = JSON.parse(value); },
