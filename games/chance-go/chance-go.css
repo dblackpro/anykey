@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; color: #fff; }
+#game { position: fixed; inset: 0; overflow: hidden; background: #10161c; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: 0; }
+[hidden] { display: none !important; }
+.cover {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .75rem;
+  background: #10161c;
+  font: 500 1.15rem / 1.5 system-ui, sans-serif;
+}
+#rotate { z-index: 5; }
+#minimap {
+  position: absolute;
+  right: max(3.2%, env(safe-area-inset-right));
+  top: max(6%, env(safe-area-inset-top));
+  width: clamp(74px, 23vh, 156px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+#run-control {
+  position: absolute;
+  bottom: max(4%, env(safe-area-inset-bottom));
+  left: max(19%, calc(env(safe-area-inset-left) + 115px));
+}
+#run-control button {
+  min-width: 56px;
+  min-height: 32px;
+  padding: .2rem .7rem;
+  color: #fff;
+  border: 1px solid #fff;
+  border-radius: 2rem;
+  background: #10161c60;
+  touch-action: manipulation;
+  font: 600 .75rem system-ui, sans-serif;
+}
+#run-control button[aria-pressed='true'] { background: #455660; }
+#inventory-exit {
+  position: absolute;
+  right: max(4%, env(safe-area-inset-right));
+  top: max(5%, env(safe-area-inset-top));
+  padding: .55rem .85rem;
+  color: #fff;
+  border: 1px solid #8b9ca4;
+  border-radius: .32rem;
+  background: #1b242c;
+  font: 500 .85rem system-ui, sans-serif;
+}
+#pause-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #151d25a8;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.pause-panel {
+  width: min(100%, 520px);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #192329;
+  border: 1px solid #aeb9c4;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font: 16px / 1.45 system-ui, sans-serif;
+}
+.pause-panel h1 { font-size: 20px; margin: 0 0 10px; }
+.pause-panel button, .pause-panel summary { cursor: pointer; font: inherit; }
+.pause-panel button {
+  border: 1px solid #d5e0e9;
+  border-radius: 5px;
+  background: #293846;
+  color: white;
+  padding: 6px 12px;
+}
+.pause-panel label { display: inline-block; margin: 8px 0 0 8px; }
+.pause-panel details { margin-top: 12px; }
+.pause-panel a { color: #d3ecff; }

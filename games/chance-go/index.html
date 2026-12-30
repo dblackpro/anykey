@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CHANCE GO</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
+  <link rel="stylesheet" href="chance-go.css">
+</head>
+<body>
+  <main id="game" class="anykey-surface" aria-label="CHANCE GO">
+    <canvas id="canvas" tabindex="0" aria-label="Игровая сцена"></canvas>
+    <div id="controller" class="anykey-controller" hidden></div>
+    <canvas id="minimap" width="256" height="256" aria-label="Мини-карта и компас" hidden></canvas>
+    <div id="run-control" hidden><button type="button" aria-pressed="false">Бег</button></div>
+    <button id="inventory-exit" type="button" hidden>Закрыть рюкзак</button>
+    <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="pause-panel">
+        <h1 id="pause-title">Пауза</h1>
+        <button id="resume" type="button">Продолжить</button>
+        <button id="audio-toggle" type="button" aria-pressed="false">Звук включён</button>
+        <label><input id="camera-motion" type="checkbox" checked> Качание камеры</label>
+        <details>
+          <summary>Лицензии</summary>
+          <p>Карта · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+          <p><a href="credits.txt" target="_blank" rel="noopener noreferrer">Источники и авторы</a> · <a href="licenses/COGITO.txt" target="_blank" rel="noopener noreferrer">COGITO MIT</a> · <a href="licenses/Montserrat-OFL.txt" target="_blank" rel="noopener noreferrer">Montserrat OFL</a></p>
+        </details>
+      </div>
+    </section>
+    <div id="loading" class="cover" role="status">Загрузка</div>
+    <div id="rotate" class="cover" hidden>
+      <svg id="rotate-icon" viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="22" y="12" width="20" height="39" rx="4" transform="rotate(-35 32 32)"/><path d="M7 37a26 26 0 0 0 42 17M49 54l-9-1 6-7M57 27A26 26 0 0 0 15 10M15 10l9 1-6 7"/></svg>
+      <strong>Поверните экран налево</strong>
+    </div>
+  </main>
+  <script src="index.js"></script>
+  <script>window.chanceGoConfig = {"executable":"index","gdextensionLibs":[],"focusCanvasOnStart":true,"args":[],"canvasResizePolicy":0,"fileSizes":{"index.wasm":37686550,"index.pck":15143040}};</script>
+  <script type="module" src="chance-go.js"></script>
+</body>
+</html>

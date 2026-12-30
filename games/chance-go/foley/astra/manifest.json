@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "source": "Astra, original user-approved single footfalls",
+  "codec": "Ogg Vorbis",
+  "groups": {
+    "step_packed": [
+      {
+        "file": "astra/snow_packed_01.ogg",
+        "bytes": 11077,
+        "sha256": "95e9fab7ee0bf76e8308b67b9acb3b8811adaffd356e51cc6d37782e5613976c"
+      },
+      {
+        "file": "astra/snow_packed_02.ogg",
+        "bytes": 10050,
+        "sha256": "7d6fe699ecc8ad7cfb67fee35ce5a4704772da1eb60e25137d66448fa0e3d9b2"
+      },
+      {
+        "file": "astra/snow_packed_03.ogg",
+        "bytes": 10643,
+        "sha256": "e2aa30230331ec9a40d2387e214613217cbb0e6ffb640d662b9cb634e982c467"
+      },
+      {
+        "file": "astra/snow_packed_04.ogg",
+        "bytes": 9797,
+        "sha256": "1c69f8f9e893860b9d2d9e11fffc4a8391c39b0df851525d80f67328634a9af7"
+      },
+      {
+        "file": "astra/snow_packed_05.ogg",
+        "bytes": 10306,
+        "sha256": "8d30d4c8022d7da93467773be156e39cb935b23cc3de772ffc73f34b192a4f67"
+      },
+      {
+        "file": "astra/snow_packed_06.ogg",
+        "bytes": 9885,
+        "sha256": "a5e57469cff852ce52100ce285d2360cadd7aee05830cb105834cf23f393c039"
+      },
+      {
+        "file": "astra/snow_packed_07.ogg",
+        "bytes": 10435,
+        "sha256": "7ccfef24eb930b921bd6b59d18f929ceaa926b37fc48aad324bbd7790bd09af3"
+      },
+      {
+        "file": "astra/snow_packed_08.ogg",
+        "bytes": 9543,
+        "sha256": "4eaea74638038891dae37668b208892d8435b87867ce25ee53f5208d435569ea"
+      },
+      {
+        "file": "astra/snow_packed_09.ogg",
+        "bytes": 10299,
+        "sha256": "47ad1bec1ce8f7b47cbd0aea5f1a2810388faef1a946a58d689e2921282f822a"
+      },
+      {
+        "file": "astra/snow_packed_10.ogg",
+        "bytes": 11256,
+        "sha256": "bc0d0116eeff85638d41d9849fc44e02a91715928c9dce5fb300d043279268b5"
+      }
+    ],
+    "step_deep": [
+      {
+        "file": "astra/snow_deep_01.ogg",
+        "bytes": 12066,
+        "sha256": "8a44db635f3f001aed99c4c802825e7ed0cbdd4514939d1b441fdcb305900128"
+      },
+      {
+        "file": "astra/snow_deep_02.ogg",
+        "bytes": 10558,
+        "sha256": "358e6e32a2d65e1db557f714d559c45ffdea2278ed7309720be03a5a82f9160f"
+      },
+      {
+        "file": "astra/snow_deep_03.ogg",
+        "bytes": 11144,
+        "sha256": "7b6f9051e90209616917b3c05b571e017600db9c3b4aa883efae5af21dede979"
+      },
+      {
+        "file": "astra/snow_deep_04.ogg",
+        "bytes": 10810,
+        "sha256": "da1a05f0bf7ad455b0a73bcf492ce0e3bd84f42231d5c8538a5d0182d5e88f2e"
+      },
+      {
+        "file": "astra/snow_deep_05.ogg",
+        "bytes": 11860,
+        "sha256": "46eb025136430388d5130a0f2b2c5fea95ac75944aad6a963714235a8cabd3c2"
+      },
+      {
+        "file": "astra/snow_deep_06.ogg",
+        "bytes": 11196,
+        "sha256": "e29ae68b4936e97e4be7e9ca747f81414cd1172f5b7bfb951a24bebd0535eae8"
+      },
+      {
+        "file": "astra/snow_deep_07.ogg",
+        "bytes": 11920,
+        "sha256": "617992a9aded86bae9eea01a0acdaa1bf528060dff91973b79f83754c6cd6a5c"
+      },
+      {
+        "file": "astra/snow_deep_08.ogg",
+        "bytes": 10677,
+        "sha256": "3a5e9c6897d3cff0cd1f15c2e66e7ac1c93a5afeb026aff6c9ae39b3db8c9b80"
+      },
+      {
+        "file": "astra/snow_deep_09.ogg",
+        "bytes": 11100,
+        "sha256": "1eef6b13103bbb28dab54c217bcc209b4addfa28807127a8ab69e5d79e87ea63"
+      },
+      {
+        "file": "astra/snow_deep_10.ogg",
+        "bytes": 11465,
+        "sha256": "75d4626e445f23c0dbbd6a2259c45515dce8d2adf7f0c33e6c88a2e7a63a1fc0"
+      }
+    ],
+    "step_ice": [
+      {
+        "file": "astra/ice_fast_01.ogg",
+        "bytes": 8472,
+        "sha256": "ab3046a2f14ad22b9451045921a2acc2cc8c6e3e8544cd7e85accc1cbdcec43b"
+      },
+      {
+        "file": "astra/ice_fast_02.ogg",
+        "bytes": 7645,
+        "sha256": "df92ed3b767fb4d76d425bfd181cbfc4322c05fbbaf20a6587d0a98d55e7cbfc"
+      },
+      {
+        "file": "astra/ice_fast_03.ogg",
+        "bytes": 8577,
+        "sha256": "d49299d2262cc01a203320a8071690d7c0e3ab3392b561a027ed41c855a55d83"
+      },
+      {
+        "file": "astra/ice_fast_04.ogg",
+        "bytes": 7831,
+        "sha256": "70b7b24b790933c87165ddd7a963ed40a56fdbe95b18a77b3ebc51b0587002b1"
+      },
+      {
+        "file": "astra/ice_fast_05.ogg",
+        "bytes": 7884,
+        "sha256": "269eb30193736799abb029fc0cabc2a3085c96aae83599afe2c5fbdaad3f3d15"
+      },
+      {
+        "file": "astra/ice_fast_06.ogg",
+        "bytes": 8161,
+        "sha256": "979ceb9e6261e59bd1cba1d16f5916838e0161ad6b01b6df06d2e5ea85e060c9"
+      },
+      {
+        "file": "astra/ice_fast_07.ogg",
+        "bytes": 7569,
+        "sha256": "567f599d57a0afba3a7ef9351a7820cc37b3f8eb05a5d7ea22453c42dfbaab12"
+      },
+      {
+        "file": "astra/ice_fast_08.ogg",
+        "bytes": 7973,
+        "sha256": "6d33bc87a65b1e01ac0b33266d0a645c41bba1ff46218ff12a54b53f9d830af5"
+      },
+      {
+        "file": "astra/ice_fast_09.ogg",
+        "bytes": 7697,
+        "sha256": "f571d99b5b01cf80a0cb52284442a11952c797f8abe0ee2be847a62fb4b4ddb3"
+      },
+      {
+        "file": "astra/ice_fast_10.ogg",
+        "bytes": 7985,
+        "sha256": "6a473f1f7c74d807d51176da9298e548e47b32f075048116b1f2b3526a869550"
+      },
+      {
+        "file": "astra/ice_fast_11.ogg",
+        "bytes": 7731,
+        "sha256": "e802b0630dccb43ae495c2d6174795cfbf8e6857706a5e262823e6f39f19bbdb"
+      },
+      {
+        "file": "astra/ice_fast_12.ogg",
+        "bytes": 7333,
+        "sha256": "ec394f1064df8debd23395d354b8f086bd3aecaed21a1b2e9d22f51e16880958"
+      },
+      {
+        "file": "astra/ice_fast_13.ogg",
+        "bytes": 7850,
+        "sha256": "3e27a05c4475f33aae17dd59b702b4b72559404851f0e4f1c882d1a6dc21578d"
+      },
+      {
+        "file": "astra/ice_fast_14.ogg",
+        "bytes": 7655,
+        "sha256": "40d42747dfcd3d5526c6893c50f12db2f61d886eabfe9c4ffbe4033228ffe8cc"
+      },
+      {
+        "file": "astra/ice_fast_15.ogg",
+        "bytes": 7876,
+        "sha256": "c6b42b5d557974642e280940b72c1a1f1c9e998bd9cdb640969b1d23cbedd2d5"
+      },
+      {
+        "file": "astra/ice_fast_16.ogg",
+        "bytes": 7722,
+        "sha256": "4c83bbaacd73682d3cca0f182fd28a2ae59f6883a35d337ba9fc6286a13d6bbf"
+      }
+    ]
+  }
+}
