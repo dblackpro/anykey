@@ -35,6 +35,7 @@ const entryScreen = document.querySelector('#entry-screen');
 const stamina = document.querySelector('#stamina');
 const packFill = document.querySelector('#pack-fill');
 const fpsLimit = document.querySelector('#fps-limit');
+const touchControls = document.querySelector('#touch-controls');
 const selection = document.querySelector('#selected-item');
 const settingIds = ['mix-master', 'mix-steps', 'mix-music', 'mix-weather', 'prints-visible', 'print-opacity'];
 const settings = Object.fromEntries(settingIds.map(id => [id, document.getElementById(id)]));
@@ -43,7 +44,8 @@ let entry = '';
 let mapOpen = false;
 let selectionTimer;
 let pad = {};
-const mobile = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
+const coarsePointer = matchMedia('(pointer:coarse)');
+const mobile = navigator.maxTouchPoints > 0 && coarsePointer.matches;
 fpsLimit.value = mobile ? '30' : '60';
 const held = new Set();
 const taps = new Set();
@@ -65,6 +67,8 @@ try {
   cameraMotion.checked = localStorage.getItem('chance-go:camera-motion') !== 'false';
   const savedLimit = localStorage.getItem('chance-go:fps-limit');
   if (['30','45','60'].includes(savedLimit)) fpsLimit.value = savedLimit;
+  const savedTouch = localStorage.getItem('chance-go:touch-controls');
+  if (['auto','on','off'].includes(savedTouch)) touchControls.value = savedTouch;
 } catch { /* Optional storage. */ }
 
 for (const [id, control] of Object.entries(settings)) {
@@ -147,6 +151,9 @@ function clearInput() {
 
 function refresh() {
   const active = booted && !blocked && (phase === 'capsule' || phase === 'outside');
+  const touchPad = touchControls.value === 'on' || touchControls.value === 'auto' && navigator.maxTouchPoints > 0 && coarsePointer.matches;
+  game.dataset.touchControls = String(touchPad);
+  if ((!active || mapOpen) && document.pointerLockElement === canvas) document.exitPointerLock();
   controls.hidden = blocked || mapOpen || (!active && phase !== 'inventory');
   controls.classList.toggle('inventory-mode', phase === 'inventory');
   tools.hidden = blocked || mapOpen || !active;
@@ -350,6 +357,12 @@ cameraMotion.addEventListener('change', () => {
 fpsLimit.addEventListener('change', () => {
   try { localStorage.setItem('chance-go:fps-limit', fpsLimit.value); } catch { /* Optional storage. */ }
 });
+touchControls.addEventListener('change', () => {
+  try { localStorage.setItem('chance-go:touch-controls', touchControls.value); } catch { /* Optional storage. */ }
+  clearInput();
+  refresh();
+});
+coarsePointer.addEventListener('change', refresh);
 
 function primeGameAudio() {
   void foley.unlock().then(unlocked => {
@@ -377,16 +390,43 @@ game.addEventListener('pointerup', () => {
 
 canvas.addEventListener('pointerdown', event => {
   if (mapOpen || look || event.button !== 0 || blocked || (phase !== 'capsule' && phase !== 'outside')) return;
+  if (event.pointerType === 'mouse') canvas.focus({preventScroll:true});
+  if (document.pointerLockElement === canvas) return;
   look = {id: event.pointerId, x: event.clientX, y: event.clientY};
-  canvas.setPointerCapture(event.pointerId);
+  try { canvas.setPointerCapture(event.pointerId); } catch { look = null; }
+  if (event.pointerType === 'mouse' && game.dataset.touchControls === 'false' && canvas.requestPointerLock) {
+    try { void canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* Mouse drag remains available. */ }
+  }
 });
 canvas.addEventListener('pointermove', event => {
+  if (document.pointerLockElement === canvas) {
+    dx += event.movementX;
+    dy += event.movementY;
+    return;
+  }
   if (look?.id !== event.pointerId) return;
   dx += event.clientX - look.x;
   dy += event.clientY - look.y;
   look.x = event.clientX;
   look.y = event.clientY;
 });
+document.addEventListener('pointerlockchange', () => {
+  if (look && canvas.hasPointerCapture(look.id)) canvas.releasePointerCapture(look.id);
+  look = null;
+});
+game.addEventListener('keydown', event => {
+  if (blocked || !booted || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code === 'Escape' && mapOpen) closeMap();
+  else if (event.code === 'Escape' && phase === 'pause') taps.add('resume');
+  else if (event.code === 'Escape' && phase === 'inventory') taps.add('inventory');
+  else if ((phase === 'outside' || phase === 'capsule') && !mapOpen && event.target === canvas) {
+    const action = {Tab:'inventory', KeyF:'B', KeyE:'C', Escape:'pause'}[event.code];
+    if (!action) return;
+    taps.add(action);
+  } else return;
+  event.preventDefault();
+  event.stopPropagation();
+}, {capture:true});
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   canvas.addEventListener(name, event => { if (look?.id === event.pointerId) look = null; });
 }

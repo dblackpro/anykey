@@ -102,7 +102,10 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; col
 #walk-tools button[aria-pressed="true"] { border-width:2px; background:transparent; }
 #stamina, #pack-fill { width:60px; height:8px; accent-color:#77b680; }
 #pack-fill::-webkit-meter-optimum-value { background:#77b680; }
-#fps-limit { font:inherit; font-size:16px; background:#293846; color:white; }
+#fps-limit, #touch-controls { font:inherit; font-size:16px; background:#293846; color:white; }
+#game[data-touch-controls="false"] .anykey-art,
+#game[data-touch-controls="false"] .anykey-hit,
+#game[data-touch-controls="false"] #run-control button { display:none; }
 #map-button {
   position:absolute; top:max(5px, env(safe-area-inset-top), var(--host-top, 0px));
   right:max(8px, env(safe-area-inset-right), var(--host-right, 0px));
