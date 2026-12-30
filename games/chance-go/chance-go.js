@@ -37,7 +37,11 @@ const packFill = document.querySelector('#pack-fill');
 const fpsLimit = document.querySelector('#fps-limit');
 const touchControls = document.querySelector('#touch-controls');
 const selection = document.querySelector('#selected-item');
-const settingIds = ['mix-master', 'mix-steps', 'mix-music', 'mix-weather', 'prints-visible', 'print-opacity'];
+const cameraTool = document.querySelector('#enduro-camera-tool');
+const cameraButton = document.querySelector('#enduro-camera');
+let riding = false;
+const rideKeys = new Set();
+const settingIds = ['mix-master', 'mix-steps', 'mix-music', 'mix-weather', 'mix-enduro', 'prints-visible', 'print-opacity'];
 const settings = Object.fromEntries(settingIds.map(id => [id, document.getElementById(id)]));
 const setting = id => Number(settings[id].value);
 let entry = '';
@@ -59,6 +63,8 @@ let booted = false;
 let displayRequested = false;
 let soundReady = false;
 let soundPreparation;
+let metalPreparation;
+let metalReady = false;
 let effortPreparation;
 let muted = false;
 
@@ -108,7 +114,10 @@ function audioState() {
     paused: phase === 'pause' || phase === 'inventory' || mapOpen || blocked || document.hidden,
     settings: {volumeMaster: volume, volumeMusic: setting('mix-music'), volumeWeather: setting('mix-weather'), volumeInterface: .8, volumeBreath: .65, music:true, wind:true},
   });
-  if (phase !== 'outside' || mapOpen || blocked || document.hidden || muted) foley.stopAll('effort');
+  if (phase !== 'outside' || mapOpen || blocked || document.hidden || muted) {
+    foley.stopAll('effort');
+    foley.stopAll('metal-contact');
+  }
   updateWind();
 }
 
@@ -138,13 +147,19 @@ const runAnchor = new ResizeObserver(() => {
 runAnchor.observe(upControl);
 runAnchor.observe(tools);
 
-function clearInput() {
-  controller.clear();
-  held.clear();
-  taps.clear();
+function releaseLook() {
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
   if (look && canvas.hasPointerCapture(look.id)) canvas.releasePointerCapture(look.id);
   look = null;
   dx = dy = 0;
+}
+
+function clearInput() {
+  rideKeys.clear();
+  controller.clear();
+  held.clear();
+  taps.clear();
+  releaseLook();
   running = false;
   runButton.setAttribute('aria-pressed', 'false');
 }
@@ -153,11 +168,13 @@ function refresh() {
   const active = booted && !blocked && (phase === 'capsule' || phase === 'outside');
   const touchPad = touchControls.value === 'on' || touchControls.value === 'auto' && navigator.maxTouchPoints > 0 && coarsePointer.matches;
   game.dataset.touchControls = String(touchPad);
-  if ((!active || mapOpen) && document.pointerLockElement === canvas) document.exitPointerLock();
+  if (!active || mapOpen) releaseLook();
   controls.hidden = blocked || mapOpen || (!active && phase !== 'inventory');
   controls.classList.toggle('inventory-mode', phase === 'inventory');
   tools.hidden = blocked || mapOpen || !active;
-  mapButton.hidden = !active || mapOpen || game.dataset.outside !== 'true';
+  mapButton.hidden = riding || !active || mapOpen || game.dataset.outside !== 'true';
+  cameraTool.hidden = !riding || !active || mapOpen;
+  runControl.hidden = riding;
   map.hidden = mapButton.hidden;
   entryScreen.hidden = blocked || phase !== 'entry';
   mapScreen.hidden = blocked || !mapOpen;
@@ -213,7 +230,7 @@ window.chanceGo = {
   inspect: new URLSearchParams(location.search).has('local-check') && location.hostname === '127.0.0.1',
   blockBase: new URL('blocks/', location.href).href,
   townBlockBase(town) {
-    const paths = {ivanteevka:'regions/ivanteevka/blocks/', moscow:'regions/moscow/blocks/'};
+    const paths = {ivanteevka:'regions/ivanteevka/blocks/', moscow:'regions/moscow/factory-v1/blocks/'};
     return new URL(Object.hasOwn(paths, town) ? paths[town] : 'blocks/', location.href).href;
   },
   showTown(town) { minimap.setTown(town); game.dataset.town = town; },
@@ -256,6 +273,10 @@ window.chanceGo = {
   snowStep(softness, speed) {
     if (soundReady && !blocked && !document.hidden && phase === 'outside') foley.play(stepEvent(softness, speed, true), {channel:'steps'});
   },
+  metalContact(kind) {
+    if (!metalReady || blocked || mapOpen || document.hidden || phase !== 'outside') return;
+    if (kind === 'metal_step' || kind === 'metal_land') foley.play(kind, {channel:'steps', group:'metal-contact'});
+  },
   setState(next, canUse, stocked, outside) {
     game.dataset.state = next;
     game.dataset.action = String(canUse);
@@ -267,6 +288,19 @@ window.chanceGo = {
     booted = true;
     loading.hidden = true;
     refresh();
+  },
+  enduro(mounted, camera, action) {
+    if (riding !== mounted) {
+      riding = mounted;
+      clearInput();
+      refresh();
+    }
+    if (mounted) {
+      const label = 'Камера · ' + camera;
+      cameraButton.title = label;
+      cameraButton.setAttribute('aria-label', label);
+    }
+    game.dataset.rideAction = action;
   },
   takeInput() {
     if (blocked || document.hidden) { clearInput(); return '{"background":true}'; }
@@ -295,22 +329,51 @@ window.chanceGo = {
       left: any('left', 'up-left', 'down-left') || movePad && (pressed(14) || gamepad?.axes[0] < -.45),
       right: any('right', 'up-right', 'down-right') || movePad && (pressed(15) || gamepad?.axes[0] > .45),
       sprint: running, crouch: any('A'), jump: any('D'),
-      use: taps.has('B') || inventory && edge(0) || !mapOpen && !inventory && edge(1),
-      next: !inventory && (taps.has('C') || edge(2)),
+      use: taps.has('B') || taps.has('ride-use') || inventory && edge(0) || !mapOpen && !inventory && (riding ? edge(2) : edge(1)),
+      next: !inventory && !riding && (taps.has('C') || edge(2)),
       cancel: taps.has('A') || inventory && edge(1),
       inventory: taps.has('inventory'), pause: taps.has('pause'),
       entry, mapOpen, visit: visit ? mapScreen.querySelector('input:checked')?.value : undefined,
       prints: settings['prints-visible'].checked, printOpacity: setting('print-opacity'),
       resume: taps.has('resume'), cameraMotion: cameraMotion.checked, fps: Number(fpsLimit.value),
+      enduroVolume: setting('mix-enduro'), enduroMaster: muted ? 0 : setting('mix-master'),
     };
+    if (riding) {
+      const axis = index => Math.abs(gamepad?.axes[index] ?? 0) > .17 ? gamepad.axes[index] : 0;
+      const trigger = index => gamepad?.buttons[index]?.value ?? 0;
+      input.rideGas = Math.max(Number(input.forward || rideKeys.has('KeyW')), -axis(1), trigger(7));
+      input.rideBrake = Math.max(Number(input.back || rideKeys.has('KeyS')), axis(1), trigger(6));
+      input.rideSteer = Math.max(Number(input.left || rideKeys.has('KeyA')), -axis(0)) -
+        Math.max(Number(input.right || rideKeys.has('KeyD')), axis(0));
+      input.rideWeight = Number(input.jump || rideKeys.has('Space') || pressed(0)) -
+        Number(input.crouch || rideKeys.has('KeyC') || pressed(1));
+      input.rideLateral = Number(rideKeys.has('KeyQ') || pressed(4)) - Number(rideKeys.has('KeyE') || pressed(5));
+      input.rideCamera = taps.has('ride-camera') || edge(3);
+      input.dx += axis(2) * 7;
+      input.dy += axis(3) * 7;
+    }
     if (mapOpen && edge(1)) closeMap();
-    pad = {0: pressed(0), 1: pressed(1), 2: pressed(2), mapDirection};
+    pad = {0: pressed(0), 1: pressed(1), 2: pressed(2), 3: pressed(3), mapDirection};
     entry = '';
     dx = dy = 0;
     taps.clear();
     return JSON.stringify(input);
   },
 };
+
+cameraButton.addEventListener('click', () => taps.add('ride-camera'));
+const enduroKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'KeyQ', 'KeyE']);
+game.addEventListener('keydown', event => {
+  if ((!riding && !game.dataset.rideAction) || phase !== 'outside' || mapOpen || event.target !== canvas) return;
+  if (event.code === 'KeyF' && !event.repeat) taps.add('ride-use');
+  if (!riding) return;
+  if (event.code === 'KeyV' && !event.repeat) taps.add('ride-camera');
+  if (enduroKeys.has(event.code)) {
+    rideKeys.add(event.code);
+    event.preventDefault();
+  }
+});
+window.addEventListener('keyup', event => rideKeys.delete(event.code));
 
 runButton.addEventListener('click', () => {
   running = !running;
@@ -373,6 +436,13 @@ function primeGameAudio() {
     }).catch(() => { effortPreparation = undefined; });
     soundPreparation ??= registerAstraSteps(foley).then(() => { soundReady = true; })
       .catch(() => { soundPreparation = undefined; });
+    const metal = window.chanceGoConfig.carMetal;
+    if (metal?.file && metal?.regions) {
+      metalPreparation ??= fetch(new URL(metal.file, import.meta.url)).then(response => {
+        if (!response.ok) throw new Error('Astra car contact audio unavailable');
+        return foley.prepareSprite(response, metal.regions);
+      }).then(() => { metalReady = true; }).catch(() => { metalPreparation = undefined; });
+    }
     audio.unlock();
     wind.unlock();
   }).catch(() => {});
@@ -394,16 +464,8 @@ canvas.addEventListener('pointerdown', event => {
   if (document.pointerLockElement === canvas) return;
   look = {id: event.pointerId, x: event.clientX, y: event.clientY};
   try { canvas.setPointerCapture(event.pointerId); } catch { look = null; }
-  if (event.pointerType === 'mouse' && game.dataset.touchControls === 'false' && canvas.requestPointerLock) {
-    try { void canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* Mouse drag remains available. */ }
-  }
 });
 canvas.addEventListener('pointermove', event => {
-  if (document.pointerLockElement === canvas) {
-    dx += event.movementX;
-    dy += event.movementY;
-    return;
-  }
   if (look?.id !== event.pointerId) return;
   dx += event.clientX - look.x;
   dy += event.clientY - look.y;
@@ -411,15 +473,22 @@ canvas.addEventListener('pointermove', event => {
   look.y = event.clientY;
 });
 document.addEventListener('pointerlockchange', () => {
-  if (look && canvas.hasPointerCapture(look.id)) canvas.releasePointerCapture(look.id);
-  look = null;
+  if (document.pointerLockElement === canvas) releaseLook();
 });
+window.addEventListener('keydown', event => {
+  if (event.code !== 'Escape' || event.repeat || (!look && document.pointerLockElement !== canvas)) return;
+  clearInput();
+  if (!mapOpen && (phase === 'outside' || phase === 'capsule')) taps.add('pause');
+  event.preventDefault();
+  event.stopPropagation();
+}, {capture:true});
 game.addEventListener('keydown', event => {
   if (blocked || !booted || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.code === 'Escape' && mapOpen) closeMap();
   else if (event.code === 'Escape' && phase === 'pause') taps.add('resume');
   else if (event.code === 'Escape' && phase === 'inventory') taps.add('inventory');
   else if ((phase === 'outside' || phase === 'capsule') && !mapOpen && event.target === canvas) {
+    if (riding && event.code === 'KeyE') return;
     const action = {Tab:'inventory', KeyF:'B', KeyE:'C', Escape:'pause'}[event.code];
     if (!action) return;
     taps.add(action);

@@ -1,0 +1,130 @@
+{
+  "author": "Astra",
+  "file": "./foley/astra-car-metal-v1.ogg",
+  "regions": {
+    "metal_step": [
+      [
+        0,
+        0.29
+      ],
+      [
+        0.35,
+        0.22
+      ],
+      [
+        0.63,
+        0.285
+      ],
+      [
+        0.975,
+        0.23
+      ],
+      [
+        1.265,
+        0.26
+      ],
+      [
+        1.585,
+        0.245
+      ],
+      [
+        1.89,
+        0.235
+      ],
+      [
+        2.185,
+        0.25
+      ]
+    ],
+    "metal_land": [
+      [
+        2.495,
+        0.41
+      ],
+      [
+        2.965,
+        0.355
+      ],
+      [
+        3.38,
+        0.445
+      ],
+      [
+        3.885,
+        0.415
+      ],
+      [
+        4.36,
+        0.43
+      ]
+    ]
+  },
+  "clips": [
+    {
+      "name": "metal_step_01.wav",
+      "duration": 0.29,
+      "sha256": "4adb22d6e5c0916a0b03787031bc76516fa7801aee06bec2ba5f98ac73726daf"
+    },
+    {
+      "name": "metal_step_02.wav",
+      "duration": 0.22,
+      "sha256": "d9a8c0503febee9a08ee147b92877acb8ce06df73a9ea3bb29e48bc34b239eac"
+    },
+    {
+      "name": "metal_step_03.wav",
+      "duration": 0.285,
+      "sha256": "6b0ecbed47415481915249347fbaebb76cfb6551ef215662b38ab388659ce4c3"
+    },
+    {
+      "name": "metal_step_04.wav",
+      "duration": 0.23,
+      "sha256": "9293438d423de469e5d1abf9c21d2ca81943503adc2d56da5741f750695e0991"
+    },
+    {
+      "name": "metal_step_05.wav",
+      "duration": 0.26,
+      "sha256": "8621e1585a7a237f8cf77e3bcd41c810870acc6bc04bafbabc31f73536c825f7"
+    },
+    {
+      "name": "metal_step_06.wav",
+      "duration": 0.245,
+      "sha256": "300a8e7641d0b0d4b49fc52191219cde940e1e0eb35bd464794584a8c4438b80"
+    },
+    {
+      "name": "metal_step_07.wav",
+      "duration": 0.235,
+      "sha256": "5c70648686117a02ebd3f45b2f0c2d097f30784a8a74b8e165755b23137d9f18"
+    },
+    {
+      "name": "metal_step_08.wav",
+      "duration": 0.25,
+      "sha256": "7c211c70d5ad56ddfb7bd85c9a3d24caf886ebde26e68e70b572ff25cb128315"
+    },
+    {
+      "name": "metal_land_01.wav",
+      "duration": 0.41,
+      "sha256": "9648ac5e10d594e8167a66ea9d15f2098fb7b971e2107a3cbe0db079d387c211"
+    },
+    {
+      "name": "metal_land_02.wav",
+      "duration": 0.355,
+      "sha256": "40eb7f9c759a1e7497dc54911c5240319720f0d555d2dfbc502d8159b0b62029"
+    },
+    {
+      "name": "metal_land_03.wav",
+      "duration": 0.445,
+      "sha256": "4c5c1d5938cf3ccb9fec05bb63a02b1215f89a1757cd2c5099f5d0227d2415d5"
+    },
+    {
+      "name": "metal_land_04.wav",
+      "duration": 0.415,
+      "sha256": "1aeb641f13e9da08d33d95b146685d0c30d37f3049a7eb333c41d9af25d1342e"
+    },
+    {
+      "name": "metal_land_05.wav",
+      "duration": 0.43,
+      "sha256": "4e5834a084a401e4ab2fd94f1c2d4547845463ea44a04d1cb65976575e7ddbd3"
+    }
+  ],
+  "sha256": "fdae73df7f6f39d1996a01a341d79f25c72ca8eb44d21ad84f5a77b76f80d263"
+}

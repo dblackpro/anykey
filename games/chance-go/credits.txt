@@ -36,3 +36,13 @@ https://cogito.readthedocs.io/en/stable/about.html#credits
 Зимние руки · Drillimpact, CC0.
 https://drillimpact.itch.io/psx-first-person-arms-free
 Внутриигровые звуки, шаги, ветер и музыка · оригинальные материалы проекта Astra.
+
+
+Красная площадь — художественные модели для CHANCE GO.
+Покровский собор · Rail Island Factory, CC0 1.0.
+https://factory.railisland.com/model/proc-building-st-basils-cathedral/
+Мавзолей и Спасская башня · ImmersiveMap, CC0 1.0.
+https://immersivemap.dev/models/19808/10243/mavzolej-v-i-lenina/?version=20261126T091553534Z
+https://immersivemap.dev/models/19808/10243/spasskaa-basna/?version=20261126T091553995Z
+Секции стены · CHANCE-FPS, контуры OpenStreetMap (ODbL).
+Эндуро, райдер, звук двигателя и контакта колёс · оригинальные материалы проекта Husky Racing.

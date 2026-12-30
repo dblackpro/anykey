@@ -91,7 +91,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; col
   left:max(8px, env(safe-area-inset-left), var(--host-left, 0px));
   display:grid; justify-items:start;
 }
-#walk-tools #run-control { position:absolute; top:max(46px, var(--run-top, 43vh)); left:0; bottom:auto; }
+#walk-tools #run-control { position:absolute; top:max(54px, var(--run-top, 43vh)); left:0; bottom:auto; }
 #walk-tools .hud-tool { display:flex; align-items:center; gap:5px; }
 #walk-tools button {
   width:36px; min-width:36px; min-height:34px; padding:2px; color:white; background:transparent;
@@ -100,12 +100,17 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; col
   text-shadow:0 1px 3px #122025;
 }
 #walk-tools button[aria-pressed="true"] { border-width:2px; background:transparent; }
-#stamina, #pack-fill { width:60px; height:8px; accent-color:#77b680; }
+#walk-tools #pack-button { width:44px; height:44px; }
+#pack-button svg { width:25px; height:25px; }
+#stamina, #pack-fill { display:block; flex:none; width:clamp(34px, 8vw, 66px); height:8px; accent-color:#77b680; }
 #pack-fill::-webkit-meter-optimum-value { background:#77b680; }
 #fps-limit, #touch-controls { font:inherit; font-size:16px; background:#293846; color:white; }
+#controller .anykey-pause { width:clamp(42px, 8vw, 64px); height:clamp(20px, 5vh, 26px); }
+#controller .anykey-pause button { font:500 clamp(8px, 1.15vw, 11px)/1 system-ui; box-shadow:none; border-color:#ffffffb8; }
 #game[data-touch-controls="false"] .anykey-art,
 #game[data-touch-controls="false"] .anykey-hit,
 #game[data-touch-controls="false"] #run-control button { display:none; }
+#game[data-touch-controls="false"] #run-control { position:fixed; top:auto; bottom:max(14px, env(safe-area-inset-bottom)); left:max(8px, env(safe-area-inset-left)); }
 #map-button {
   position:absolute; top:max(5px, env(safe-area-inset-top), var(--host-top, 0px));
   right:max(8px, env(safe-area-inset-right), var(--host-right, 0px));
