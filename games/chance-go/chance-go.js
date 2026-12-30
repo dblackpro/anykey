@@ -1,5 +1,5 @@
 import { mountAnyKeyController, setupAnyKeySurface } from './anykey-controller-v1.1.0.js';
-import { mountMinimap } from './city-map-v3.js';
+import { mountMinimap } from './chance-map.js';
 import { createFoley } from './foley/foley-v2.js';
 import { createEpisodeAudio } from './episode/audio.js';
 import { registerAstraSteps, stepEvent } from './footsteps-v1.js';
@@ -30,9 +30,11 @@ const packButton = document.querySelector('#pack-button');
 const mapButton = document.querySelector('#map-button');
 const mapScreen = document.querySelector('#map-screen');
 const visitButton = document.querySelector('#visit-button');
-const homeVisit = document.querySelector('#visit-home');
+let visitEnabled = true;
 const entryScreen = document.querySelector('#entry-screen');
 const stamina = document.querySelector('#stamina');
+const packFill = document.querySelector('#pack-fill');
+const fpsLimit = document.querySelector('#fps-limit');
 const selection = document.querySelector('#selected-item');
 const settingIds = ['mix-master', 'mix-steps', 'mix-music', 'mix-weather', 'prints-visible', 'print-opacity'];
 const settings = Object.fromEntries(settingIds.map(id => [id, document.getElementById(id)]));
@@ -42,6 +44,7 @@ let mapOpen = false;
 let selectionTimer;
 let pad = {};
 const mobile = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
+fpsLimit.value = mobile ? '30' : '60';
 const held = new Set();
 const taps = new Set();
 let phase = 'loading';
@@ -60,6 +63,8 @@ let muted = false;
 try {
   muted = localStorage.getItem('chance-go:muted') === 'true';
   cameraMotion.checked = localStorage.getItem('chance-go:camera-motion') !== 'false';
+  const savedLimit = localStorage.getItem('chance-go:fps-limit');
+  if (['30','45','60'].includes(savedLimit)) fpsLimit.value = savedLimit;
 } catch { /* Optional storage. */ }
 
 for (const [id, control] of Object.entries(settings)) {
@@ -118,6 +123,16 @@ const controller = mountAnyKeyController(controls, {
     } else held.delete(key);
   },
 });
+
+const upControl = controls.querySelector('[data-anykey="up"]');
+const runAnchor = new ResizeObserver(() => {
+  const pad = upControl.getBoundingClientRect();
+  if (!pad.height || tools.hidden) return;
+  const top = pad.top - tools.getBoundingClientRect().top - runButton.offsetHeight - 8;
+  runControl.style.setProperty('--run-top', `${Math.floor(top)}px`);
+});
+runAnchor.observe(upControl);
+runAnchor.observe(tools);
 
 function clearInput() {
   controller.clear();
@@ -190,6 +205,10 @@ window.chanceGo = {
   mobile,
   inspect: new URLSearchParams(location.search).has('local-check') && location.hostname === '127.0.0.1',
   blockBase: new URL('blocks/', location.href).href,
+  townBlockBase(town) {
+    return new URL(town === 'ivanteevka' ? 'regions/ivanteevka/blocks/' : 'blocks/', location.href).href;
+  },
+  showTown(town) { minimap.setTown(town); game.dataset.town = town; },
   testLayout(value) { if (this.inspect) window.chanceGoLayout = JSON.parse(value); },
   showMap(x, z, vx, vz, yaw) { minimap.update(x, z, vx, vz, yaw); updateWind(); },
   sound(kind) {
@@ -202,7 +221,14 @@ window.chanceGo = {
     }
     return false;
   },
-  stamina(value, maximum) { stamina.value = maximum > 0 ? value / maximum : 1; },
+  stamina(value, maximum, sprinting) {
+    stamina.value = maximum > 0 ? value / maximum : 1;
+    stamina.hidden = !sprinting;
+  },
+  packLoad(used, capacity) {
+    packFill.value = capacity > 0 ? used / capacity : 0;
+    packFill.title = `Заполненность рюкзака · ${used} / ${capacity}`;
+  },
   selected(title) {
     selection.textContent = title;
     selection.hidden = false;
@@ -210,7 +236,7 @@ window.chanceGo = {
     selectionTimer = setTimeout(() => { selection.hidden = true; }, 1200);
   },
   canVisit(available) {
-    homeVisit.disabled = !available;
+    visitEnabled = Boolean(available);
     updateVisitButton();
   },
   visitResult(message) {
@@ -253,6 +279,7 @@ window.chanceGo = {
         updateVisitButton();
       }
     }
+    const visit = !visitButton.disabled && (taps.has('visit') || mapOpen && edge(0));
     const input = {
       dx, dy,
       forward: any('up', 'up-left', 'up-right') || movePad && (pressed(12) || gamepad?.axes[1] < -.45),
@@ -264,9 +291,9 @@ window.chanceGo = {
       next: !inventory && (taps.has('C') || edge(2)),
       cancel: taps.has('A') || inventory && edge(1),
       inventory: taps.has('inventory'), pause: taps.has('pause'),
-      entry, mapOpen, visit: !visitButton.disabled && (taps.has('visit') || mapOpen && edge(0)),
+      entry, mapOpen, visit: visit ? mapScreen.querySelector('input:checked')?.value : undefined,
       prints: settings['prints-visible'].checked, printOpacity: setting('print-opacity'),
-      resume: taps.has('resume'), cameraMotion: cameraMotion.checked,
+      resume: taps.has('resume'), cameraMotion: cameraMotion.checked, fps: Number(fpsLimit.value),
     };
     if (mapOpen && edge(1)) closeMap();
     pad = {0: pressed(0), 1: pressed(1), 2: pressed(2), mapDirection};
@@ -295,12 +322,13 @@ document.querySelector('#entry-walk').addEventListener('click', () => { entry = 
 mapButton.addEventListener('click', () => {
   clearInput();
   mapOpen = true;
-  homeVisit.checked = false;
+  const previous = mapScreen.querySelector('input:checked');
+  if (previous) previous.checked = false;
   updateVisitButton();
   refresh();
 });
 function updateVisitButton() {
-  visitButton.disabled = !mapScreen.querySelector('input:checked:not(:disabled)');
+  visitButton.disabled = !visitEnabled || !mapScreen.querySelector('input:checked:not(:disabled)');
 }
 function closeMap() {
   mapOpen = false;
@@ -317,6 +345,9 @@ for (const event of ['gesturestart', 'gesturechange']) {
 document.querySelector('#resume').addEventListener('click', () => taps.add('resume'));
 cameraMotion.addEventListener('change', () => {
   try { localStorage.setItem('chance-go:camera-motion', String(cameraMotion.checked)); } catch { /* Optional storage. */ }
+});
+fpsLimit.addEventListener('change', () => {
+  try { localStorage.setItem('chance-go:fps-limit', fpsLimit.value); } catch { /* Optional storage. */ }
 });
 
 function primeGameAudio() {

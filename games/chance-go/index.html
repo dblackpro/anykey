@@ -7,7 +7,7 @@
   <title>CHANCE GO</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="chance-go.css?v=alpha-4">
+  <link rel="stylesheet" href="chance-go.css?v=alpha-5">
 </head>
 <body>
   <main id="game" class="anykey-surface" aria-label="CHANCE GO">
@@ -15,9 +15,14 @@
     <div id="controller" class="anykey-controller" hidden></div>
     <button id="map-button" type="button" aria-label="Карта и телепорт" hidden><canvas id="minimap" width="256" height="256" hidden></canvas></button>
     <div id="walk-tools" hidden>
-      <div id="run-control"><button type="button" aria-pressed="false">БЕГ</button></div>
-      <button id="pack-button" type="button">РЮКЗАК</button>
-      <meter id="stamina" min="0" max="1" value="1" aria-label="Выносливость"></meter>
+      <div class="hud-tool">
+        <button id="pack-button" type="button" aria-label="Рюкзак"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M5 14h14m-8 3h2"/></svg></button>
+        <meter id="pack-fill" min="0" max="1" value="0" aria-label="Заполненность рюкзака" title="Заполненность рюкзака"></meter>
+      </div>
+      <div id="run-control" class="hud-tool">
+        <button type="button" aria-label="Бег" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m9 8 4 1 4 4h3m-7-4-3 6-5 5m5-5 5 1 2 5M9 8l-3 4H3"/></svg></button>
+        <meter id="stamina" min="0" max="1" value="1" aria-label="Выносливость" title="Выносливость" hidden></meter>
+      </div>
     </div>
     <output id="selected-item" hidden></output>
     <section id="entry-screen" class="cover" hidden>
@@ -34,7 +39,7 @@
         <label><input id="visit-home" type="radio" name="visit" value="kursk"><span>Курск — Красная площадь</span></label>
         <label><input type="radio" name="visit" value="moscow" disabled><span>Москва — Красная площадь <small>Участок недоступен</small></span></label>
         <label><input type="radio" name="visit" value="ivanteevka-dam" disabled><span>Ивантеевка — плотина <small>Участок недоступен</small></span></label>
-        <label><input type="radio" name="visit" value="ivanteevka-square" disabled><span>Ивантеевка — Первомайская площадь <small>Участок недоступен</small></span></label>
+        <label><input id="visit-ivanteevka" type="radio" name="visit" value="ivanteevka-square"><span>Ивантеевка — Первомайская площадь</span></label>
         <p id="map-status" role="status"></p>
         <button id="visit-button" type="button" disabled>Телепорт</button>
         <button id="map-cancel" type="button">Отмена</button>
@@ -49,6 +54,7 @@
           <summary>Настройки</summary>
           <button id="audio-toggle" type="button" aria-pressed="false">Звук включён</button>
           <label><input id="camera-motion" type="checkbox" checked> Качание камеры</label>
+          <label>Лимит FPS <select id="fps-limit"><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></label>
           <fieldset id="sound-settings"><legend>Звук</legend>
             <label>Общая громкость <input id="mix-master" type="range" min="0" max="1" step=".05" value="1"></label>
             <label>Шаги <input id="mix-steps" type="range" min="0" max="1" step=".05" value="1"></label>
@@ -75,7 +81,7 @@
     </div>
   </main>
   <script src="index.js"></script>
-  <script>window.chanceGoConfig = {"gdextensionLibs":[],"executable":"index","mainPack":"chance-go-alpha-4.pck","fileSizes":{"index.wasm":37686550,"chance-go-alpha-4.pck":15210720},"canvasResizePolicy":0,"args":[],"focusCanvasOnStart":true};</script>
-  <script type="module" src="chance-go.js?v=alpha-4"></script>
+  <script>window.chanceGoConfig = {"gdextensionLibs":[],"executable":"index","mainPack":"chance-go-alpha-5.pck","fileSizes":{"index.wasm":37686550,"chance-go-alpha-5.pck":15253652},"canvasResizePolicy":0,"args":[],"focusCanvasOnStart":true};</script>
+  <script type="module" src="chance-go.js?v=alpha-5"></script>
 </body>
 </html>
