@@ -7,14 +7,40 @@
   <title>CHANCE GO</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="anykey-controller-v1.1.0.css">
-  <link rel="stylesheet" href="chance-go.css">
+  <link rel="stylesheet" href="chance-go.css?v=alpha-2">
 </head>
 <body>
   <main id="game" class="anykey-surface" aria-label="CHANCE GO">
     <canvas id="canvas" tabindex="0" aria-label="Игровая сцена"></canvas>
     <div id="controller" class="anykey-controller" hidden></div>
-    <canvas id="minimap" width="256" height="256" aria-label="Мини-карта и компас" hidden></canvas>
-    <div id="run-control" hidden><button type="button" aria-pressed="false">Бег</button></div>
+    <button id="map-button" type="button" aria-label="Карта и телепорт" hidden><canvas id="minimap" width="256" height="256" hidden></canvas></button>
+    <div id="walk-tools" hidden>
+      <button id="pause-button" type="button" aria-label="Пауза">☰</button>
+      <div id="run-control"><button type="button" aria-pressed="false">БЕГ</button></div>
+      <button id="pack-button" type="button">РЮКЗАК</button>
+      <meter id="stamina" min="0" max="1" value="1" aria-label="Выносливость"></meter>
+    </div>
+    <output id="selected-item" hidden></output>
+    <section id="entry-screen" class="cover" hidden>
+      <div class="pause-panel">
+        <h1>CHANCE GO</h1>
+        <button id="entry-walk" type="button">Свободная прогулка</button>
+        <button id="entry-prep" type="button">Подготовка</button>
+        <p id="entry-status" role="status"></p>
+      </div>
+    </section>
+    <section id="map-screen" class="cover" hidden>
+      <div class="pause-panel">
+        <h1>Популярные места</h1>
+        <label><input id="visit-home" type="radio" name="visit" checked> Курск — Красная площадь</label>
+        <label><input type="radio" disabled> Москва — Красная площадь <small>Участок недоступен</small></label>
+        <label><input type="radio" disabled> Ивантеевка — плотина <small>Участок недоступен</small></label>
+        <label><input type="radio" disabled> Ивантеевка — Первомайская площадь <small>Участок недоступен</small></label>
+        <p id="map-status" role="status"></p>
+        <button id="visit-button" type="button">Телепорт</button>
+        <button id="map-cancel" type="button">Отмена</button>
+      </div>
+    </section>
     <button id="inventory-exit" type="button" hidden>Закрыть рюкзак</button>
     <section id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
       <div class="pause-panel">
@@ -22,6 +48,16 @@
         <button id="resume" type="button">Продолжить</button>
         <button id="audio-toggle" type="button" aria-pressed="false">Звук включён</button>
         <label><input id="camera-motion" type="checkbox" checked> Качание камеры</label>
+        <fieldset id="sound-settings"><legend>Звук</legend>
+          <label>Общая громкость <input id="mix-master" type="range" min="0" max="1" step=".05" value="1"></label>
+          <label>Шаги <input id="mix-steps" type="range" min="0" max="1" step=".05" value="1"></label>
+          <label>Музыка <input id="mix-music" type="range" min="0" max="1" step=".05" value=".45"></label>
+          <label>Ветер <input id="mix-weather" type="range" min="0" max="1" step=".05" value=".65"></label>
+        </fieldset>
+        <fieldset id="effects-settings"><legend>Эффекты</legend>
+          <label><input id="prints-visible" type="checkbox" checked> Следы на снегу</label>
+          <label>Интенсивность следов <input id="print-opacity" type="range" min="0" max="1" step=".05" value="1"></label>
+        </fieldset>
         <details>
           <summary>Лицензии</summary>
           <p>Карта · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Рельеф · Ho и Hengl, <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">GEDTM30 v1.2</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
@@ -36,7 +72,7 @@
     </div>
   </main>
   <script src="index.js"></script>
-  <script>window.chanceGoConfig = {"executable":"index","gdextensionLibs":[],"focusCanvasOnStart":true,"args":[],"canvasResizePolicy":0,"fileSizes":{"index.wasm":37686550,"index.pck":15143040}};</script>
-  <script type="module" src="chance-go.js"></script>
+  <script>window.chanceGoConfig = {"gdextensionLibs":[],"executable":"index","mainPack":"chance-go-alpha-2.pck","fileSizes":{"index.wasm":37686550,"chance-go-alpha-2.pck":15151764},"canvasResizePolicy":0,"args":[],"focusCanvasOnStart":true};</script>
+  <script type="module" src="chance-go.js?v=alpha-2"></script>
 </body>
 </html>

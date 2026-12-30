@@ -85,3 +85,33 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #10161c; col
 .pause-panel label { display: inline-block; margin: 8px 0 0 8px; }
 .pause-panel details { margin-top: 12px; }
 .pause-panel a { color: #d3ecff; }
+#walk-tools {
+  position:absolute; z-index:2;
+  top:max(5px, env(safe-area-inset-top), var(--host-top, 0px));
+  left:max(8px, env(safe-area-inset-left), var(--host-left, 0px));
+  display:grid; justify-items:start; gap:4px;
+}
+#walk-tools #run-control { position:static; }
+#walk-tools button {
+  min-height:32px; padding:2px 9px; color:white; background:transparent;
+  border:1px solid #e1ecec; border-radius:20px; font:600 11px system-ui;
+  text-shadow:0 1px 3px #122025;
+}
+#walk-tools button[aria-pressed="true"] { border-width:2px; background:transparent; }
+#stamina { width:80px; height:7px; }
+#map-button {
+  position:absolute; top:max(5px, env(safe-area-inset-top), var(--host-top, 0px));
+  right:max(8px, env(safe-area-inset-right), var(--host-right, 0px));
+  border:0; background:none; padding:0; border-radius:50%;
+}
+#map-button #minimap { position:static; display:block; }
+#selected-item {
+  position:absolute; top:8px; left:50%; transform:translateX(-50%); pointer-events:none;
+  color:white; text-shadow:0 1px 3px #001318; font:600 14px system-ui;
+}
+#entry-screen p:empty, #map-screen p:empty { display:none; }
+#map-screen label, #sound-settings label, #effects-settings label { display:block; margin:4px 0; }
+#map-screen small { opacity:.7; }
+#sound-settings label, #effects-settings label { display:grid; grid-template-columns:minmax(110px, 1fr) minmax(100px, 140px); align-items:center; }
+#effects-settings label:first-of-type { display:block; }
+#controller.inventory-mode { z-index:3; }

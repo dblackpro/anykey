@@ -21,6 +21,21 @@ const minimap = mountMinimap(map);
 const foley = createFoley();
 const audio = createEpisodeAudio(foley);
 const wind = createWindAmbience(foley);
+const tools = document.querySelector('#walk-tools');
+const pauseButton = document.querySelector('#pause-button');
+const packButton = document.querySelector('#pack-button');
+const mapButton = document.querySelector('#map-button');
+const mapScreen = document.querySelector('#map-screen');
+const entryScreen = document.querySelector('#entry-screen');
+const stamina = document.querySelector('#stamina');
+const selection = document.querySelector('#selected-item');
+const settingIds = ['mix-master', 'mix-steps', 'mix-music', 'mix-weather', 'prints-visible', 'print-opacity'];
+const settings = Object.fromEntries(settingIds.map(id => [id, document.getElementById(id)]));
+const setting = id => Number(settings[id].value);
+let entry = '';
+let mapOpen = false;
+let selectionTimer;
+let pad = {};
 const mobile = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
 const held = new Set();
 const taps = new Set();
@@ -40,37 +55,45 @@ try {
   cameraMotion.checked = localStorage.getItem('chance-go:camera-motion') !== 'false';
 } catch { /* Optional storage. */ }
 
+for (const [id, control] of Object.entries(settings)) {
+  try {
+    const saved = localStorage.getItem('chance-go:' + id);
+    if (saved !== null) {
+      if (control.type === 'checkbox') control.checked = saved === 'true';
+      else control.value = saved;
+    }
+  } catch { /* Optional storage. */ }
+  control.addEventListener('input', () => {
+    try { localStorage.setItem('chance-go:' + id, control.type === 'checkbox' ? String(control.checked) : control.value); } catch { /* Optional storage. */ }
+    audioState();
+  });
+}
+
 function audioState() {
-  const volume = muted ? 0 : 1;
-  foley.setVolumes({master: volume, music: .45, weather: .65, interface: .8});
+  const volume = muted ? 0 : setting('mix-master');
+  foley.setVolumes({master: volume, steps: setting('mix-steps'), music: setting('mix-music'), weather: setting('mix-weather'), interface: .8});
   audio.update({
     mode: game.dataset.outside === 'true' ? 'walk' : 'module',
     profile: phase === 'profile', chooser: false,
-    paused: phase === 'pause' || phase === 'inventory' || blocked || document.hidden,
-    settings: {volumeMaster: volume, volumeMusic: .45, volumeWeather: .65, volumeInterface: .8, volumeBreath: .65, music:true, wind:true},
+    paused: phase === 'pause' || phase === 'inventory' || mapOpen || blocked || document.hidden,
+    settings: {volumeMaster: volume, volumeMusic: setting('mix-music'), volumeWeather: setting('mix-weather'), volumeInterface: .8, volumeBreath: .65, music:true, wind:true},
   });
   updateWind();
 }
 
 function updateWind() {
-  const active = phase === 'outside' && !document.hidden && !blocked && !muted;
+  const active = phase === 'outside' && !mapOpen && !document.hidden && !blocked && !muted && setting('mix-master') > 0 && setting('mix-weather') > 0;
   wind.update(active ? 'open' : undefined, .72);
 }
 
 const controller = mountAnyKeyController(controls, {
-  labels: {A: 'Присесть', B: 'Действие', C: 'Рюкзак', D: 'Прыжок'},
+  labels: {A: 'Присесть', B: 'Действие', C: 'Сменить предмет', D: 'Прыжок'},
   onInput(key, down) {
     if (down) {
       held.add(key);
-      if (key === 'B' || key === 'C') taps.add(key);
+      if (key === 'A' || key === 'B' || key === 'C') taps.add(key);
     } else held.delete(key);
   },
-  onPause() { if (phase === 'capsule' || phase === 'outside') taps.add('pause'); },
-});
-controls.querySelector('.anykey-pause button').addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
-  event.preventDefault();
-  taps.add('pause');
 });
 
 function clearInput() {
@@ -86,9 +109,14 @@ function clearInput() {
 
 function refresh() {
   const active = booted && !blocked && (phase === 'capsule' || phase === 'outside');
-  controls.hidden = !active;
-  runControl.hidden = !active || !mobile;
-  map.hidden = !active || game.dataset.outside !== 'true';
+  controls.hidden = blocked || mapOpen || (!active && phase !== 'inventory');
+  controls.classList.toggle('inventory-mode', phase === 'inventory');
+  tools.hidden = blocked || mapOpen || !active;
+  mapButton.hidden = !active || mapOpen || game.dataset.outside !== 'true';
+  map.hidden = mapButton.hidden;
+  entryScreen.hidden = blocked || phase !== 'entry';
+  mapScreen.hidden = blocked || !mapOpen;
+  loading.hidden = phase !== 'loading' && phase !== 'loading-walk';
   pauseScreen.hidden = blocked || phase !== 'pause';
   inventoryExit.hidden = blocked || phase !== 'inventory';
   audioToggle.textContent = muted ? 'Звук выключен' : 'Звук включён';
@@ -101,11 +129,39 @@ const surface = setupAnyKeySurface(game, {
   onBlocked(value) { blocked = value; clearInput(); refresh(); },
   requestHostFullscreen() {
     const telegram = window.Telegram?.WebApp;
+    telegram?.expand?.();
     if (!telegram?.isVersionAtLeast?.('8.0') || typeof telegram.requestFullscreen !== 'function') return false;
     telegram.requestFullscreen();
     return true;
   },
 });
+
+function bindTelegram() {
+  const app = window.Telegram?.WebApp;
+  if (!app || app.platform === 'unknown') return;
+  const safeArea = () => {
+    for (const edge of ['top', 'right', 'bottom', 'left']) {
+      const pixels = (Number(app.safeAreaInset?.[edge]) || 0) + (Number(app.contentSafeAreaInset?.[edge]) || 0);
+      game.style.setProperty('--host-' + edge, Math.max(0, pixels) + 'px');
+      game.style.setProperty('--anykey-inset-' + edge, Math.max(0, pixels) + 'px');
+    }
+  };
+  app.ready?.();
+  app.expand?.();
+  safeArea();
+  for (const name of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged']) app.onEvent?.(name, safeArea);
+  if (app.isVersionAtLeast?.('8.0') && typeof app.requestFullscreen === 'function') {
+    try { if (!app.isFullscreen) app.requestFullscreen(); } catch { /* Retry on the first gesture. */ }
+  }
+}
+const telegramLaunch = new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion');
+if (window.Telegram?.WebApp) bindTelegram();
+else if (telegramLaunch) {
+  const sdk = document.createElement('script');
+  sdk.src = 'https://telegram.org/js/telegram-web-app.js?60';
+  sdk.addEventListener('load', bindTelegram, {once:true});
+  document.head.append(sdk);
+}
 
 window.chanceGo = {
   mobile,
@@ -114,6 +170,23 @@ window.chanceGo = {
   testLayout(value) { if (this.inspect) window.chanceGoLayout = JSON.parse(value); },
   showMap(x, z, vx, vz, yaw) { minimap.update(x, z, vx, vz, yaw); updateWind(); },
   sound(kind) { audio.cue(kind); },
+  stamina(value, maximum) { stamina.value = maximum > 0 ? value / maximum : 1; },
+  selected(title) {
+    selection.textContent = title;
+    selection.hidden = false;
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(() => { selection.hidden = true; }, 1200);
+  },
+  canVisit(available) {
+    document.querySelector('#visit-button').disabled = !available;
+    document.querySelector('#visit-home').disabled = !available;
+  },
+  visitResult(message) {
+    if (mapOpen) {
+      document.querySelector('#map-status').textContent = message;
+      if (!message) closeMap();
+    } else document.querySelector('#entry-status').textContent = message;
+  },
   snowStep(softness, speed) {
     if (soundReady && !blocked && !document.hidden && phase === 'outside') foley.play(stepEvent(softness, speed, true), {channel:'steps'});
   },
@@ -132,14 +205,29 @@ window.chanceGo = {
   takeInput() {
     if (blocked || document.hidden) { clearInput(); return '{"background":true}'; }
     const any = (...keys) => keys.some(key => held.has(key));
+    const gamepad = Array.from(navigator.getGamepads?.() ?? []).find(Boolean);
+    const pressed = index => !!gamepad?.buttons[index]?.pressed;
+    const edge = index => pressed(index) && !pad[index];
+    const inventory = phase === 'inventory';
+    const movePad = inventory || mapOpen;
     const input = {
       dx, dy,
-      forward: any('up', 'up-left', 'up-right'), back: any('down', 'down-left', 'down-right'),
-      left: any('left', 'up-left', 'down-left'), right: any('right', 'up-right', 'down-right'),
+      forward: any('up', 'up-left', 'up-right') || movePad && (pressed(12) || gamepad?.axes[1] < -.45),
+      back: any('down', 'down-left', 'down-right') || movePad && (pressed(13) || gamepad?.axes[1] > .45),
+      left: any('left', 'up-left', 'down-left') || movePad && (pressed(14) || gamepad?.axes[0] < -.45),
+      right: any('right', 'up-right', 'down-right') || movePad && (pressed(15) || gamepad?.axes[0] > .45),
       sprint: running, crouch: any('A'), jump: any('D'),
-      use: taps.has('B'), inventory: taps.has('C'), pause: taps.has('pause'),
+      use: taps.has('B') || inventory && edge(0) || !mapOpen && !inventory && edge(1),
+      next: !inventory && (taps.has('C') || edge(2)),
+      cancel: taps.has('A') || inventory && edge(1),
+      inventory: taps.has('inventory'), pause: taps.has('pause'),
+      entry, mapOpen, visit: taps.has('visit') || mapOpen && edge(0) && !document.querySelector('#visit-button').disabled,
+      prints: settings['prints-visible'].checked, printOpacity: setting('print-opacity'),
       resume: taps.has('resume'), cameraMotion: cameraMotion.checked,
     };
+    if (mapOpen && edge(1)) closeMap();
+    pad = {0: pressed(0), 1: pressed(1), 2: pressed(2)};
+    entry = '';
     dx = dy = 0;
     taps.clear();
     return JSON.stringify(input);
@@ -157,7 +245,25 @@ audioToggle.addEventListener('click', () => {
   try { localStorage.setItem('chance-go:muted', String(muted)); } catch { /* Optional storage. */ }
   refresh();
 });
-inventoryExit.addEventListener('click', () => taps.add('C'));
+inventoryExit.addEventListener('click', () => taps.add('inventory'));
+packButton.addEventListener('click', () => taps.add('inventory'));
+pauseButton.addEventListener('click', () => taps.add('pause'));
+document.querySelector('#entry-prep').addEventListener('click', () => { entry = 'prep'; });
+document.querySelector('#entry-walk').addEventListener('click', () => { entry = 'walk'; });
+mapButton.addEventListener('click', () => {
+  clearInput();
+  mapOpen = true;
+  refresh();
+  document.querySelector('#visit-button').focus({preventScroll:true});
+});
+function closeMap() {
+  mapOpen = false;
+  clearInput();
+  refresh();
+  canvas.focus({preventScroll:true});
+}
+document.querySelector('#map-cancel').addEventListener('click', closeMap);
+document.querySelector('#visit-button').addEventListener('click', () => taps.add('visit'));
 document.querySelector('#resume').addEventListener('click', () => taps.add('resume'));
 cameraMotion.addEventListener('change', () => {
   try { localStorage.setItem('chance-go:camera-motion', String(cameraMotion.checked)); } catch { /* Optional storage. */ }
@@ -172,14 +278,14 @@ game.addEventListener('pointerdown', () => {
 }, {capture: true});
 
 game.addEventListener('pointerup', () => {
-  if (mobile && !displayRequested) {
+  if (!displayRequested) {
     displayRequested = true;
     void surface.requestDisplay();
   }
 });
 
 canvas.addEventListener('pointerdown', event => {
-  if (look || event.button !== 0 || blocked || (phase !== 'capsule' && phase !== 'outside')) return;
+  if (mapOpen || look || event.button !== 0 || blocked || (phase !== 'capsule' && phase !== 'outside')) return;
   look = {id: event.pointerId, x: event.clientX, y: event.clientY};
   canvas.setPointerCapture(event.pointerId);
 });
