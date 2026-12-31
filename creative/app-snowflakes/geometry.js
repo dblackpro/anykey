@@ -20,6 +20,7 @@ function canonical(p,n){return rotate(p,Math.round(Math.atan2(p.x,p.y)*n/TAU)*TA
 function transform(polys,a,mirror){return polys.map(p=>{let q=p.map(v=>{let u=xy(v);if(mirror)u.x=-u.x;u=rotate(u,a);return point(u.x,u.y);});if(mirror)q.reverse();return q;});}
 function copies(polys,c){let out=[];for(let i=0;i<c.n;i++){const a=i*TAU/c.n;out.push(...transform(polys,a,false));if(c.mirror)out.push(...transform(polys,a,true));}return clip(out);}
 // Uniform samples along physical distance, not time / pointer event frequency.
+function legacySmooth(p,passes=2){if(p.length<3)return p;let a=p;for(let k=0;k<passes;k++)a=a.map((v,i)=>i===0||i===a.length-1?v:{x:(a[i-1].x+4*v.x+a[i+1].x)/6,y:(a[i-1].y+4*v.y+a[i+1].y)/6});return a;}
 function resamplePath(points,spacing=.4,maxPoints=260){
  if(!points.length)return[];
  const q=[points[0]];for(let i=1;i<points.length;i++) if(dist(points[i],q.at(-1))>1e-5)q.push(points[i]);
@@ -44,6 +45,15 @@ function freehand(points,w){
 }
 function bezier(p){if(p.length<=2)return p;if(p.length===3)return Array.from({length:31},(_,i)=>{let t=i/30,u=1-t;/* middle point lies on curve */let k={x:2*p[1].x-(p[0].x+p[2].x)/2,y:2*p[1].y-(p[0].y+p[2].y)/2};return{x:u*u*p[0].x+2*u*t*k.x+t*t*p[2].x,y:u*u*p[0].y+2*u*t*k.y+t*t*p[2].y};});
  let a=[];for(let i=0;i<p.length-1;i++){let p0=p[Math.max(0,i-1)],p1=p[i],p2=p[i+1],p3=p[Math.min(p.length-1,i+2)];for(let j=0;j<12;j++){let t=j/12,t2=t*t,t3=t2*t,f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);a.push({x:f('x'),y:f('y')});}}a.push(p.at(-1));return a;
+}
+function legacyStroke(points,w,profile=0){
+ if(!points.length)return[];
+ const lens=[0];for(let i=1;i<points.length;i++)lens.push(lens[i-1]+dist(points[i-1],points[i]));
+ let total=lens.at(-1)||1;
+ const r=(i)=>{if(!profile)return w/2;let t=lens[i]/total,cap=[0,.07,.17,.27,.39][profile]??.15;let q=Math.min(1,t/(cap||1),(1-t)/(cap||1));return w/2*Math.max(.055,Math.pow(q,[1,1.8,1.1,.64,.34][profile]??1));};
+ let p=points.map((q,i)=>({...q,r:r(i)})),out=p.map(q=>circle(q.x,q.y,q.r,16));
+ for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],d=dist(a,b);if(d<.00001)continue;let nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d;out.push(positive([point(a.x+nx*a.r,a.y+ny*a.r),point(a.x-nx*a.r,a.y-ny*a.r),point(b.x-nx*b.r,b.y-ny*b.r),point(b.x+nx*b.r,b.y+ny*b.r)]));}
+ return clip(out);
 }
 function taperedStroke(points,w,profile){
  const q=resamplePath(points,clamp(w*.10,.12,.42),260);
@@ -117,6 +127,13 @@ function sampleShape(id){
  default:return circle(0,0,1);
  }
 }
+function legacySampleShape(id){switch(id){
+ case'snowman':return clip([circle(0,-.48,.51,48),circle(0,.29,.39,48),circle(0,.74,.27,48),polygon([[-.42,.84],[.42,.84],[.42,.94],[-.42,.94]])])[0];
+ case'gingerbread':return clip([circle(0,.65,.34,40),polygon([[-.27,.33],[.27,.33],[.86,.08],[.8,-.16],[.27,-.04],[.43,-.91],[.07,-1],[0,-.36],[-.07,-1],[-.43,-.91],[-.27,-.04],[-.8,-.16],[-.86,.08]])])[0];
+ case'deer':return polygon([[-.16,-1],[.16,-1],[.39,-.55],[.42,-.01],[.74,.17],[.91,.54],[.74,.55],[.57,.26],[.54,.66],[.69,.99],[.53,1],[.37,.74],[.36,.38],[.13,.53],[-.13,.53],[-.36,.38],[-.37,.74],[-.53,1],[-.69,.99],[-.54,.66],[-.57,.26],[-.74,.55],[-.91,.54],[-.74,.17],[-.42,-.01],[-.39,-.55]]);
+ case'geo-drop':return polygon(Array.from({length:64},(_,i)=>{let t=i*TAU/64;return[.72*Math.sin(t)*(1-.3*Math.cos(t)),.98*Math.cos(t)];}));
+ default:return sampleShape(id);
+}}
 const presets=[
  ['center-circle','center-star','center-rosette','center-concave'],
  ['star-3','star-4','star-5','star-6'],
@@ -148,7 +165,16 @@ function motifShape(id,size,c,details=true){
  for(let h of holes){const next=clip(p,[positive(h)],'diff');const q=tree(next);if(q.filter(r=>!r.depth).length===1&&q.filter(r=>r.depth%2).length>tree(p).filter(r=>r.depth%2).length&&analyze(next,{...c,min:m}).valid)p=next;}
  return p;
 }
+function legacyFigure(op,c){
+ let p=legacySampleShape(op.id),R=c.D/2;
+ let out=p.map(v=>{let q=rotate({x:v.X/S*op.size*R,y:v.Y/S*op.size*R},op.angle);return point(q.x+op.x*R,q.y+op.y*R);});
+ if(op.fill===3)return[positive(out)];
+ /* Hollow contour has a genuine hole. Clipper inward offset can disappear on a narrow shape:
+    do not simulate with paint; return the geometric contour that fits. */
+ let hole=offset([positive(out)],-op.w*(op.scale??1));return clip([positive(out)],hole,'diff');
+}
 function figure(op,c){
+ if(op.design!==2)return legacyFigure(op,c);
  let R=c.D/2,sz=op.size*R;
  const tr=p=>p.map(v=>{let q=rotate(xy(v),op.angle);return point(q.x+op.x*R,q.y+op.y*R);});
  if(op.fill===3)return motifShape(op.id,sz,c).map(tr);
@@ -164,8 +190,8 @@ function operation(op,c){
  if(op.type==='figure')return variantShape(figure(op,c),c);
  if(op.type==='poly'){let p=op.rings.map(r=>r.map(v=>point(v.x*R,v.y*R)));return op.absolute?clip(p):variantShape(p,c);}
  if(op.type==='stroke'||op.type==='erase'){
- let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=freehand(q,op.w);
- return variantShape(stroke(q,op.w,op.profile||0),c);
+ let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=op.design===2?freehand(q,op.w):legacySmooth(q,2);
+ return variantShape((op.design===2?stroke:legacyStroke)(q,op.w,op.profile||0),c);
  }return [];
 }
 function densify(p,step){let a=[];for(let i=0;i<p.length;i++){let u=xy(p[i]),v=xy(p[(i+1)%p.length]),m=Math.max(1,Math.ceil(dist(u,v)/step));for(let j=0;j<m;j++)a.push({x:u.x+(v.x-u.x)*j/m,y:u.y+(v.y-u.y)*j/m});}return a;}
@@ -255,12 +281,12 @@ function random(c,opts={}){
   preset(motif,0,cy,rr,0,3);
   if(c.n<=8)pair(rand(.49,.54),rand(.64,.69),rand(.32,.43),false,'star-4',rand(.04,.053));
  }
- return ops;
+ return ops.map(op=>({...op,design:2}));
 }
 function designQuality(paths,c){
  const rings=tree(paths),coverage=Math.abs(paths.reduce((a,p)=>a+area(p),0))/(S*S*Math.PI*(c.D/2)**2);
  const holes=rings.filter(r=>r.depth%2),tiny=holes.filter(r=>r.area/(S*S)<c.min*c.min*.45).length;
  return {coverage,holes:holes.length,tiny,clean:coverage>=.045&&coverage<=.57&&holes.length<=c.n*5+4&&tiny<=Math.max(1,c.n/3)};
 }
-Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,families,random,designQuality});
+Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,families,random,designQuality});
 })(window.SnowGeo={});

@@ -92,7 +92,7 @@ function drawContext(){const host=$('toolContext'),oldHeight=host.getBoundingCli
  if(tool==='erase')thickness(erasePresets);
  if(tool==='figures'){
   let r=row();for(let i=0;i<4;i++)r.append(button(['Тонкий контур','Средний контур','Толстый контур','Сплошная заливка'][i],'<circle cx="12" cy="12" r="8" stroke-width="'+[1,2.8,5,1][i]+'" '+(i===3?'fill="currentColor"':'')+'/>',()=>{figureFill=i;figureIntensity=outlinePresets[i];updateFigure();syncWidth();drawContext();paint();},figureFill===i));host.append(r);
-  for(let group of G.presets){let r=document.createElement('div');r.className='group';for(let name of group){let q=G.sampleShape(name),path='M'+q.map(v=>(12+v.X/G.S*8.6).toFixed(2)+','+(12-v.Y/G.S*8.6).toFixed(2)).join('L')+'Z';r.append(button(G.names[name],'<path d="'+path+'" fill="currentColor" stroke="none"/>',()=>{figureType=name;pendingFigure={type:'figure',id:name,x:0,y:name.startsWith('center-')?0:.58,size:name.startsWith('center-')?.19:.14,angle:0,w:1.2,fill:figureFill};updateFigure();syncButtons();drawContext();paint();},figureType===name,'preset'));}host.append(r);}
+  for(let group of G.presets){let r=document.createElement('div');r.className='group';for(let name of group){let q=G.sampleShape(name),path='M'+q.map(v=>(12+v.X/G.S*8.6).toFixed(2)+','+(12-v.Y/G.S*8.6).toFixed(2)).join('L')+'Z';r.append(button(G.names[name],'<path d="'+path+'" fill="currentColor" stroke="none"/>',()=>{figureType=name;pendingFigure={type:'figure',design:2,id:name,x:0,y:name.startsWith('center-')?0:.58,size:name.startsWith('center-')?.19:.14,angle:0,w:1.2,fill:figureFill};updateFigure();syncButtons();drawContext();paint();},figureType===name,'preset'));}host.append(r);}
  }
  if(tool==='text')drawTextContext(host);
  if(tool==='random'){let r=document.createElement('div');r.className='style-choices';for(let key of G.families){let b=button(familyNames[key],familyIcons[key],()=>chooseFamily(key),false,'style-choice');const l=document.createElement('span');l.textContent=familyNames[key];b.append(l);r.append(b);}host.append(r);let cancel=button('Закрыть выбор стиля',icons.x,()=>{tool=previousTool;drawContext();},false);let q=row();q.append(cancel);host.append(q);}
@@ -111,7 +111,7 @@ function screenPath(p){ctx.beginPath();for(let ring of p){if(!ring.length)contin
 function wedge(n=settings.n){let f=frame(),a=Math.PI/n;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,-Math.PI/2-a,-Math.PI/2+a);ctx.closePath();}
 function currentPreview(){
  let op=pendingFigure||active;
- if(pointPath){let points=pointPath.points.slice();if(hoverPoint&&dist(points.at(-1),hoverPoint)>.005)points.push(hoverPoint);op={type:'stroke',points,w:widths[tool],curve:tool==='curve'};}
+ if(pointPath){let points=pointPath.points.slice();if(hoverPoint&&dist(points.at(-1),hoverPoint)>.005)points.push(hoverPoint);op={type:'stroke',design:2,points,w:widths[tool],curve:tool==='curve'};}
  if(!op)return null;
  if(op.type==='warp')return G.warp(base,op,settings);
  let q=G.operation(op,settings);return G.clip(base,q,op.type==='erase'?'diff':'union');
@@ -167,8 +167,8 @@ function randomPrintable(requested){
  // shapes and joined radial branches. Do not silently enable invalid STL.
  const w=Math.max(2.4,settings.min*1.8),r=.18,sz=Math.min(.09,.24*Math.sin(Math.PI/settings.n));
  const fallback=[{type:'figure',id:'center-rosette',x:0,y:0,size:r,angle:0,w,fill:3},{type:'stroke',points:[{x:0,y:.06},{x:0,y:.84}],w,curve:false},{type:'figure',id:'star-4',x:0,y:.83,size:sz,angle:0,w,fill:3},{type:'stroke',points:[{x:0,y:.38},{x:sz*.9,y:.55}],w,curve:false},{type:'figure',id:'geo-circle',x:sz*.9,y:.55,size:sz*.68,angle:0,w,fill:3}];
- try{let v=resolveGeometry(G.build(fallback,settings),settings);let ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0;v.mesh?.dispose();if(ok)return fallback;}catch{}
- return last||fallback;
+ try{let v=resolveGeometry(G.build(fallback,settings),settings);let ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0;v.mesh?.dispose();if(ok)return fallback.map(o=>({...o,design:2}));}catch{}
+ return last||fallback.map(o=>({...o,design:2}));
 }
  function chooseFamily(key){
  if(!confirmMass('Заменить текущий рисунок новым примером «'+familyNames[key]+'»?'))return;
@@ -204,7 +204,7 @@ function applyText(){
  checkpoint();id=newID();settings=conf;ops=[op];sector=false;tool='pen';cancelDrafts();syncSettings();drawContext();rebuild();
 }
 function confirmMass(text){return !ops.length||window.confirm(text);}
-function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',points:pointPath.points,w:widths[tool],curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
+function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',design:2,points:pointPath.points,w:widths[tool],curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
 const touches=new Map();
 function pointerDown(e){
  if(e.button>0||tool==='text'||tool==='random')return;e.preventDefault();let raw=fromScreen(e);
@@ -223,7 +223,7 @@ function pointerDown(e){
  }
  currentGesture={type:'draw',phase:a,pointer:e.pointerId};
  if(tool==='plastic'){active={type:'warp',points:[p],radius:widths.plastic/2,strength};plasticCursor=p;}
- else active={type:tool==='erase'?'erase':'stroke',points:[p],w:widths[tool],profile:tool==='brush'?profile:0,smooth:tool!=='erase'};
+ else active={type:tool==='erase'?'erase':'stroke',design:2,points:[p],w:widths[tool],profile:tool==='brush'?profile:0,smooth:tool!=='erase'};
  paint();
 }
 function pointerMove(e){

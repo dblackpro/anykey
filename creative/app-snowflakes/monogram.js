@@ -53,7 +53,7 @@ function monogram(op,c){
    glyph=G.offset(glyph,thickening);
   }else if(motif){
    const scale=r*(frame==='double'||frame==='iron'?.50:.65);
-   glyph=op.design===2?G.motifShape(motif,scale,c):[G.sampleShape(motif).map(q=>G.point(q.X/G.S*scale,q.Y/G.S*scale))];
+   glyph=op.design===2?G.motifShape(motif,scale,c):[G.legacySampleShape(motif).map(q=>G.point(q.X/G.S*scale,q.Y/G.S*scale))];
    glyph=G.offset(G.offset(glyph,Math.min(.48,scale*.17)),Math.min(.12,scale*.03));
    const prune=G.offset(glyph,-c.min*.57);if(prune.length)glyph=G.offset(prune,c.min*.57);
   }else{

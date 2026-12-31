@@ -59,43 +59,44 @@ function lights(s,tree=false){s.add(new T.HemisphereLight(tree?0xf9eed2:0xe4f5ff
 function cylinder(parent,a,b,r1,r2,material,segments=7){let dir=new T.Vector3().subVectors(b,a),mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,dir.length(),segments),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());parent.add(mesh);return mesh;}
 function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 function spruce(scene,D){
- const rnd=rng(6184),group=new T.Group();scene.add(group);const B=D*.008,wood=new T.MeshStandardMaterial({color:0x544731,roughness:.99}),twigMat=new T.MeshStandardMaterial({color:0x58613a,roughness:.95});
- const branches=[],root=new T.Vector3(0,D*.09,D*.94);
- // The cropped tip of an evergreen has three densely needled forked shoots.
- // All origins are above the view; only tips enter the frame.
- const tips=[new T.Vector3(-D*.24,D*.03,D*.66),new T.Vector3(0,0,D*.54),new T.Vector3(D*.24,-D*.035,D*.66)];
- for(let q=0;q<tips.length;q++){let A=root.clone().add(new T.Vector3((q-1)*D*.018,0,0)),end=tips[q];cylinder(group,A,end,B*1.12,B*.12,wood,7);branches.push({a:A,b:end,main:true});
-  for(let k=1;k<=5;k++){let t=k/6,from=A.clone().lerp(end,t),dir=end.clone().sub(A).normalize(),side=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize().multiplyScalar(k%2===0?1:-1),l=D*(.10-.045*t);
-   let to=from.clone().addScaledVector(dir,l*.55).addScaledVector(side,l*.85).add(new T.Vector3(0,(k%2?1:-1)*l*.32,0));cylinder(group,from,to,B*.38,B*.04,twigMat,6);branches.push({a:from,b:to,main:false});}
- }
- // Only the single central spruce lap remains. Its three fingers all
- // originate from the same stem; no detached decorative neighbour branches.
- // Slightly bowed, tapered five-sided needles (one shared instanced mesh).
- const needleGeo=new T.CylinderGeometry(.055,1,1,5,3,false),np=needleGeo.getAttribute('position');
- for(let i=0;i<np.count;i++){const y=np.getY(i)+.5;np.setX(i,np.getX(i)+Math.pow(y,2)*.34);np.setZ(i,np.getZ(i)+Math.sin(y*Math.PI*.7)*.10);}needleGeo.computeVertexNormals();
- const needleMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.79});let needles=[];
- for(let b of branches){let len=b.a.distanceTo(b.b),num=Math.max(16,Math.round(len/D*(b.main?760:590))),dir=b.b.clone().sub(b.a).normalize(),perp=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize(),up=new T.Vector3().crossVectors(dir,perp).normalize();
-  for(let i=0;i<num;i++){let t=(i+.5)/num,phase=i*2.39996+rnd()*.5,center=b.a.clone().lerp(b.b,t),l=D*(.084+.065*rnd())*(b.main?1.08:1)*(1-.35*t),side=perp.clone().multiplyScalar(Math.cos(phase)).addScaledVector(up,Math.sin(phase));let needleDir=side.multiplyScalar(.89).addScaledVector(dir,.35+.33*rnd()).normalize(),start=center.clone().addScaledVector(needleDir,D*.0024),end=start.clone().addScaledVector(needleDir,l);needles.push({a:start,b:end,color:new T.Color().setHSL(.275+rnd()*.055,.47+rnd()*.25,.19+rnd()*.15),radius:D*(.0012+rnd()*.0009)});}}
+ const rnd=rng(6184),group=new T.Group();scene.add(group);const B=D*.009,wood=new T.MeshStandardMaterial({color:0x665036,roughness:.99}),twigMat=new T.MeshStandardMaterial({color:0x717047,roughness:.95});
+ // A single diagonal spruce lap, as on a real ornament: continuous woody
+ // stem with attached shoots. The cord is tied on its actual centerline.
+ const root=new T.Vector3(D*.43,D*.105,D*.82),tip=new T.Vector3(-D*.34,D*.01,D*.61),dir=tip.clone().sub(root).normalize(),side=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize(),branches=[{a:root,b:tip,main:true}];
+ cylinder(group,root,tip,B*1.1,B*.23,wood,8);
+ for(let k=1;k<=8;k++){let t=k/9,from=root.clone().lerp(tip,t),sign=k%2===0?1:-1,l=D*(.10+.08*rnd())*(1-.18*t),lateral=side.clone().multiplyScalar(sign),aim=from.clone().addScaledVector(dir,l*.57).addScaledVector(lateral,l*.72).add(new T.Vector3(0,(k%3-1)*l*.52,0));cylinder(group,from,aim,B*.43,B*.08,twigMat,6);branches.push({a:from,b:aim,main:false});}
+ const tiePoint=root.clone().lerp(tip,.43/.77);
+ // A slightly curved, flattened conifer needle, not a hair. Shared instances
+ // limit geometry cost while preserving individual length, width and tone.
+ const needleGeo=new T.CylinderGeometry(.035,1,1,5,4,false),np=needleGeo.getAttribute('position');
+ for(let i=0;i<np.count;i++){const y=np.getY(i)+.5;np.setX(i,np.getX(i)+Math.pow(y,2)*1.45);np.setZ(i,np.getZ(i)+Math.sin(y*Math.PI*.7)*.38);}needleGeo.computeVertexNormals();
+ const needleMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.76}),needles=[];
+ for(let b of branches){let len=b.a.distanceTo(b.b),num=Math.max(16,Math.round(len/D*(b.main?520:360))),axis=b.b.clone().sub(b.a).normalize(),perp=new T.Vector3().crossVectors(axis,new T.Vector3(0,1,0)).normalize(),up=new T.Vector3().crossVectors(axis,perp).normalize();
+  for(let i=0;i<num;i++){let t=(i+.5)/num,phase=i*2.39996+rnd()*.55,center=b.a.clone().lerp(b.b,t),l=D*(.12+.08*rnd()*(1-.15*t)),out=perp.clone().multiplyScalar(Math.cos(phase)).addScaledVector(up,Math.sin(phase));let needleDir=out.multiplyScalar(.85).addScaledVector(axis,.37+.31*rnd()).normalize(),start=center.clone().addScaledVector(needleDir,b.main?D*.004:D*.002),end=start.clone().addScaledVector(needleDir,l);needles.push({a:start,b:end,color:new T.Color().setHSL(.273+rnd()*.054,.49+rnd()*.24,.18+rnd()*.17),radius:D*(.005+.0057*rnd())});}}
  const inst=new T.InstancedMesh(needleGeo,needleMat,needles.length),obj=new T.Object3D();
- needles.forEach((v,i)=>{let d=v.b.clone().sub(v.a);obj.position.copy(v.a).add(v.b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());obj.scale.set(v.radius,d.length(),v.radius);obj.updateMatrix();inst.setMatrixAt(i,obj.matrix);inst.setColorAt(i,v.color);});group.add(inst);return group;
+ needles.forEach((v,i)=>{let d=v.b.clone().sub(v.a);obj.position.copy(v.a).add(v.b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());obj.scale.set(v.radius,d.length(),v.radius*.58);obj.updateMatrix();inst.setMatrixAt(i,obj.matrix);inst.setColorAt(i,v.color);});group.add(inst);return{group,tiePoint,tieDirection:dir};
 }
 function festiveBackground(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d'),rnd=rng(729),balls=Array.from({length:34},()=>({x:rnd()*512,y:rnd()*512,r:18+rnd()*60,phase:rnd()*6,alpha:.28+rnd()*.35}));
  const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;
  function paint(t=0){let grad=ctx.createLinearGradient(0,0,512,512);grad.addColorStop(0,'#233C31');grad.addColorStop(.48,'#3D5946');grad.addColorStop(1,'#29443A');ctx.fillStyle=grad;ctx.fillRect(0,0,512,512);for(let b of balls){let a=b.alpha*(.87+.13*Math.sin(t*.55+b.phase)),g=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,239,190,'+a+')');g.addColorStop(.40,'rgba(255,208,120,'+(a*.58)+')');g.addColorStop(.72,'rgba(255,190,92,'+(a*.17)+')');g.addColorStop(1,'rgba(255,208,120,0)');ctx.fillStyle=g;ctx.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r);}tex.needsUpdate=true;}paint();return{tex,paint};
 }
-function treeDecor(D){let scene=new T.Scene();const bg=festiveBackground();scene.background=bg.tex;lights(scene,true);
- const branch=spruce(scene,D),pendulum=new T.Group();pendulum.position.set(0,D*.0056,D*.565);scene.add(pendulum);
- const gold=new T.MeshStandardMaterial({color:0xeaba61,roughness:.32,metalness:.55}),ribbon=new T.Group();pendulum.add(ribbon);
- // The tie wraps the main twig just above its tip and has a small knotted
- // bow. The paired hanging strands meet exactly at the ornament hole anchor.
- const bow=[new T.Vector3(-D*.005,0,0),new T.Vector3(-D*.035,-D*.012,-D*.014),new T.Vector3(-D*.062,-D*.014,D*.034),new T.Vector3(-D*.039,-D*.018,D*.042),new T.Vector3(0,-D*.009,0),new T.Vector3(D*.042,-D*.018,D*.042),new T.Vector3(D*.064,-D*.014,D*.026),new T.Vector3(D*.03,-D*.012,-D*.014),new T.Vector3(D*.005,0,0)];
- ribbon.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(bow),44,D*.0065,7,false),gold));
- const wrap=Array.from({length:13},(_,i)=>{let a=i/12*Math.PI*2;return new T.Vector3(Math.cos(a)*D*.008,Math.sin(a)*D*.008,-D*.003+Math.sin(a)*D*.0018);});
- ribbon.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(wrap),28,D*.0047,6,false),gold));
- const hanger=D*.139,p=[new T.Vector3(-D*.008,0,-D*.008),new T.Vector3(-D*.011,-D*.006,-D*.038),new T.Vector3(-D*.008,-D*.006,-D*.105),new T.Vector3(-D*.003,0,-hanger+D*.008),new T.Vector3(0,0,-hanger),new T.Vector3(D*.008,D*.003,-hanger+D*.01),new T.Vector3(D*.012,D*.006,-D*.073),new T.Vector3(D*.008,0,-D*.024),new T.Vector3(D*.006,0,0)];
- ribbon.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),44,D*.0057,7,false),gold));
- const modelAnchor=new T.Group();modelAnchor.position.z=-hanger;pendulum.add(modelAnchor);return{scene,branch,pendulum,anchor:modelAnchor,tex:bg.tex,paintBackground:bg.paint,D};
+function treeDecor(D,H=2.6){let scene=new T.Scene();const bg=festiveBackground();scene.background=bg.tex;lights(scene,true);
+ const spruceLap=spruce(scene,D),branch=spruceLap.group,pendulum=new T.Group();pendulum.position.copy(spruceLap.tiePoint);scene.add(pendulum);
+ const gold=new T.MeshStandardMaterial({color:0xe9b657,roughness:.39,metalness:.56}),thread=new T.MeshStandardMaterial({color:0xf5d58b,roughness:.34,metalness:.52}),ribbon=new T.Group();pendulum.add(ribbon);
+ const hanger=D*.43,cordR=G.clamp(D*.0078,.36,.62),sep=G.clamp(D*.0063,.41,.72),clearance=H*.5+cordR*1.2+.22,lift=Math.min(hanger*.28,Math.max(1.3,Math.min(3.4,D*.045)));
+ // A small tie encircles the actual oblique branch, rather than floating
+ // nearby. The two strands hang almost straight, with a woven gold highlight.
+ const axis=spruceLap.tieDirection,perp=new T.Vector3().crossVectors(axis,new T.Vector3(0,1,0)).normalize(),up=new T.Vector3().crossVectors(axis,perp).normalize(),wrap=[];
+ for(let i=0;i<=24;i++){let a=i/24*Math.PI*2;wrap.push(perp.clone().multiplyScalar(Math.cos(a)*(D*.006+cordR)).addScaledVector(up,Math.sin(a)*(D*.006+cordR)).addScaledVector(axis,(i/24-.5)*cordR));}
+ const tube=(points,steps,r,material)=>ribbon.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),steps,r,7,false),material));
+ tube(wrap,32,cordR,gold);
+ const knot=new T.Mesh(new T.SphereGeometry(cordR*1.35,8,7),gold);knot.position.set(0,0,-cordR);ribbon.add(knot);
+ const top=D*.015,straight=(sign,t)=>new T.Vector3(sign*sep*(1-.16*t)+D*.0018*Math.sin(t*Math.PI),sign*clearance*Math.pow(t,6),-top-(hanger-lift-top)*t),strand=(sign)=>Array.from({length:25},(_,i)=>straight(sign,i/24));
+ const front=strand(-1),back=strand(1),p=[...front,new T.Vector3(-sep*.25,-clearance,-hanger+lift*.28),new T.Vector3(0,-clearance,-hanger),new T.Vector3(0,-clearance*.5,-hanger),new T.Vector3(0,0,-hanger),new T.Vector3(0,clearance*.5,-hanger),new T.Vector3(0,clearance,-hanger),new T.Vector3(sep*.25,clearance,-hanger+lift*.28),...back.reverse()];
+ tube(p,100,cordR,gold);
+ for(let sign of [-1,1]){const weave=[];for(let i=0;i<=144;i++){const t=i/144,v=straight(sign,t),a=t*Math.PI*2*12;v.x+=Math.cos(a)*cordR*.83;v.y+=Math.sin(a)*cordR*.83;weave.push(v);}tube(weave,144,cordR*.16,thread);}
+ const modelAnchor=new T.Group();modelAnchor.position.z=-hanger;pendulum.add(modelAnchor);return{scene,branch,pendulum,anchor:modelAnchor,tex:bg.tex,paintBackground:bg.paint,D,H};
 }
 class Viewer{
  constructor(host){
@@ -120,12 +121,12 @@ class Viewer{
   };requestAnimationFrame(this.animate);
  }
  resize(){if(!this.available)return;let w=this.host.clientWidth||300,h=this.host.clientHeight||300;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.changed=true;}
- treeCamera(){let d=this.c?.D||70,r=d*1.78,yaw=this.treeYaw,pitch=this.treePitch,targetZ=d*.06;this.camera.position.set(Math.sin(yaw)*Math.cos(pitch)*r,-Math.cos(yaw)*Math.cos(pitch)*r,targetZ+Math.sin(pitch)*r);this.camera.lookAt(0,0,targetZ);}
+ treeCamera(){let d=this.c?.D||70,r=d*2.35/Math.min(1,this.camera.aspect||1),yaw=this.treeYaw,pitch=this.treePitch,targetZ=d*.055;this.camera.position.set(Math.sin(yaw)*Math.cos(pitch)*r,-Math.cos(yaw)*Math.cos(pitch)*r,targetZ+Math.sin(pitch)*r);this.camera.lookAt(0,0,targetZ);}
  reset(mode=this.viewMode){if(!this.available)return;let d=this.c?.D||70;this.viewMode=mode;this.camera.near=Math.max(.001,d*.001);this.camera.far=Math.max(1500,d*16);this.camera.updateProjectionMatrix();this.controls.enabled=this.mode==='normal';this.controls.autoRotate=false;if(this.mode==='tree'){this.treeYaw=this.treeYawTarget=0;this.treePitch=this.treePitchTarget=0;this.treeCamera();}
  else{this.controls.minAzimuthAngle=-Infinity;this.controls.maxAzimuthAngle=Infinity;this.controls.minPolarAngle=0;this.controls.maxPolarAngle=Math.PI;this.controls.minDistance=Math.max(.05,d*.15);this.controls.maxDistance=Math.max(25,d*7);this.controls.enableRotate=mode!=='top';this.controls.target.set(0,0,(this.c?.H||2.6)/2);if(mode==='top')this.camera.position.set(0,-d*.0001,d*1.6);else this.camera.position.set(d*.68,-d*.9,d*1.2);this.controls.update();}
  this.changed=true;}
  setGeometry(g,c,base,issues){this.c={...c};this.geometry=g;this.base=base;const bg=HEX.test(c.background||'')?c.background:DEFAULT_BACKGROUND;this.normal.background.copy(srgb(bg));if(this.host?.style)this.host.style.backgroundColor=bg;applyMaterial(this.mat,g,c);if(!this.available)return;if(this.model)this.normal.remove(this.model);this.model=g?new T.Mesh(g,this.mat):null;if(this.model)this.normal.add(this.model);if(this.mode==='tree'){this.ensureTree();this.attachModel();}this.changed=true;}
- ensureTree(){if(!this.available)return;if(this.festive&&this.festive.D===this.c.D)return;if(this.festive){const disposed=new Set();this.festive.scene.traverse(o=>{if(o.geometry&&o.geometry!==this.geometry&&!disposed.has(o.geometry)){disposed.add(o.geometry);o.geometry.dispose();}if(o.material&&o.material!==this.mat&&!disposed.has(o.material)){disposed.add(o.material);o.material.dispose();}});this.festive.tex.dispose();}this.festive=treeDecor(this.c.D);}
+ ensureTree(){if(!this.available)return;if(this.festive&&this.festive.D===this.c.D&&this.festive.H===this.c.H)return;if(this.festive){const disposed=new Set();this.festive.scene.traverse(o=>{if(o.geometry&&o.geometry!==this.geometry&&!disposed.has(o.geometry)){disposed.add(o.geometry);o.geometry.dispose();}if(o.material&&o.material!==this.mat&&!disposed.has(o.material)){disposed.add(o.material);o.material.dispose();}});this.festive.tex.dispose();}this.festive=treeDecor(this.c.D,this.c.H);}
  attachModel(){if(!this.festive)return;this.festive.anchor.clear();if(!this.geometry||!this.base?.length||!this.c.loop)return;let m=new T.Mesh(this.geometry,this.mat);let pos=G.loopInfo(this.base,this.c);if(!pos)return;let a=pos.angle;
  let rotate=new T.Group();rotate.rotation.x=Math.PI/2;let align=new T.Group();align.rotation.z=a;m.position.set(-pos.x,-pos.y,-this.c.H/2);align.add(m);rotate.add(align);this.festive.anchor.add(rotate);}
  setMode(mode){if(!this.available)return false;this.mode=mode;if(mode==='tree'){this.spinning=false;this.ensureTree();this.attachModel();}else this.spinning=false;this.reset(this.viewMode);this.syncAudio();return true;}
