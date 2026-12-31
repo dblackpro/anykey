@@ -2,19 +2,27 @@
 (function(G){
 'use strict';
 const maxRays=32, frames=['none','circle','double','iron'], separators=['star-4','fir','snowman','gingerbread','deer','geo-heart','plain','none'];
-function layout(text,through,n){
+function layout(text,through,n=3,auto=false){
  const value=String(text).trim().replace(/\s+/gu,' ').toUpperCase();
  if(!value)return{error:'Введи имя или короткую фразу.'};
  const tokens=Array.from(value);
  if(tokens.some(t=>t!==' '&&!Object.hasOwn(window.SnowGlyphs,t)))return{error:'Используй русские или латинские буквы и цифры.'};
- const required=Math.max(3,tokens.length*(through?2:1)),count=Math.max(n,required);
- if(count>maxRays)return{error:'Для этой фразы нужно больше '+maxRays+' лучей. Сократи текст или выбери каждый сектор.'};
- const slots=Array(count).fill(null);tokens.forEach((v,i)=>{slots[i*(through?2:1)]=v===' '?null:v});
- return{value,required,n:count,slots};
+ if(!auto){const required=Math.max(3,tokens.length*(through?2:1)),count=Math.max(n,required);
+  if(count>maxRays)return{error:'Для этой фразы нужно больше '+maxRays+' лучей. Сократи текст или выбери каждый сектор.'};
+  const slots=Array(count).fill(null);tokens.forEach((v,i)=>{slots[i*(through?2:1)]=v===' '?null:v});
+  return{value,required,n:count,slots};
+ }
+ // In the alternating rhythm every letter owns exactly one divider; spaces
+ // between words already occupy that divider and do not create extra empty rays.
+ let seq=through?tokens.filter(t=>t!==' ').flatMap(t=>[t,null]):tokens.map(t=>t===' '?null:t);
+ const required=Math.max(3,seq.length);
+ if(required>maxRays)return{error:'Для этой фразы нужно больше '+maxRays+' лучей. Сократи текст или выбери каждый сектор.'};
+ return{value,required,n:required,slots:[...seq,...Array(required-seq.length).fill(null)]};
 }
 function ring(r,w){const o=G.circle(0,0,r,80),i=G.circle(0,0,Math.max(.05,r-w),80).reverse();return r>w?[o,i]:[o];}
 function monogram(op,c){
- const plan=layout(op.text,op.through,c.n);if(plan.error||plan.n!==c.n)return[];
+ const plan=layout(op.text,op.through,c.n,op.design===2);if(plan.error||plan.n!==c.n)return[];
+ if(op.design===2&&op.frame==='circle')return fineMedallion(op,c,plan);
  const R=c.D/2,cy=.68*R,r=Math.min(.285*R,cy*Math.sin(Math.PI/c.n)*.94),w=Math.min(r*.32,Math.max(c.min*1.35,R*.044));
  const root=Math.max(.12*R,Math.min(.20*R,2*w)),parts=[...ring(root,w)];
  const bridge=(a,b,width=w)=>G.stroke([a,b],width), add=(arr,p)=>arr.push(...p);
@@ -45,7 +53,7 @@ function monogram(op,c){
    glyph=G.offset(glyph,thickening);
   }else if(motif){
    const scale=r*(frame==='double'||frame==='iron'?.50:.65);
-   glyph=[G.sampleShape(motif).map(q=>G.point(q.X/G.S*scale,q.Y/G.S*scale))];
+   glyph=op.design===2?G.motifShape(motif,scale,c):[G.sampleShape(motif).map(q=>G.point(q.X/G.S*scale,q.Y/G.S*scale))];
    glyph=G.offset(G.offset(glyph,Math.min(.48,scale*.17)),Math.min(.12,scale*.03));
    const prune=G.offset(glyph,-c.min*.57);if(prune.length)glyph=G.offset(prune,c.min*.57);
   }else{
@@ -82,6 +90,54 @@ function monogram(op,c){
   if(c.n<=10&&frame!=='none'){const y=root+w*.6,z=Math.min(cy-r-w*.4,y+R*.12),side=Math.min(R*.095,z*Math.sin(Math.PI/c.n)*.48);if(z>y+w*.45&&side>w*.58)for(let sign of [-1,1]){const u=G.rotate(at(0,y),ang),v=G.rotate(at(sign*side,z),ang);add(parts,bridge(u,v,w*.88));}}
  }
  const joined=G.clip(parts),polish=Math.min(.10,r*.018);
+ return G.clip(G.offset(G.offset(joined,polish),-polish));
+}
+// The new medallion uses a thin outside ring, distinct from the glyph.
+// Legacy project records without design:2 continue to use their old frames.
+function fineMedallion(op,c,plan){
+ const R=c.D/2,m=c.min??1.2,cy=(c.n>8?.75:.69)*R,r=Math.min(.29*R,cy*Math.sin(Math.PI/c.n)*.97),w=Math.min(Math.max(m*1.22,R*.028),r*.30),outer=r*.985,inner=outer-w;
+ if(inner<=0)return[];
+ const gap=Math.min(inner*.17,Math.max(.38,m*.46)),maxGlyph=Math.max(.12,inner-gap);
+ const root=Math.max(.12*R,Math.min(.20*R,w*2.7)),parts=[...ring(root,w)],rim=outer-w*.46,stemW=Math.max(w,m*1.15);
+ const add=(arr,p)=>arr.push(...p),pt=(x,y)=>({x,y}),bridge=(a,b,width=w)=>G.stroke([a,b],width),rotate=(p,a)=>G.rotate(p,a);
+ for(let i=0;i<c.n;i++){
+  const t=plan.slots[i],motif=!t&&op.separator!=='none'&&op.separator!=='plain'?op.separator:null;
+  const local=ring(outer,w);let glyph=[];
+  if(t){
+   const contours=window.SnowGlyphs[t],maxR=Math.max(1,...contours.flat().map(([x,y])=>Math.hypot(x,y)));
+   // Fit against the actual outline envelope, reserving space for the ring.
+   const thick=Math.min(maxGlyph*.145,Math.max(.13,m*.36)),scale=Math.max(.08,maxGlyph-thick)/maxR;
+   glyph=G.clip(contours.map(p=>p.map(([x,y])=>G.point(x*scale,y*scale))));
+   const expanded=G.offset(glyph,thick);if(expanded.length&&G.tree(expanded).filter(x=>x.depth%2).length>=G.tree(glyph).filter(x=>x.depth%2).length)glyph=expanded;
+  }else if(motif){glyph=G.motifShape(motif,maxGlyph*.83,c);
+   const thick=G.offset(glyph,Math.min(maxGlyph*.13,m*.34));if(thick.length)glyph=thick;}
+  else if(op.separator==='plain')glyph=[G.circle(0,0,Math.min(maxGlyph,w*.8),40)];
+  add(local,glyph);
+  const comps=G.tree(glyph).filter(q=>q.depth%2===0);
+  // Connect each actual outer contour, including a detached dot or accent.
+  // Prefer extremal serif ends, going outwards (never crossing the counter).
+  for(let j=0;j<comps.length;j++){
+   const vertices=comps[j].p.map(G.xy);
+   const extend=v=>{
+    const d=Math.hypot(v.x,v.y)||1,dx=v.x/d,dy=v.y/d,target=d<1e-4?pt(0,-rim):pt(dx*rim,dy*rim),width=Math.max(m*1.23,w*.98);
+    add(local,bridge(pt(v.x-dx*width*.33,v.y-dy*width*.33),target,width));
+   };
+   if(j===0){
+    // Top and bottom corners rather than a blanket thick glyph; preserve
+    // open areas around each letter and use the tips like extended serifs.
+    const bottom=vertices.reduce((a,b)=>a.y>b.y+.03||Math.abs(a.y-b.y)<.03&&Math.abs(a.x)<Math.abs(b.x)?b:a);
+    const top=vertices.reduce((a,b)=>a.y<b.y-.03||Math.abs(a.y-b.y)<.03&&Math.abs(a.x)<Math.abs(b.x)?b:a);
+    extend(bottom);extend(top);
+   }else extend(vertices.reduce((a,b)=>Math.hypot(a.x,a.y)<Math.hypot(b.x,b.y)?b:a));
+  }
+  const a=-i*G.TAU/c.n;
+  for(let path of G.clip(local))parts.push(path.map(p=>{const q=rotate(pt(p.X/G.S,p.Y/G.S+cy),a);return G.point(q.x,q.y)}));
+  add(parts,bridge(rotate(pt(0,root-w*.42),a),rotate(pt(0,cy-rim),a),stemW));
+  if(c.n<=10){const y=root+w*.6,z=Math.min(cy-outer-w*.24,y+R*.12),side=Math.min(R*.095,z*Math.sin(Math.PI/c.n)*.48);
+   if(z>y+w*.45&&side>w*.58)for(let sign of [-1,1]) add(parts,bridge(rotate(pt(0,y),a),rotate(pt(sign*side,z),a),stemW*.88));
+  }
+ }
+ const joined=G.clip(parts),polish=Math.min(.08,r*.012);
  return G.clip(G.offset(G.offset(joined,polish),-polish));
 }
 Object.assign(G,{maxRays,frames,separators,textLayout:layout,monogram});
