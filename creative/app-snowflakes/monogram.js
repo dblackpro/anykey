@@ -166,7 +166,7 @@ function styledMonogram(op,c,plan){
    const contours=window.SnowGlyphs[t],maxR=Math.max(1,...contours.flat().map(([x,y])=>Math.hypot(x,y)));
    // Use slightly less outline expansion than design 2, especially at larger D.
    // Preserve the topology of A, O, B, P etc. and of separate accents.
-   const thick=Math.min(letterRad*(n>8?(center?.195:.17):.145),Math.max(.075,m*(n>8?(center?.46:.40):.29))),scale=Math.max(.07,letterRad-thick)/maxR;
+   const thick=Math.min(letterRad*(n>8?(center?.195:.17):center&&frame&&n>=7?.165:.145),Math.max(.075,m*(n>8?(center?.46:.40):center&&frame&&n>=7?.39:.29))),scale=Math.max(.07,letterRad-thick)/maxR;
    raw=G.clip(contours.map(p=>p.map(([x,y])=>G.point(x*scale,y*scale))));
    const expanded=G.offset(raw,thick);if(expanded.length&&G.tree(expanded).filter(x=>x.depth%2).length>=G.tree(raw).filter(x=>x.depth%2).length)raw=expanded;
   }else if(divider){
