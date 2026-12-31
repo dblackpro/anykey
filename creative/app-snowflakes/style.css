@@ -51,3 +51,37 @@ dialog{background:var(--panel);color:var(--ink);border-color:var(--outline)}
 :root[data-theme=dark] .title-mark{color:var(--accent)}
 .corner-select.compact-field{width:calc(var(--unit) + 16px)}
 .palette-dialog{max-height:min(78dvh,650px,calc(100dvh - var(--pad-top) - var(--pad-bottom)))}
+
+/* The native Telegram top controls are fixed. Scroll only inside the safe
+   content rectangle, so the canvas/header can never slide under them. */
+html{height:100%;overflow:hidden}
+body{position:fixed;inset:0;width:100%;height:100dvh;height:var(--app-viewport-height,100dvh);min-height:0;overflow:hidden;padding:var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left)}
+.app-scroll{position:relative;width:100%;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y}
+.app-scroll>footer{padding-bottom:8px}
+:root{--bg:#edf3ed;--panel:#fff;--edge:#b5c8b7;--ink:#193f31;--accent:#28734b;--muted:#547061;--outline:#496d56;--control:#224f39;--field-ink:#254e38;--dark-muted:#476c57;--draw-bg:#fff;--draw-ink:#235b43;--gold:#ab873a}
+:root[data-theme=dark]{--bg:#10271f;--panel:#193b2e;--edge:#527362;--ink:#faf8ef;--accent:#e5c777;--muted:#d0dcca;--outline:#dce7d7;--control:#f4f6ec;--field-ink:#f4f6ec;--dark-muted:#c6d9cd;--draw-bg:#18382e;--draw-ink:#f5f2e7;--gold:#e5c777}
+button[data-icon],.icon,.preset,.choice,.style-choice{color:var(--control);border-color:var(--outline)}
+button[aria-pressed=true],button.active{color:var(--accent);border-color:var(--accent)}
+.title-mark{color:var(--accent)}.field output,footer,footer a,.dims,.statusline,.width-slider,.monogram-note,.context>small{color:var(--dark-muted)}
+.width-slider input,.field input[type=range]{accent-color:var(--accent)}.palette .swatch{border-color:var(--panel);box-shadow:0 0 0 2px var(--outline)}
+.color-matrix button{border-color:var(--outline)}.color-matrix button[aria-pressed=true]{border-color:#fff;outline-color:var(--accent)}
+.informer.good,.informer.bad{font-weight:550}
+.informer.good{border-color:#397e4a;color:#225c35;background:#f4fbf2}
+.informer.bad,:root[data-theme=dark] .informer.bad{border:2px solid #fff;outline:1.5px solid #ba263b;color:#a91f32;background:#fff}
+:root[data-theme=dark] .informer.good{border-color:#8ad19d;color:#d9f4d8;background:#183c2d}
+.informer.warn,:root[data-theme=dark] .informer.warn{border-color:#fff;color:#a91f32;background:#fff}
+#viewer .corner button{border-color:#244535;color:#183e2c;background:transparent}
+#viewer .corner button[aria-pressed=true]{border-color:#183e2c;color:#183e2c;box-shadow:inset 0 0 0 1px #183e2c}
+#viewer.light-controls .corner button{border-color:#fff;color:#fff;text-shadow:0 1px 3px #0008;filter:drop-shadow(0 1px 1px #0006)}
+#viewer.light-controls .corner button[aria-pressed=true]{border-color:#fff;color:#fff;box-shadow:inset 0 0 0 1.5px #f0d484}
+.monogram-input{height:var(--unit);min-height:0;padding:4px 10px;border-color:var(--outline);line-height:1.15;font-size:16px}
+.rhythm-choice span{font-size:clamp(10px,2.7vw,15px);font-weight:700;white-space:nowrap;letter-spacing:-.03em}.rhythm-choice .center-rhythm{text-decoration:overline;text-decoration-thickness:1.4px;text-underline-offset:2px}
+.style-choices.text-styles .style-choice{min-height:var(--unit);height:auto;padding:6px 3px;gap:2px}
+.style-choices.text-styles .style-choice svg{width:24px;height:24px}.style-choices.text-styles .style-choice span{font-size:11px}
+@media(max-width:350px){.style-choices.text-styles .style-choice span{font-size:10px}.rhythm-choice span{font-size:10px}}
+.app-scroll{scrollbar-width:none}.app-scroll::-webkit-scrollbar{display:none}
+.informer.bad.active,:root[data-theme=dark] .informer.bad.active{outline:2px solid #ba263b}.informer.good.active,:root[data-theme=dark] .informer.good.active{outline:2px solid #397e4a}
+/* Holiday accents: gold mark, red destructive action always on a white field. */
+header .title-mark,:root[data-theme=dark] header .title-mark{color:var(--gold)}
+:root:not([data-theme=dark]) .toolbar button[aria-pressed=true]{border-color:#ad8d48;box-shadow:inset 0 0 0 1px #ad8d48}
+#clear,#clear[aria-pressed=false],:root[data-theme=dark] #clear{color:#ad2336;border-color:#ad2336;outline:1px solid #fff;background:#fff}

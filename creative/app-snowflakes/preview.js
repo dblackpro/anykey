@@ -55,7 +55,13 @@ function applyMaterial(mat,g,c){
  if(recompile)mat.needsUpdate=true;
  return a;
 }
-function lights(s,tree=false){s.add(new T.HemisphereLight(tree?0xf9eed2:0xe4f5ff,tree?0x173b22:0x35405d,.9));let key=new T.DirectionalLight(tree?0xffdda2:0xfff4e3,tree?1.15:.9);key.position.set(45,-70,140);s.add(key);let fill=new T.DirectionalLight(tree?0xffbc53:0x69d5ff,.4);fill.position.set(-80,50,45);s.add(fill);}
+function lights(s,tree=false){
+ // The foreground ornament is lit independently of the colored backdrop.
+ // Keep white/metallic PLA neutral rather than bathing it in yellow light.
+ s.add(new T.HemisphereLight(tree?0xeaf4ff:0xe4f5ff,tree?0x646e69:0x35405d,tree?.61:.9));
+ let key=new T.DirectionalLight(tree?0xfffcf8:0xfff4e3,tree?1.55:.9);key.position.set(45,tree?-85:-70,tree?115:140);s.add(key);
+ let fill=new T.DirectionalLight(tree?0xd9e8ff:0x69d5ff,tree?.34:.4);fill.position.set(-80,50,45);s.add(fill);
+}
 function cylinder(parent,a,b,r1,r2,material,segments=7){let dir=new T.Vector3().subVectors(b,a),mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,dir.length(),segments),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());parent.add(mesh);return mesh;}
 function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 function spruce(scene,D){
@@ -77,9 +83,26 @@ function spruce(scene,D){
  needles.forEach((v,i)=>{let d=v.b.clone().sub(v.a);obj.position.copy(v.a).add(v.b).multiplyScalar(.5);obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());obj.scale.set(v.radius,d.length(),v.radius*.58);obj.updateMatrix();inst.setMatrixAt(i,obj.matrix);inst.setColorAt(i,v.color);});group.add(inst);return{group,tiePoint,tieDirection:dir};
 }
 function festiveBackground(){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d'),rnd=rng(729),balls=Array.from({length:34},()=>({x:rnd()*512,y:rnd()*512,r:18+rnd()*60,phase:rnd()*6,alpha:.28+rnd()*.35}));
- const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;
- function paint(t=0){let grad=ctx.createLinearGradient(0,0,512,512);grad.addColorStop(0,'#233C31');grad.addColorStop(.48,'#3D5946');grad.addColorStop(1,'#29443A');ctx.fillStyle=grad;ctx.fillRect(0,0,512,512);for(let b of balls){let a=b.alpha*(.87+.13*Math.sin(t*.55+b.phase)),g=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,239,190,'+a+')');g.addColorStop(.40,'rgba(255,208,120,'+(a*.58)+')');g.addColorStop(.72,'rgba(255,190,92,'+(a*.17)+')');g.addColorStop(1,'rgba(255,208,120,0)');ctx.fillStyle=g;ctx.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r);}tex.needsUpdate=true;}paint();return{tex,paint};
+ const size=512,canvas=document.createElement('canvas'),background=document.createElement('canvas');canvas.width=canvas.height=background.width=background.height=size;
+ const ctx=canvas.getContext('2d'),bg=background.getContext('2d'),rnd=rng(729),tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;
+ // One static multilayer illustration behind the real foreground lap.
+ // Shadowed branch silhouettes are generated from scratch and gently blurred.
+ let base=bg.createRadialGradient(size*.52,size*.46,15,size*.48,size*.48,size*.76);
+ base.addColorStop(0,'#174136');base.addColorStop(.51,'#0B2C27');base.addColorStop(1,'#031615');bg.fillStyle=base;bg.fillRect(0,0,size,size);
+ function distantBranch(x,y,angle,length,color,spread,width,blur){
+   bg.save();bg.translate(x,y);bg.rotate(angle);if('filter'in bg)bg.filter='blur('+blur+'px)';
+   bg.lineCap='round';bg.lineWidth=width;bg.strokeStyle=color;bg.beginPath();bg.moveTo(0,0);bg.quadraticCurveTo(length*.5,-length*.018,length,0);bg.stroke();
+   for(let j=1;j<=15;j++){let t=j/16,px=length*t,py=-Math.sin(Math.PI*t)*length*.014,ln=length*spread*(.91-.63*t)*(.82+rnd()*.30);for(let sign of [-1,1]){bg.lineWidth=Math.max(2,width*.44*(1-.38*t));bg.beginPath();bg.moveTo(px,py);bg.quadraticCurveTo(px+ln*.25,py+sign*ln*.56,px+ln*.74,py+sign*ln);bg.stroke();}}
+   bg.restore();
+ }
+ for(let layer=0;layer<3;layer++){let color=['rgba(5,22,25,.5)','rgba(5,46,38,.51)','rgba(14,65,48,.46)'][layer],blur=[10,6,3][layer];for(let i=0;i<8;i++){const left=i%2===0,x=left?-36:548,y=(i/8)*580-38+(rnd()-.5)*68,a=(left?0:Math.PI)+(rnd()-.5)*.8,length=180+rnd()*175;distantBranch(x,y,a,length,color,.22+rnd()*.12,5+layer*2,blur);}}
+ let vignette=bg.createRadialGradient(size*.50,size*.48,size*.18,size*.50,size*.48,size*.75);vignette.addColorStop(0,'rgba(0,9,10,0)');vignette.addColorStop(1,'rgba(0,7,10,.48)');bg.fillStyle=vignette;bg.fillRect(0,0,size,size);
+ // Separate three depths: distant blurred glow, middle bulbs and sharp
+ // small lights. Warm gold and ice-turquoise together, never a yellow wash.
+ const balls=Array.from({length:64},(_,i)=>{let far=i<13,mid=i<37;return{x:rnd()*size,y:rnd()*size,r:far?10+rnd()*18:mid?4+rnd()*7:1.9+rnd()*3.6,phase:rnd()*6,alpha:far?.09+rnd()*.14:mid?.25+rnd()*.29:.42+rnd()*.37,gold:rnd()<.48,far,mid};});
+ function paint(t=0){ctx.drawImage(background,0,0);for(let b of balls){let a=b.alpha*(.89+.11*Math.sin(t*.62+b.phase)),g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*1.35),core=b.gold?'255,237,159':'169,255,248',halo=b.gold?'255,192,79':'65,214,209';
+  g.addColorStop(0,'rgba('+core+','+a+')');g.addColorStop(b.far?.16:.23,'rgba('+core+','+(a*.76)+')');g.addColorStop(.50,'rgba('+halo+','+(a*.27)+')');g.addColorStop(1,'rgba('+halo+',0)');ctx.fillStyle=g;ctx.fillRect(b.x-b.r*1.35,b.y-b.r*1.35,b.r*2.7,b.r*2.7);
+ }tex.needsUpdate=true;}paint();return{tex,paint};
 }
 function treeDecor(D,H=2.6){let scene=new T.Scene();const bg=festiveBackground();scene.background=bg.tex;lights(scene,true);
  const spruceLap=spruce(scene,D),branch=spruceLap.group,pendulum=new T.Group();pendulum.position.copy(spruceLap.tiePoint);scene.add(pendulum);
@@ -115,13 +138,13 @@ class Viewer{
     const moving=Math.abs(this.treeYawTarget-this.treeYaw)>.0005||Math.abs(this.treePitchTarget-this.treePitch)>.0005;
     this.treeYaw+=(this.treeYawTarget-this.treeYaw)*.22;this.treePitch+=(this.treePitchTarget-this.treePitch)*.22;
     if(moving)this.treeCamera();
-    if(this.treeAnimating){this.treeTime+=dt;let t=this.treeTime;this.festive.pendulum.rotation.y=Math.sin(t*.9)*.047;this.festive.pendulum.rotation.x=Math.sin(t*.71+.5)*.021;if(ms-this.treeBgAt>250){this.festive.paintBackground(t);this.treeBgAt=ms;}}
+    if(this.treeAnimating){this.treeTime+=dt;let t=this.treeTime;this.festive.pendulum.rotation.y=Math.sin(t*.9)*.047;this.festive.pendulum.rotation.x=Math.sin(t*.71+.5)*.021;this.festive.anchor.rotation.z=(t*.27)%(Math.PI*2);if(ms-this.treeBgAt>250){this.festive.paintBackground(t);this.treeBgAt=ms;}}
     if(moving||this.treeAnimating||this.changed){this.changed=false;this.render();}
    }else if(this.mode==='normal'){this.controls.autoRotate=this.spinning&&this.viewMode!=='top';this.controls.autoRotateSpeed=2;this.controls.update();if(this.changed||this.spinning){this.changed=false;this.render();}}
   };requestAnimationFrame(this.animate);
  }
- resize(){if(!this.available)return;let w=this.host.clientWidth||300,h=this.host.clientHeight||300;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.changed=true;}
- treeCamera(){let d=this.c?.D||70,r=d*2.35/Math.min(1,this.camera.aspect||1),yaw=this.treeYaw,pitch=this.treePitch,targetZ=d*.055;this.camera.position.set(Math.sin(yaw)*Math.cos(pitch)*r,-Math.cos(yaw)*Math.cos(pitch)*r,targetZ+Math.sin(pitch)*r);this.camera.lookAt(0,0,targetZ);}
+ resize(){if(!this.available)return;let w=this.host.clientWidth||300,h=this.host.clientHeight||300;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.mode==='tree')this.treeCamera();this.changed=true;}
+ treeCamera(){let d=this.c?.D||70,r=d*2.68/Math.min(1,this.camera.aspect||1),yaw=this.treeYaw,pitch=this.treePitch,targetZ=-d*.02;this.camera.position.set(Math.sin(yaw)*Math.cos(pitch)*r,-Math.cos(yaw)*Math.cos(pitch)*r,targetZ+Math.sin(pitch)*r);this.camera.lookAt(0,0,targetZ);}
  reset(mode=this.viewMode){if(!this.available)return;let d=this.c?.D||70;this.viewMode=mode;this.camera.near=Math.max(.001,d*.001);this.camera.far=Math.max(1500,d*16);this.camera.updateProjectionMatrix();this.controls.enabled=this.mode==='normal';this.controls.autoRotate=false;if(this.mode==='tree'){this.treeYaw=this.treeYawTarget=0;this.treePitch=this.treePitchTarget=0;this.treeCamera();}
  else{this.controls.minAzimuthAngle=-Infinity;this.controls.maxAzimuthAngle=Infinity;this.controls.minPolarAngle=0;this.controls.maxPolarAngle=Math.PI;this.controls.minDistance=Math.max(.05,d*.15);this.controls.maxDistance=Math.max(25,d*7);this.controls.enableRotate=mode!=='top';this.controls.target.set(0,0,(this.c?.H||2.6)/2);if(mode==='top')this.camera.position.set(0,-d*.0001,d*1.6);else this.camera.position.set(d*.68,-d*.9,d*1.2);this.controls.update();}
  this.changed=true;}
@@ -129,13 +152,15 @@ class Viewer{
  ensureTree(){if(!this.available)return;if(this.festive&&this.festive.D===this.c.D&&this.festive.H===this.c.H)return;if(this.festive){const disposed=new Set();this.festive.scene.traverse(o=>{if(o.geometry&&o.geometry!==this.geometry&&!disposed.has(o.geometry)){disposed.add(o.geometry);o.geometry.dispose();}if(o.material&&o.material!==this.mat&&!disposed.has(o.material)){disposed.add(o.material);o.material.dispose();}});this.festive.tex.dispose();}this.festive=treeDecor(this.c.D,this.c.H);}
  attachModel(){if(!this.festive)return;this.festive.anchor.clear();if(!this.geometry||!this.base?.length||!this.c.loop)return;let m=new T.Mesh(this.geometry,this.mat);let pos=G.loopInfo(this.base,this.c);if(!pos)return;let a=pos.angle;
  let rotate=new T.Group();rotate.rotation.x=Math.PI/2;let align=new T.Group();align.rotation.z=a;m.position.set(-pos.x,-pos.y,-this.c.H/2);align.add(m);rotate.add(align);this.festive.anchor.add(rotate);}
- setMode(mode){if(!this.available)return false;this.mode=mode;if(mode==='tree'){this.spinning=false;this.ensureTree();this.attachModel();}else this.spinning=false;this.reset(this.viewMode);this.syncAudio();return true;}
+ setMode(mode){if(!this.available)return false;this.mode=mode;if(mode==='tree'){this.spinning=false;this.treeAnimating=true;this.ensureTree();this.treeTime=0;this.festive.pendulum.rotation.set(0,0,0);this.festive.anchor.rotation.set(0,0,0);this.attachModel();}else this.spinning=false;this.reset(this.viewMode);this.syncAudio();return true;}
  render(){if(!this.available)return;let scene=this.mode==='tree'&&this.festive?this.festive.scene:this.normal;if(this.mode==='normal'&&this.viewMode==='top'){let d=this.c?.D||70,half=this.camera.position.distanceTo(this.controls.target)*Math.tan(this.camera.fov*Math.PI/360),f=this.flatCamera;f.left=-half*this.camera.aspect;f.right=half*this.camera.aspect;f.top=half;f.bottom=-half;f.near=.001;f.far=Math.max(1500,d*16);f.position.set(0,0,d*4);f.lookAt(0,0,0);f.updateProjectionMatrix();this.renderer.render(scene,f);}else this.renderer.render(scene,this.camera);}
  png(){if(!this.available||this.mode!=='tree'||!this.geometry)return Promise.reject(Error('preview'));this.renderer.setPixelRatio(Math.min(2.5,Math.max(1.75,window.devicePixelRatio||1)));this.renderer.setSize(900,900,false);let aspect=this.camera.aspect;this.camera.aspect=1;this.camera.updateProjectionMatrix();this.render();return new Promise((resolve,reject)=>{this.renderer.domElement.toBlob(b=>{this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));this.resize();this.camera.aspect=aspect;this.camera.updateProjectionMatrix();this.changed=true;b?resolve(b):reject(Error('PNG'));},'image/png');});}
- setMusic(on){this.enabledMusic=on;this.syncAudio();}
- syncAudio(){
-  let should=this.enabledMusic&&this.mode==='tree'&&this.active&&!document.hidden;
-  if(should&&!this.audio){
+ setMusic(on){this.enabledMusic=on;this.syncAudio(true);}
+ setTreeAnimating(on){this.treeAnimating=Boolean(on);this.changed=true;this.syncAudio(true);}
+ wantsTreeAudio(){return this.enabledMusic&&this.mode==='tree'&&this.treeAnimating&&this.active&&!document.hidden;}
+ syncAudio(gesture=false){
+  const should=this.wantsTreeAudio(),unlock=gesture&&this.enabledMusic&&this.mode==='tree'&&this.treeAnimating&&!document.hidden;
+  if((should||unlock)&&!this.audio){
    this.audio=new Audio('assets/snowflake-tree-loop.mp3');this.audio.loop=true;this.audio.preload='none';
    this.audio.addEventListener('error',()=>{this.audioFailed=true;});
    // The gain node also permits a true gradual fade on iOS, where element
@@ -145,8 +170,8 @@ class Viewer{
   }
   if(!this.audio||this.audioFailed)return;if(this.fadeTimer){clearInterval(this.fadeTimer);clearTimeout(this.fadeTimer);this.fadeTimer=null;}
   const audio=this.audio,target=should?.18:0;
-  if(should){if(this.audioCtx?.state==='suspended')this.audioCtx.resume().catch(()=>{});if(audio.paused)audio.play().catch(()=>{});}
-  if(this.gain&&this.audioCtx){let t=this.audioCtx.currentTime;if(this.gain.gain.cancelAndHoldAtTime)this.gain.gain.cancelAndHoldAtTime(t);else{let v=this.gain.gain.value;this.gain.gain.cancelScheduledValues(t);this.gain.gain.setValueAtTime(v,t);}this.gain.gain.linearRampToValueAtTime(target,t+(should?2.5:1.5));if(!should)this.fadeTimer=setTimeout(()=>{if(this.mode!=='tree'||!this.active||!this.enabledMusic||document.hidden)audio.pause();},1550);return;}
+  if(should||unlock){if(this.audioCtx?.state==='suspended')this.audioCtx.resume().catch(()=>{});if(audio.paused&&(should||this.gain))audio.play().catch(()=>{});}
+  if(this.gain&&this.audioCtx){let t=this.audioCtx.currentTime;if(this.gain.gain.cancelAndHoldAtTime)this.gain.gain.cancelAndHoldAtTime(t);else{let v=this.gain.gain.value;this.gain.gain.cancelScheduledValues(t);this.gain.gain.setValueAtTime(v,t);}this.gain.gain.linearRampToValueAtTime(target,t+(should?2.5:1.5));if(!should)this.fadeTimer=setTimeout(()=>{if(!this.wantsTreeAudio())audio.pause();},1550);return;}
   let tick=()=>{let step=.18*55/(should?2500:1500),delta=target-audio.volume;if(Math.abs(delta)<step){audio.volume=target;clearInterval(this.fadeTimer);this.fadeTimer=null;if(!should)audio.pause();}else audio.volume=Math.max(0,Math.min(1,audio.volume+Math.sign(delta)*step));};this.fadeTimer=setInterval(tick,55);
  }
 }

@@ -174,7 +174,7 @@ function legacyFigure(op,c){
  let hole=offset([positive(out)],-op.w*(op.scale??1));return clip([positive(out)],hole,'diff');
 }
 function figure(op,c){
- if(op.design!==2)return legacyFigure(op,c);
+ if(!(op.design>=2))return legacyFigure(op,c);
  let R=c.D/2,sz=op.size*R;
  const tr=p=>p.map(v=>{let q=rotate(xy(v),op.angle);return point(q.x+op.x*R,q.y+op.y*R);});
  if(op.fill===3)return motifShape(op.id,sz,c).map(tr);
@@ -190,8 +190,8 @@ function operation(op,c){
  if(op.type==='figure')return variantShape(figure(op,c),c);
  if(op.type==='poly'){let p=op.rings.map(r=>r.map(v=>point(v.x*R,v.y*R)));return op.absolute?clip(p):variantShape(p,c);}
  if(op.type==='stroke'||op.type==='erase'){
- let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=op.design===2?freehand(q,op.w):legacySmooth(q,2);
- return variantShape((op.design===2?stroke:legacyStroke)(q,op.w,op.profile||0),c);
+ let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=op.design>=2?freehand(q,op.w):legacySmooth(q,2);
+ return variantShape((op.design>=2?stroke:legacyStroke)(q,op.w,op.profile||0),c);
  }return [];
 }
 function densify(p,step){let a=[];for(let i=0;i<p.length;i++){let u=xy(p[i]),v=xy(p[(i+1)%p.length]),m=Math.max(1,Math.ceil(dist(u,v)/step));for(let j=0;j<m;j++)a.push({x:u.x+(v.x-u.x)*j/m,y:u.y+(v.y-u.y)*j/m});}return a;}
@@ -246,6 +246,28 @@ function analyze(p,c){
  let valid=components===1&&!thin.length;
  return{components,thin,separate,bounds,valid};
 }
+// Minimal, local reinforcement of thin material. Never bridge separated components,
+// never alter outer dimensions, and reject repairs that would erase a real opening.
+function repairThin(paths,c){
+ const m=c.min??1.2,initial=analyze(paths,c);
+ if(initial.components!==1||!initial.thin.length)return paths;
+ const origHoles=tree(paths).filter(r=>r.depth%2&&r.area/S/S>=Math.max(.35,m*m*.28)).map(r=>positive(copy(r.p)));
+ const box=initial.bounds,limit=[polygon([[box.minX,box.minY],[box.maxX,box.minY],[box.maxX,box.maxY],[box.minX,box.maxY]])];
+ const initialArea=Math.abs(paths.reduce((sum,p)=>sum+area(p),0)),residual=clip(initial.thin.map(q=>positive(copy(q))));
+ if(!residual.length)return paths;
+ for(let amount of [m*.12,m*.22,m*.35,m*.48,m*.65,m*.8]){
+  const add=clip(offset(residual,amount),limit,'intersection');
+  const candidate=clip(paths,add,'union'),check=analyze(candidate,c);
+  if(!check.valid)continue;
+  const total=Math.abs(candidate.reduce((sum,p)=>sum+area(p),0));if(total>initialArea*1.22)continue;
+  // Match each original significant cavity to its remaining area and reject
+  // splitting it into unrelated cavities, or losing it completely.
+  const remaining=tree(candidate).filter(r=>r.depth%2).map(r=>positive(copy(r.p)));
+  if(origHoles.some(h=>{let best=0;for(let q of remaining)best=Math.max(best,clip([h],[q],'intersection').reduce((n,r)=>n+Math.abs(area(r)),0));return best<Math.abs(area(h))*.62;}))continue;
+  return candidate;
+ }
+ return paths;
+}
 const families=['crystal','botanical','lace','gothic','ornament','fairytale'];
 function seeded(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 function random(c,opts={}){
@@ -281,12 +303,12 @@ function random(c,opts={}){
   preset(motif,0,cy,rr,0,3);
   if(c.n<=8)pair(rand(.49,.54),rand(.64,.69),rand(.32,.43),false,'star-4',rand(.04,.053));
  }
- return ops.map(op=>({...op,design:2}));
+ return ops.map(op=>({...op,design:3}));
 }
 function designQuality(paths,c){
  const rings=tree(paths),coverage=Math.abs(paths.reduce((a,p)=>a+area(p),0))/(S*S*Math.PI*(c.D/2)**2);
  const holes=rings.filter(r=>r.depth%2),tiny=holes.filter(r=>r.area/(S*S)<c.min*c.min*.45).length;
  return {coverage,holes:holes.length,tiny,clean:coverage>=.045&&coverage<=.57&&holes.length<=c.n*5+4&&tiny<=Math.max(1,c.n/3)};
 }
-Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,families,random,designQuality});
+Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,repairThin,families,random,designQuality});
 })(window.SnowGeo={});
