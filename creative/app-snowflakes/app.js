@@ -81,9 +81,9 @@ function materialSwatch(entry){if(!entry)return null;const colors=entry.colors,c
 function syncViewerContrast(){let hex=settings.background||defaults.background,parts=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),linear=parts.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)),light=viewer.mode==='tree'||(.2126*linear[0]+.7152*linear[1]+.0722*linear[2])<.37;$('viewer').classList.toggle('light-controls',light);}
 function syncColors(){$('backgroundColor').style.setProperty('--sample',settings.background||defaults.background);$('materialColor').style.setProperty('--sample',materialSwatch(materialEntry(settings.material))||settings.color);syncViewerContrast();}
 function syncSettings(){options($('rays'),Array.from({length:G.maxRays-2},(_,i)=>[i+3,i+3]),settings.n);$('diam').value=settings.D;$('height').value=settings.H;pressed($('loop'),settings.loop);pressed($('chamfer'),settings.edge==='chamfer');pressed($('round'),settings.edge==='round');$('heightVal').textContent=settings.H.toFixed(1)+' мм';syncColors();syncButtons();}
-function figureWidth(f){return Math.max(.5,f.size*settings.D/2*figureIntensity/100);}
+function figureWidth(f){return Math.max(.4,f.size*settings.D/2*figureIntensity/100);}
 function updateFigure(){if(pendingFigure){pendingFigure.fill=figureIntensity>=100?3:figureFill;pendingFigure.w=figureWidth(pendingFigure);}}
-function syncWidth(){let v=widths[tool]||2.8;const w=$('width');w.min=tool==='plastic'?4:tool==='figures'?0:.5;w.max=tool==='plastic'?32:tool==='figures'?100:12;w.step=(tool==='plastic'||tool==='figures')?1:.1;w.value=tool==='figures'?figureIntensity:v;$('widthVal').textContent=tool==='figures'?figureIntensity+'%':(+v.toFixed(1))+' мм';w.setAttribute('aria-label',tool==='figures'?'Заполнение фигуры, проценты':'Точная толщина инструмента');w.disabled=['fill','text','random'].includes(tool);}
+function syncWidth(){let v=widths[tool]||2.8;const w=$('width');w.min=tool==='plastic'?4:tool==='figures'?0:.4;w.max=tool==='plastic'?32:tool==='figures'?100:12;w.step=(tool==='plastic'||tool==='figures')?1:.1;w.value=tool==='figures'?figureIntensity:v;$('widthVal').textContent=tool==='figures'?figureIntensity+'%':(+v.toFixed(1))+' мм';w.setAttribute('aria-label',tool==='figures'?'Заполнение фигуры, проценты':'Точная толщина инструмента');w.disabled=['fill','text','random'].includes(tool);}
 function row(){let el=document.createElement('div');el.className='context-row';return el;}
 function lineIcon(w){return '<path d="M4 12h16" stroke-width="'+w+'" />';}
 function drawContext(){const host=$('toolContext'),oldHeight=host.getBoundingClientRect().height;if(contextAnim){contextAnim.cancel();contextAnim=null;}host.style.height='auto';host.style.overflow='';host.replaceChildren();
@@ -129,7 +129,7 @@ function draw2D(){
  if(!sec&&!draft){wedge(ds.n);ctx.fillStyle=dark?'#b8a26324':'#c9e2cd55';ctx.fill();wedge(ds.n);ctx.strokeStyle=dark?'#ac995f':'#8cb79b';ctx.stroke();}
  let pp=draft?null:currentPreview(),display=pp?G.final(pp,renderSettings):paths;
  screenPath(display);ctx.fillStyle=dark?'#f5f2e7':'#235b43';ctx.fill('evenodd');ctx.restore();
- if(showIssues){ctx.save();if(sec){wedge(ds.n);ctx.clip();}screenPath(info.separate||[]);ctx.fillStyle='#d3473888';ctx.fill('evenodd');screenPath(info.thin||[]);ctx.fillStyle='#e49a1caf';ctx.fill('evenodd');ctx.restore();}
+ if(showIssues){ctx.save();if(sec){wedge(ds.n);ctx.clip();}screenPath(info.separate||[]);ctx.fillStyle='#d3473888';ctx.fill('evenodd');ctx.restore();}
  if(pendingFigure&&!draft)figureHandles();
  if(plasticCursor&&!draft){let p=toScreen(plasticCursor),rad=widths.plastic/settings.D*f.r;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,TAU);ctx.strokeStyle='#e58b1f';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);}
  if(pointPath&&!draft){ctx.fillStyle='#f59e0b';for(let p of pointPath.points){let q=toScreen(p);ctx.beginPath();ctx.arc(q.x,q.y,5,0,TAU);ctx.fill();}}
@@ -137,7 +137,8 @@ function draw2D(){
 }
 function handlePoints(fig){let r=fig.size*1.14;const corners=[[-r,-r],[r,-r],[r,r],[-r,r]].map(([x,y])=>{let q=G.rotate({x,y},fig.angle);return{x:fig.x+q.x,y:fig.y+q.y};});let q=G.rotate({x:0,y:r+.065},fig.angle);return{corners,rot:{x:fig.x+q.x,y:fig.y+q.y},center:{x:fig.x,y:fig.y}};}
 function figureHandles(){let h=handlePoints(pendingFigure),c=h.corners.map(toScreen),r=toScreen(h.rot);ctx.save();ctx.strokeStyle='#ec8d18';ctx.fillStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.beginPath();c.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.stroke();ctx.setLineDash([]);let m={x:(c[2].x+c[3].x)/2,y:(c[2].y+c[3].y)/2};ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(r.x,r.y);ctx.stroke();for(let q of c){ctx.fillRect(q.x-9,q.y-9,18,18);ctx.strokeRect(q.x-9,q.y-9,18,18);}ctx.beginPath();ctx.arc(r.x,r.y,13,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}
-function resolveGeometry(model,c,repair=false){
+function resolveGeometry(model,c,repair=true){
+ c={...c,printMin:.4};
  const desired=G.bevelSize(c),factors=c.edge==='none'?[1]:[1,.65,.32,.12,0];let result=null;
  for(const factor of factors){const conf=factor===0?{...c,edge:'none'}:{...c,edgeLimit:desired*factor};let p=G.final(model,conf),a=G.analyze(p,conf);if(repair&&a.components===1&&a.thin.length&&G.repairThin){const fixed=G.repairThin(p,conf),test=G.analyze(fixed,conf);if(test.components===1&&test.thin.length<a.thin.length){p=fixed;a=test;}}let g=null,m=null;
   try{g=P.makeGeometry(p,conf);m=P.check(g);}catch(e){console.error('Geometry',e);}
@@ -148,12 +149,12 @@ function resolveGeometry(model,c,repair=false){
 function rebuild(){
  if(rebuildPending){cancelAnimationFrame(rebuildPending);rebuildPending=0;}
  base=G.build(ops,settings);let old=mesh;valid=false;
- try{const r=resolveGeometry(base,settings,ops.some(o=>o.design===3));paths=r.paths;info=r.info;mesh=r.mesh;meshInfo=r.meshInfo;renderSettings=r.conf;
+ try{const r=resolveGeometry(base,settings);paths=r.paths;info=r.info;mesh=r.mesh;meshInfo=r.meshInfo;renderSettings=r.conf;
   if(mesh){let size=mesh.boundingBox.getSize(new THREE.Vector3());valid=info.valid&&meshInfo.bad===0&&meshInfo.count>0&&Math.abs(size.z-settings.H)<.015;let note=settings.edge!=='none'&&renderSettings.edge==='none'?' · Кромка отключена для прочности':G.bevelSize(renderSettings)+.001<G.bevelThickness(settings)?' · Кромка ограничена для прочности':'';$('dims').textContent=size.x.toFixed(1)+' × '+size.y.toFixed(1)+' × '+size.z.toFixed(1)+' мм'+note;}else $('dims').textContent='';
  }catch(e){console.error('Geometry',e);paths=[];info={components:0,thin:[],separate:[]};mesh=null;meshInfo=null;$('dims').textContent='';}
  viewer.setGeometry(mesh,renderSettings,base,info);if(old&&old!==mesh)old.dispose();
- let msg=[],kind='good';if(!paths.length){msg.push('Нарисуй снежинку');kind='';}else{if(info.components>1){msg.push('Отдельные элементы');kind='bad';}if(info.thin.length){msg.push('Требуется укрепить тонкие перемычки');kind='bad';}if(meshInfo?.bad||!mesh){msg.push('Исправь сложные пересечения');kind='bad';}if(!msg.length){msg.push('Всё в порядке');kind='good';}}
- for(let k of ['drawStatus','printStatus']){let el=$(k);el.className='informer ym-hide-content ym-disable-clickmap '+kind+(showIssues?' active':'');el.textContent=(kind==='good'?'✓ ':kind==='bad'?'● ':'')+msg.join(' · ');}
+ let msg=[],kind='good';if(!paths.length){msg.push('Нарисуй снежинку');kind='';}else{if(info.components>1){msg.push('Отдельные элементы');kind='bad';}if(meshInfo?.bad||!mesh||info.components===1&&!info.valid){msg.push('Не удалось подготовить геометрию');kind='bad';}if(!msg.length){msg.push('Всё в порядке');kind='good';}}
+ for(let k of ['drawStatus','printStatus']){let el=$(k);el.className='informer ym-hide-content ym-disable-clickmap '+kind+(showIssues?' active':'');el.textContent=(kind==='good'?'✓ ':kind==='bad'?'● ':'')+msg.join(' · ');el.title=info.components>1?'Расставить перемычки':'Показать проблемные места';}
  $('download').disabled=!valid;$('pdf').disabled=!paths.length;$('png').disabled=!paths.length||!viewer.available;syncButtons();persist();draw2D();
 }
 function queueRebuild(){if(!rebuildPending)rebuildPending=requestAnimationFrame(rebuild);}
@@ -267,7 +268,17 @@ $('width').oninput=()=>{let v=+$('width').value;if(tool==='figures'){figureInten
 $('width').onchange=drawContext;
 $('example').onclick=()=>{if(tool==='random'){tool=previousTool;}else{if(tool==='text'){endTextSession(true);previousTool='pen';}else previousTool=tool;tool='random';}cancelDrafts();drawContext();paint();};
 $('clear').onclick=()=>{if(!confirmMass('Точно удалить весь текущий рисунок и начать заново?'))return;checkpoint();id=newID();ops=[];settings.loop=false;if(tool==='text')endTextSession();if(tool==='text'||tool==='random')tool='pen';cancelDrafts();syncSettings();drawContext();normalMode();rebuild();};
-function toggleIssues(){showIssues=!showIssues;for(let k of ['drawStatus','printStatus'])$(k).classList.toggle('active',showIssues);syncButtons();paint();if($('printStatus').matches(':focus'))$('drawPanel').scrollIntoView({block:'start',behavior:'smooth'});}
+function toggleIssues(){if(info.components>1){
+ if(!window.confirm('У вас отдельные висящие детали. Расставить перемычки?'))return;
+ const outcome=G.bridgeComponents(base,{...settings,printMin:.4});
+ if(!outcome?.bridges?.length){$('status').textContent='Не удалось автоматически расставить перемычки.';return;}
+ const check=G.analyze(outcome.paths,{...settings,printMin:.4});
+ if(check.components!==1){$('status').textContent='Не удалось соединить все детали.';return;}
+ const R=settings.D/2,rings=outcome.bridges.map(r=>r.map(v=>({x:v.X/G.S/R,y:v.Y/G.S/R})));
+ if(rings.length>2048||rings.some(r=>r.length>=15000)||ops.length>=200){$('status').textContent='Слишком сложный рисунок для автоматических перемычек.';return;}
+ if(tool==='text'){endTextSession();tool='plastic';drawContext();}
+ showIssues=false;commit({type:'poly',absolute:true,bridge:true,rings});$('status').textContent=valid?'Перемычки добавлены. Их форму можно изменить инструментом «Пластика».':'Перемычки добавлены. Проверь пригодность модели.';return;
+ }showIssues=!showIssues;for(let k of ['drawStatus','printStatus'])$(k).classList.toggle('active',showIssues);syncButtons();paint();if($('printStatus').matches(':focus'))$('drawPanel').scrollIntoView({block:'start',behavior:'smooth'});}
 $('drawStatus').onclick=toggleIssues;$('printStatus').onclick=toggleIssues;
 const bgColors=['#ffffff','#f0f3f5','#dce5eb','#c5d0d8','#a7b3bd','#7a8995','#4f606e','#283743','#f2d8d2','#e7b6ac','#d08b7d','#995f58','#e8c7a2','#cfb088','#95795e','#665443','#fff0ad','#efcc6b','#b89c4c','#817035','#d9ecc3','#b7cf8e','#718f64','#3b6449','#d5edf0','#a4d5dc','#68adbf','#3b819e','#d1dff6','#9ebbe2','#6d87bc','#455b86','#e5dcf2','#c6abd7','#997ab3','#674b83','#f1d4e5','#dca2c0','#a56a8d','#794b66','#ffe2d1','#f5b98d','#cd855c','#9c523b','#f4e8d8','#d0bfa5','#a99a82','#57524b'];
 let paletteKind='background',paletteSelection=null,paletteGroup='';
@@ -317,7 +328,7 @@ function validate(s){
  for(let o of s.operations){if(!o||!['stroke','erase','figure','warp','poly','text'].includes(o.type))throw Error('operation');
  if(o.type==='text'){if(o.design===3&&(!['none','circle'].includes(o.frame)||!G.families.includes(o.family)||!['tip','tip-alt','center','center-alt'].includes(o.rhythm)||o.through!==o.rhythm.endsWith('-alt')))throw Error('text style');if(typeof o.text!=='string'||o.text.length>64||typeof o.through!=='boolean'||!G.frames.includes(o.frame)||!G.separators.includes(o.separator)||G.textLayout(o.text,o.through,x.n,o.design>=2).n!==x.n)throw Error('text');}
  else if(o.type==='figure'){if(!G.names[o.id]||!isPoint(o)||!Number.isFinite(o.size)||o.size<.02||o.size>1||!Number.isFinite(o.angle)||!Number.isFinite(o.w)||o.w<.4||!Number.isInteger(o.fill)||o.fill<0||o.fill>3)throw Error('figure');}
- else if(o.type==='poly'){if(!Array.isArray(o.rings)||o.rings.length>10||!o.rings.every(r=>Array.isArray(r)&&r.length<15000&&r.every(isPoint)))throw Error('polygon');}
+ else if(o.type==='poly'){if(!Array.isArray(o.rings)||o.rings.length>(o.absolute===true&&o.bridge===true?2048:10)||!o.rings.every(r=>Array.isArray(r)&&r.length<15000&&r.every(isPoint)))throw Error('polygon');}
  else {if(!Array.isArray(o.points)||o.points.length>600||!o.points.every(isPoint))throw Error('points');if(o.type==='warp'){if(!Number.isFinite(o.radius)||o.radius<1||o.radius>20||!Number.isFinite(o.strength)||o.strength<0||o.strength>1)throw Error('warp');}else if(!Number.isFinite(o.w)||o.w<.4)throw Error('width');}}
  return s;
 }

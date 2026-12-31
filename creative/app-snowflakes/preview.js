@@ -71,6 +71,13 @@ function spruce(scene,D){
  const root=new T.Vector3(D*.43,D*.105,D*.82),tip=new T.Vector3(-D*.34,D*.01,D*.61),dir=tip.clone().sub(root).normalize(),side=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize(),branches=[{a:root,b:tip,main:true}];
  cylinder(group,root,tip,B*1.1,B*.23,wood,8);
  for(let k=1;k<=8;k++){let t=k/9,from=root.clone().lerp(tip,t),sign=k%2===0?1:-1,l=D*(.10+.08*rnd())*(1-.18*t),lateral=side.clone().multiplyScalar(sign),aim=from.clone().addScaledVector(dir,l*.57).addScaledVector(lateral,l*.72).add(new T.Vector3(0,(k%3-1)*l*.52,0));cylinder(group,from,aim,B*.43,B*.08,twigMat,6);branches.push({a:from,b:aim,main:false});}
+ // Continue the parent twig upward out of the picture. The visible lap,
+ // attachment and original lower framing remain unchanged; there is no
+ // exposed, floating stem end even with the permitted camera pitch.
+ const upperRoot=new T.Vector3(D*.54,D*.17,D*1.78),shoulder=new T.Vector3(D*.55,D*.135,D*1.13);
+ cylinder(group,upperRoot,shoulder,B*1.75,B*1.42,wood,8);
+ cylinder(group,shoulder,root,B*1.42,B*1.1,wood,8);
+ branches.push({a:upperRoot,b:shoulder,main:true},{a:shoulder,b:root,main:true});
  const tiePoint=root.clone().lerp(tip,.43/.77);
  // A slightly curved, flattened conifer needle, not a hair. Shared instances
  // limit geometry cost while preserving individual length, width and tone.

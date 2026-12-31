@@ -234,7 +234,7 @@ function loopInfo(p,c){
 function final(p,c){let out=p;if(c.loop&&out.length){const l=loopInfo(out,c);
  out=clip(out,[circle(l.x,l.y,l.outer,72)]);out=clip(out,[circle(l.x,l.y,l.hole,72)],'diff');
  }return out;}
-function analyze(p,c){
+function analyzeLegacy(p,c){
  const t=tree(p),components=t.filter(r=>r.depth%2===0).length,bounds=p.flat().reduce((b,v)=>({minX:Math.min(b.minX,v.X/S),maxX:Math.max(b.maxX,v.X/S),minY:Math.min(b.minY,v.Y/S),maxY:Math.max(b.maxY,v.Y/S)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
  let thin=[],separate=[];
  if(p.length){
@@ -246,9 +246,61 @@ function analyze(p,c){
  let valid=components===1&&!thin.length;
  return{components,thin,separate,bounds,valid};
 }
+// Printing tolerance is independent of the historical 1.2 mm design scale.
+// The outer drawing is not changed by inspection. Only structural bridges,
+// long undersized lines and fully undersized islands are printing defects.
+function groupedComponents(paths){
+ const t=tree(paths);
+ return t.flatMap((r,i)=>r.depth%2?[]:[{outer:r.p,rings:[r.p,...t.filter(h=>h.parent===i&&h.depth%2).map(h=>h.p)]}]);
+}
+function terminalTaper(r,min){
+ if(r.length<3)return true;
+ const points=r.map(xy),mean=points.reduce((a,v)=>({x:a.x+v.x/points.length,y:a.y+v.y/points.length}),{x:0,y:0});
+ let xx=0,yy=0,xy2=0;for(let p of points){const x=p.x-mean.x,y=p.y-mean.y;xx+=x*x;yy+=y*y;xy2+=x*y;}
+ const a=Math.atan2(2*xy2,xx-yy)/2,ux=Math.cos(a),uy=Math.sin(a),q=points.map(v=>({x:(v.x-mean.x)*ux+(v.y-mean.y)*uy,y:-(v.x-mean.x)*uy+(v.y-mean.y)*ux}));
+ let lo=Math.min(...q.map(v=>v.x)),hi=Math.max(...q.map(v=>v.x)),span=hi-lo;
+ if(span<min*1.6)return true;
+ function width(t){let x=lo+t*span,ys=[];for(let i=0;i<q.length;i++){let p=q[i],v=q[(i+1)%q.length];if((p.x<=x&&v.x>x)||(v.x<=x&&p.x>x))ys.push(p.y+(v.y-p.y)*(x-p.x)/(v.x-p.x));}ys.sort((a,b)=>a-b);let w=0;for(let i=1;i<ys.length;i+=2)w+=ys[i]-ys[i-1];return w;}
+ let widths=[.14,.28,.44,.60,.78,.88].map(width);
+ if(widths[0]>widths.at(-1))widths.reverse();
+ const high=Math.max(...widths),low=widths[0],mid=widths[2];
+ if(!high)return true;
+ // A long thin uniform line (even if it has a rounded end) fails this.
+ // A true taper has a narrow terminal end and progressive broadening.
+ let grows=0;for(let i=1;i<widths.length;i++)if(widths[i]+high*.12>=widths[i-1])grows++;
+ return low<high*.58&&mid<high*.87&&grows>=4;
+}
+function analyzePrint(paths,c){
+ const m=c.printMin??c.min??.4,e=Math.max(.001,m/2-.005),groups=groupedComponents(paths),components=groups.length;
+ const bounds=paths.flat().reduce((b,v)=>({minX:Math.min(b.minX,v.X/S),maxX:Math.max(b.maxX,v.X/S),minY:Math.min(b.minY,v.Y/S),maxY:Math.max(b.maxY,v.Y/S)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
+ let thin=[];
+ for(let g of groups){
+  const erode=offset(g.rings,-e),cores=groupedComponents(erode);
+  if(!cores.length){thin.push(g.outer);continue;}
+  const reconstructed=offset(erode,e+.008),residual=clip(g.rings,reconstructed,'diff');
+  const expanded=cores.length>1?cores.map(core=>offset(core.rings,e+.055)):null;
+  let bearing=0;
+  for(let r of residual){
+   const areaMM=Math.abs(area(r))/S/S;if(areaMM<m*m*.045)continue;
+   let joins=0;
+   if(expanded){for(let q of expanded){const inter=clip([positive(copy(r))],q,'intersection');if(inter.reduce((n,x)=>n+Math.abs(area(x)),0)>S*S*.0003)joins++;if(joins>=2)break;}}
+   if(joins>=2){thin.push(r);bearing++;continue;}
+   const b=r.reduce((x,v)=>({minX:Math.min(x.minX,v.X),minY:Math.min(x.minY,v.Y),maxX:Math.max(x.maxX,v.X),maxY:Math.max(x.maxY,v.Y)}),{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity}),len=Math.hypot(b.maxX-b.minX,b.maxY-b.minY)/S;
+   if(len>=m*2.3&&areaMM>=m*m*.13&&!terminalTaper(r,m)){thin.push(r);bearing++;}
+  }
+  // An eroded disconnected core is an actual structural bottleneck even when
+  // sampling/rounding leaves tiny residuals without detected dual contact.
+  if(cores.length>1&&!bearing){
+   const candidates=residual.filter(r=>Math.abs(area(r))/S/S>=m*m*.02);
+   if(candidates.length)thin.push(...candidates);else thin.push(g.outer);
+  }
+ }
+ return{components,thin,separate:groups.slice(1).map(g=>g.outer),bounds,valid:components===1&&!thin.length};
+}
+function analyze(p,c){return c.printMin!==undefined||c.min<=.4?analyzePrint(p,c):analyzeLegacy(p,c);}
 // Minimal, local reinforcement of thin material. Never bridge separated components,
 // never alter outer dimensions, and reject repairs that would erase a real opening.
-function repairThin(paths,c){
+function repairThinLegacy(paths,c){
  const m=c.min??1.2,initial=analyze(paths,c);
  if(initial.components!==1||!initial.thin.length)return paths;
  const origHoles=tree(paths).filter(r=>r.depth%2&&r.area/S/S>=Math.max(.35,m*m*.28)).map(r=>positive(copy(r.p)));
@@ -267,6 +319,108 @@ function repairThin(paths,c){
   return candidate;
  }
  return paths;
+}
+function preservedHoles(paths,candidate,m){
+ const holes=tree(paths).filter(r=>r.depth%2&&r.area/S/S>=Math.max(.06,m*m*.22)).map(r=>positive(copy(r.p)));
+ const remain=tree(candidate).filter(r=>r.depth%2).map(r=>positive(copy(r.p)));
+ return holes.every(h=>remain.some(q=>clip([h],[q],'intersection').reduce((n,r)=>n+Math.abs(area(r)),0)>=Math.abs(area(h))*.63));
+}
+function repairThinPrint(paths,c){
+ const m=c.printMin??c.min??.4,initial=analyzePrint(paths,c);
+ if(initial.components!==1||!initial.thin.length)return paths;
+ const source=clip(initial.thin.map(r=>positive(copy(r))));
+ if(!source.length)return paths;
+ const box=initial.bounds,limit=[polygon([[box.minX,box.minY],[box.maxX,box.minY],[box.maxX,box.maxY],[box.minX,box.maxY]])],
+ originalArea=Math.abs(paths.reduce((n,r)=>n+area(r),0)),localArea=Math.abs(source.reduce((n,r)=>n+area(r),0));
+ // Prefer unchanged dimensions. In the case of a whole undersized line,
+ // outward growth by a fraction of a millimeter is unavoidable.
+ for(const bounded of [true,false])for(let amount of [m*.08,m*.14,m*.22,m*.30,m*.40,m*.52,m*.65]){
+  let extra=offset(source,amount);if(bounded)extra=clip(extra,limit,'intersection');
+  const candidate=clip(paths,extra,'union'),check=analyzePrint(candidate,c);
+  if(!check.valid)continue;
+  const total=Math.abs(candidate.reduce((n,r)=>n+area(r),0));
+  if(total-originalArea>Math.max(originalArea*.25,localArea*2.5+m*m*S*S))continue;
+  if(!preservedHoles(paths,candidate,m))continue;
+  return candidate;
+ }
+ return paths;
+}
+function repairThin(paths,c){return c.printMin!==undefined||c.min<=.4?repairThinPrint(paths,c):repairThinLegacy(paths,c);}
+// Distance of two filled components is attained at a boundary vertex and
+// the opposite segment. Include interior hole boundaries for nested islands.
+function nearestBoundary(a,b){
+ let best={d:Infinity,a:null,b:null};
+ function scan(L,M,reverse){
+  for(let poly of L)for(let p of poly)for(let q of M)for(let i=0;i<q.length;i++){
+   let x=q[i],y=q[(i+1)%q.length],dx=y.X-x.X,dy=y.Y-x.Y,d2=dx*dx+dy*dy;
+   let t=d2?clamp(((p.X-x.X)*dx+(p.Y-x.Y)*dy)/d2,0,1):0,v={X:x.X+t*dx,Y:x.Y+t*dy},d=(p.X-v.X)**2+(p.Y-v.Y)**2;
+   if(d<best.d){best=reverse?{d,a:v,b:p}:{d,a:p,b:v};}
+  }
+ }
+ scan(a,b,false);scan(b,a,true);return best;
+}
+function bridgeComponents(paths,c){
+ const groups=groupedComponents(paths),count=groups.length,m=c.printMin??.4,width=Math.max(.4,m)*1.13;
+ if(count<2)return{paths,bridges:[],segments:[]};
+ // Bounded work for pathological imported documents; the user sees the
+ // unresolved condition rather than a hung tab or invented silhouette.
+ if(count>240||paths.reduce((n,p)=>n+p.length,0)>30000)return{paths,bridges:[],segments:[]};
+ const n=Math.max(1,Math.min(32,Math.round(c.n||1))),theta=TAU/n;
+ let symmetric=false,hub=-1;
+ if(n>=3){
+  const rotated=transform(paths,theta,false),delta=clip(paths,rotated,'diff').concat(clip(rotated,paths,'diff')).reduce((a,r)=>a+Math.abs(area(r)),0),total=Math.abs(paths.reduce((a,r)=>a+area(r),0));
+  symmetric=delta<=Math.max(.035*S*S,total*.0018);
+  if(symmetric)hub=groups.findIndex(g=>ClipperLib.Clipper.PointInPolygon(point(0,0),g.outer)!==0);
+ }
+ const visited=new Set([hub>=0?hub:0]),best=Array(count).fill(null),bridges=[],segments=[];
+ function update(i){for(let j=0;j<count;j++)if(!visited.has(j)){
+  const q=nearestBoundary(groups[i].rings,groups[j].rings),last=best[j],tie=last&&symmetric&&Math.abs(Math.sqrt(q.d)-Math.sqrt(last.d))<=S*.012;
+  if(!last||tie&&i===hub||!tie&&q.d<last.d-1||tie&&last.i!==hub&&q.d<last.d-1)best[j]={...q,i,j};
+ }}
+ update([...visited][0]);
+ // Prim's minimum spanning tree over true contour-to-contour distances.
+ while(visited.size<count){
+  let edge=null;for(let j=0;j<count;j++)if(!visited.has(j)&&best[j]&&(!edge||best[j].d<edge.d))edge=best[j];if(!edge||!edge.a||!edge.b)break;
+  const a=xy(edge.a),b=xy(edge.b);segments.push({a,b,width});visited.add(edge.j);update(edge.j);
+ }
+ if(visited.size!==count)return{paths,bridges:[],segments:[]};
+ // When the minimum tree itself is rotationally invariant, make the
+ // equivalent spokes exact copies of one representative. Never invent
+ // extra edges (a ring of satellites with an MST cannot be invariant).
+ function orbitPattern(){
+  if(!symmetric||segments.length>160)return null;
+  let remaining=new Set(segments.map((_,i)=>i)),chosen=[];
+  while(remaining.size){
+   const first=[...remaining][0],seed=segments[first],orbit=new Map();
+   for(let k=0;k<n;k++){
+    const a=rotate(seed.a,k*theta),b=rotate(seed.b,k*theta);
+    let match=-1,score=Infinity;for(let j of remaining){let v=segments[j],d=Math.min(dist(a,v.a)+dist(b,v.b),dist(a,v.b)+dist(b,v.a));if(d<score){score=d;match=j;}}
+    if(match<0||score>Math.max(.075,width*.17))return null;
+    if(!orbit.has(match))orbit.set(match,{a,b,width});
+   }
+   for(let [index,s] of orbit){chosen.push(s);remaining.delete(index);}
+  }
+  return chosen.length===segments.length?chosen:null;
+ }
+ const equivalent=orbitPattern(),actual=equivalent||segments;
+ for(let {a,b} of actual){
+  const d=dist(a,b);let ux=0,uy=0;if(d>1e-8){ux=(b.x-a.x)/d;uy=(b.y-a.y)/d;}
+  const depth=width*.65,p0={x:a.x-ux*depth,y:a.y-uy*depth},p1={x:b.x+ux*depth,y:b.y+uy*depth};
+  bridges.push(...stroke([p0,p1],width));
+ }
+ const bridgePaths=clip(bridges),joined=clip(paths,bridgePaths,'union');
+ // Rounding at an acute endpoint must not turn a verified tree into a
+ // falsely connected preview. Fall back to the exact nearest endpoints.
+ if(equivalent&&groupedComponents(joined).length!==1){
+  const exact=segments.flatMap(({a,b})=>{let d=dist(a,b)||1,ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,h=width*.65;return stroke([{x:a.x-ux*h,y:a.y-uy*h},{x:b.x+ux*h,y:b.y+uy*h}],width);}),polys=clip(exact);
+  return{paths:clip(paths,polys,'union'),bridges:polys,segments};
+ }
+ return{paths:joined,bridges:bridgePaths,segments:actual};
+}
+function connectComponents(paths,c){return bridgeComponents(paths,c).paths;}
+function repairModel(paths,c){
+ const conf={...c,printMin:c.printMin??.4},result=connectComponents(paths,conf);
+ return repairThinPrint(result,conf);
 }
 const families=['crystal','botanical','lace','gothic','ornament','fairytale'];
 function seeded(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
@@ -310,5 +464,5 @@ function designQuality(paths,c){
  const holes=rings.filter(r=>r.depth%2),tiny=holes.filter(r=>r.area/(S*S)<c.min*c.min*.45).length;
  return {coverage,holes:holes.length,tiny,clean:coverage>=.045&&coverage<=.57&&holes.length<=c.n*5+4&&tiny<=Math.max(1,c.n/3)};
 }
-Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,repairThin,families,random,designQuality});
+Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,repairThin,bridgeComponents,connectComponents,repairModel,families,random,designQuality});
 })(window.SnowGeo={});
