@@ -47,22 +47,28 @@ function options(el,values,selected){el.replaceChildren();for(let value of value
 const defaults={n:6,D:70,mirror:false,H:2.6,edge:'chamfer',min:1.2,loop:false,color:'#f4f7ff'};
 function newID(){let n;try{n=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');let old=JSON.parse(localStorage.getItem('anykey.snowflakes.ids')||'[]');while(old.includes(n))n=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');old.push(n);localStorage.setItem('anykey.snowflakes.ids',JSON.stringify(old.slice(-2000)));}catch{n=String(Math.floor(Math.random()*1000000)).padStart(6,'0');}return n;}
 let settings={...defaults},renderSettings={...defaults},id=null,ops=[],undo=[],redo=[],saved=false,tool='pen',sector=false,showIssues=false,base=[],paths=[],info={components:0,thin:[],separate:[]},mesh=null,meshInfo=null,valid=false,rebuildPending=0,paintPending=0,active=null,pendingFigure=null,currentGesture=null,pointPath=null,hoverPoint=null,plasticCursor=null,widths={pen:2.8,brush:3.2,segment:2.8,curve:2.8,plastic:12,erase:4,figures:1.2},profile=2,continuous={segment:false,curve:false},strength=.65,figureFill=0,figureIntensity=18,figureType='center-rosette',contextAnim=null,treeLoading=false,customColor='#f5cb26',pngBlob=null;
-const toolDefs=[['pen','Карандаш'],['brush','Кисть'],['segment','Отрезок'],['curve','Кривая'],['fill','Заливка'],['figures','Фигуры'],['plastic','Пластика'],['erase','Ластик']];
+icons.line=icons.segment;icons.text='<path d="M3 21 10 3h4l7 18M6 15h12M2 21h7m6 0h7M9 3h6"/>';
+const toolDefs=[['pen','Карандаш'],['brush','Кисть'],['line','Линия'],['fill','Заливка'],['figures','Фигуры'],['text','Текст'],['plastic','Пластика'],['erase','Ластик']];
+const familyNames={crystal:'Кристалл',botanical:'Ботаника',lace:'Ажур',gothic:'Готика',ornament:'Орнамент',fairytale:'Сказка'};
+const familyIcons={crystal:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4"/>',botanical:'<path d="M12 22V2m0 7c-5 0-7-3-7-6 5 0 7 3 7 6Zm0 6c5 0 7-3 7-6-5 0-7 3-7 6Zm0 6c-5 0-7-3-7-6 5 0 7 3 7 6Z"/>',lace:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="6" cy="15" r="3"/><circle cx="18" cy="15" r="3"/><path d="M12 8v1m-2 5-2 1m6-1 2 1"/>',gothic:'<path d="M4 21V10c0-4 8-8 8-8s8 4 8 8v11ZM8 21V12l4-6 4 6v9M4 17h16"/>',ornament:'<path d="m12 2 3 6 7 4-7 3-3 7-3-7-7-3 7-4z"/><circle cx="12" cy="12" r="3"/>',fairytale:'<path d="M4 16h7L7.5 9 4 16Zm3.5 0v5M4 11h7L7.5 4 4 11Zm12 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 0a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>'};
+const framesIcons=['<path d="M5 19 10 5h4l5 14M7 14h10"/>','<circle cx="12" cy="12" r="10"/><path d="m8 17 3-10h2l3 10m-7-4h6"/>','<circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="8"/><path d="m9 16 2-8h2l2 8m-5-3h4"/>','<circle cx="12" cy="12" r="10"/><path d="M7 4c6 0 0 7-3 4m16 0c-3 3-9-4-3-4M4 16c3-3 9 4 3 4m13-4c-3-3-9 4-3 4M9 16l2-8h2l2 8m-5-3h4"/>'];
+let lineMode='segment',previousTool='pen',textDraft={text:'',through:false,frame:'circle',separator:'star-4'},textTimer=null,textCandidate=null;
 const widthPresets=[1.2,2.1,3.2,5.2],erasePresets=[1.5,3,5,8],plasticPresets=[6,10,16,24],outlinePresets=[18,42,72,100];
 const snapshot=()=>({version:4,id,settings:copy(settings),operations:copy(ops)});
 function checkpoint(){undo.push(snapshot());if(undo.length>45)undo.shift();redo=[];saved=false;syncButtons();}
 function restore(s){id=s.id;settings=copy(s.settings);ops=copy(s.operations);saved=false;cancelDrafts();syncSettings();rebuild();}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(snapshot()));}catch{}}
-function syncButtons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;pressed($('mirror'),settings.mirror);pressed($('sectorView'),sector);iconButton($('sectorView'),sector?'circle':'sector',sector?'Показать всю снежинку':'Показать сектор');for(let [k] of toolDefs){const b=$('tool-'+k);if(b)pressed(b,tool===k);} $('figureActions').hidden=!pendingFigure;}
+function syncButtons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;pressed($('mirror'),settings.mirror);pressed($('sectorView'),sector);iconButton($('sectorView'),sector?'circle':'sector',sector?'Показать всю снежинку':'Показать сектор');for(let [k] of toolDefs){const b=$('tool-'+k);if(b)pressed(b,k==='line'?tool==='segment'||tool==='curve':tool===k);} $('figureActions').hidden=!pendingFigure;}
 function syncColors(){document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===settings.color));const custom=$('materialColor');if(!colors.some(x=>x[1]===settings.color))customColor=settings.color;custom.value=customColor;custom.classList.toggle('active',!colors.some(x=>x[1]===settings.color));}
-function syncSettings(){options($('rays'),Array.from({length:10},(_,i)=>[i+3,i+3]),settings.n);$('diam').value=settings.D;$('height').value=settings.H;pressed($('loop'),settings.loop);pressed($('chamfer'),settings.edge==='chamfer');pressed($('round'),settings.edge==='round');$('heightVal').textContent=settings.H.toFixed(1)+' мм';syncColors();syncButtons();}
+function syncSettings(){options($('rays'),Array.from({length:G.maxRays-2},(_,i)=>[i+3,i+3]),settings.n);$('diam').value=settings.D;$('height').value=settings.H;pressed($('loop'),settings.loop);pressed($('chamfer'),settings.edge==='chamfer');pressed($('round'),settings.edge==='round');$('heightVal').textContent=settings.H.toFixed(1)+' мм';syncColors();syncButtons();}
 function figureWidth(f){return Math.max(.5,f.size*settings.D/2*figureIntensity/100);}
 function updateFigure(){if(pendingFigure){pendingFigure.fill=figureIntensity>=100?3:figureFill;pendingFigure.w=figureWidth(pendingFigure);}}
-function syncWidth(){let v=widths[tool]||2.8;const w=$('width');w.min=tool==='plastic'?4:tool==='figures'?0:.5;w.max=tool==='plastic'?32:tool==='figures'?100:12;w.step=(tool==='plastic'||tool==='figures')?1:.1;w.value=tool==='figures'?figureIntensity:v;$('widthVal').textContent=tool==='figures'?figureIntensity+'%':(+v.toFixed(1))+' мм';w.setAttribute('aria-label',tool==='figures'?'Заполнение фигуры, проценты':'Точная толщина инструмента');w.disabled=tool==='fill';}
+function syncWidth(){let v=widths[tool]||2.8;const w=$('width');w.min=tool==='plastic'?4:tool==='figures'?0:.5;w.max=tool==='plastic'?32:tool==='figures'?100:12;w.step=(tool==='plastic'||tool==='figures')?1:.1;w.value=tool==='figures'?figureIntensity:v;$('widthVal').textContent=tool==='figures'?figureIntensity+'%':(+v.toFixed(1))+' мм';w.setAttribute('aria-label',tool==='figures'?'Заполнение фигуры, проценты':'Точная толщина инструмента');w.disabled=['fill','text','random'].includes(tool);}
 function row(){let el=document.createElement('div');el.className='context-row';return el;}
 function lineIcon(w){return '<path d="M4 12h16" stroke-width="'+w+'" />';}
 function drawContext(){const host=$('toolContext'),oldHeight=host.getBoundingClientRect().height;if(contextAnim){contextAnim.cancel();contextAnim=null;}host.style.height='auto';host.style.overflow='';host.replaceChildren();
  function thickness(preset,brush=false){let r=row();for(let i=0;i<preset.length;i++)r.append(button('Толщина '+preset[i]+' мм',brush?'<path d="M3 12Q12 '+(12-i*2-1)+' 21 12Q12 '+(13+i*2)+' 3 12Z" fill="currentColor" stroke="none"/>':lineIcon([1,2.2,4,6.2][i]),()=>{widths[tool]=preset[i];if(pendingFigure){pendingFigure.w=preset[i];}syncWidth();drawContext();paint();},Math.abs(widths[tool]-preset[i])<.05));host.append(r);}
+ if(tool==='segment'||tool==='curve'){let r=row();for(let key of ['segment','curve'])r.append(button(key==='segment'?'Прямая':'Кривая',icons[key],()=>{lineMode=tool=key;pointPath=null;hoverPoint=null;drawContext();paint();},tool===key));host.append(r);}
  if(tool==='pen'||tool==='brush'||tool==='segment'||tool==='curve')thickness(widthPresets,tool==='brush');
  if(tool==='brush'){let r=row();for(let i=1;i<=4;i++)r.append(button('Профиль нажима '+i,'<path d="M2 12C'+[3,5,7,9][i-1]+' '+(13-i*2)+' 18 '+(13-i*2)+' 22 12C18 '+(11+i*2)+' '+[3,5,7,9][i-1]+' '+(11+i*2)+' 2 12Z" fill="currentColor"/>',()=>{profile=i;drawContext();},profile===i));host.append(r);}
  if(tool==='segment'||tool==='curve'){let r=row();r.append(button(tool==='segment'?'Две точки':'Три точки',icons[tool==='segment'?'points':'triple'],()=>{continuous[tool]=false;pointPath=null;drawContext();paint();},!continuous[tool]));r.append(button('Непрерывная линия — удерживай для завершения',icons[tool==='segment'?'poly':'spline'],()=>{continuous[tool]=true;pointPath=null;drawContext();paint();},continuous[tool]));host.append(r);}
@@ -72,12 +78,14 @@ function drawContext(){const host=$('toolContext'),oldHeight=host.getBoundingCli
   let r=row();for(let i=0;i<4;i++)r.append(button(['Тонкий контур','Средний контур','Толстый контур','Сплошная заливка'][i],'<circle cx="12" cy="12" r="8" stroke-width="'+[1,2.8,5,1][i]+'" '+(i===3?'fill="currentColor"':'')+'/>',()=>{figureFill=i;figureIntensity=outlinePresets[i];updateFigure();syncWidth();drawContext();paint();},figureFill===i));host.append(r);
   for(let group of G.presets){let r=document.createElement('div');r.className='group';for(let name of group){let q=G.sampleShape(name),path='M'+q.map(v=>(12+v.X/G.S*8.6).toFixed(2)+','+(12-v.Y/G.S*8.6).toFixed(2)).join('L')+'Z';r.append(button(G.names[name],'<path d="'+path+'" fill="currentColor" stroke="none"/>',()=>{figureType=name;pendingFigure={type:'figure',id:name,x:0,y:name.startsWith('center-')?0:.58,size:name.startsWith('center-')?.19:.14,angle:0,w:1.2,fill:figureFill};updateFigure();syncButtons();drawContext();paint();},figureType===name,'preset'));}host.append(r);}
  }
+ if(tool==='text')drawTextContext(host);
+ if(tool==='random'){let r=document.createElement('div');r.className='style-choices';for(let key of G.families){let b=button(familyNames[key],familyIcons[key],()=>chooseFamily(key),false,'style-choice');const l=document.createElement('span');l.textContent=familyNames[key];b.append(l);r.append(b);}host.append(r);let cancel=button('Закрыть выбор стиля',icons.x,()=>{tool=previousTool;drawContext();},false);let q=row();q.append(cancel);host.append(q);}
  syncWidth();syncButtons();
  const newHeight=host.getBoundingClientRect().height;
  if(Math.abs(oldHeight-newHeight)>2&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&host.animate){host.style.overflow='hidden';const anim=host.animate([{height:oldHeight+'px'},{height:newHeight+'px'}],{duration:225,easing:'ease-in-out'});contextAnim=anim;anim.finished.then(()=>{if(contextAnim===anim){contextAnim=null;host.style.overflow='';}}).catch(()=>{});}
 }
-for(let [k,name] of toolDefs){let b=button(name,icons[k],()=>{tool=k;cancelDrafts();showIssues=false;drawContext();paint();},tool===k,'icon');b.id='tool-'+k;$('toolbar').append(b);}
-function cancelDrafts(){active=null;pendingFigure=null;pointPath=null;hoverPoint=null;plasticCursor=null;currentGesture=null;syncButtons();}
+for(let [k,name] of toolDefs){let b=button(name,icons[k],()=>{tool=k==='line'?lineMode:k;cancelDrafts();showIssues=false;drawContext();paint();},tool===k,'icon');b.id='tool-'+k;$('toolbar').append(b);}
+function cancelDrafts(){clearTimeout(textTimer);textCandidate=null;active=null;pendingFigure=null;pointPath=null;hoverPoint=null;plasticCursor=null;currentGesture=null;syncButtons();}
 function frame(){if(!sector)return{x:500,y:500,r:385};const r=Math.min(740,410/Math.sin(Math.PI/settings.n));return{x:500,y:500+r/2,r};}
 function toScreen(v){let f=frame();return{x:f.x+v.x*f.r,y:f.y-v.y*f.r};}
 function fromScreen(e){let r=canvas.getBoundingClientRect(),f=frame();return{x:((e.clientX-r.left)/r.width*1000-f.x)/f.r,y:(f.y-(e.clientY-r.top)/r.height*1000)/f.r};}
@@ -130,14 +138,15 @@ function rebuild(){
 }
 function queueRebuild(){if(!rebuildPending)rebuildPending=requestAnimationFrame(rebuild);}
 function commit(op){if(!op)return;checkpoint();ops.push(op);if(ops.length>200){ops.pop();undo.pop();$('status').textContent='Слишком много действий. Сохрани рисунок или начни заново.';}active=null;pendingFigure=null;pointPath=null;hoverPoint=null;rebuild();}
-function randomPrintable(){
+function randomPrintable(requested){
  // Pick one coherent design language, then vary its seed. A candidate has the
  // same geometry in SVG/STL; fragmented or overfilled variants are rejected.
- const family=G.families[Math.floor(Math.random()*G.families.length)],seed=Math.floor(Math.random()*4294967296);let last=null,bestValid=null;
+ const family=requested||G.families[Math.floor(Math.random()*G.families.length)],seed=Math.floor(Math.random()*4294967296);let last=null,bestValid=null;
  for(let i=0;i<5;i++){let candidate=G.random(settings,{family,seed:(seed+i*2654435761)>>>0});last=candidate;
   try{let v=resolveGeometry(G.build(candidate,settings),settings);const ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0,q=G.designQuality(v.paths,settings);v.mesh?.dispose();if(ok){bestValid=candidate;if(q.clean)return candidate;}}catch{}
  }
  if(bestValid)return bestValid;
+ if(requested)return null;
  // A compact printable ornamental fallback, still composed of multiple
  // shapes and joined radial branches. Do not silently enable invalid STL.
  const w=Math.max(2.4,settings.min*1.8),r=.18,sz=Math.min(.09,.24*Math.sin(Math.PI/settings.n));
@@ -145,11 +154,47 @@ function randomPrintable(){
  try{let v=resolveGeometry(G.build(fallback,settings),settings);let ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0;v.mesh?.dispose();if(ok)return fallback;}catch{}
  return last||fallback;
 }
- function confirmMass(text){return !ops.length||window.confirm(text);}
+ function chooseFamily(key){
+ if(!confirmMass('Заменить текущий рисунок новым примером «'+familyNames[key]+'»?'))return;
+ const candidate=randomPrintable(key);if(!candidate){$('status').textContent='Этот стиль не помещается при текущем диаметре. Увеличь диаметр или уменьши число лучей.';return;}
+ checkpoint();id=newID();ops=candidate;tool=previousTool;cancelDrafts();drawContext();rebuild();
+}
+function drawTextContext(host){
+ const input=document.createElement('input');input.type='text';input.id='monogramText';input.className='monogram-input ym-hide-content ym-disable-keys ym-disable-clickmap';input.placeholder='Имя или короткая фраза';input.setAttribute('aria-label','Имя или короткая фраза');input.autocomplete='off';input.spellcheck=false;input.value=textDraft.text;host.append(input);
+ let r=row();for(let v of [false,true]){let b=button(v?'Через сектор':'В каждом секторе',v?'<path d="M3 7h3m8 0h3m-14 10h3m8 0h3" stroke-width="3"/><path d="M9 7h2m9 0h2M9 17h2m9 0h2" stroke-dasharray="1 2"/>':'<path d="M3 7h18M3 17h18" stroke-dasharray="3 3" stroke-width="3"/>',()=>{textDraft.through=v;drawContext();},textDraft.through===v);r.append(b);}host.append(r);
+ let frames=row();G.frames.forEach((v,i)=>frames.append(button(['Без рамки','Круг','Двойной ажурный круг','Кованый медальон'][i],framesIcons[i],()=>{textDraft.frame=v;drawContext();},textDraft.frame===v)));host.append(frames);
+ const label=document.createElement('small');label.textContent='Разделитель';host.append(label);
+ for(let start=0;start<G.separators.length;start+=4){let rowEl=row();for(let v of G.separators.slice(start,start+4)){let path=v==='none'?icons.x:v==='plain'?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="M'+G.sampleShape(v).map(q=>(12+q.X/G.S*9).toFixed(2)+','+(12-q.Y/G.S*9).toFixed(2)).join('L')+'Z" fill="currentColor" stroke="none"/>';rowEl.append(button(v==='none'?'Без украшения':v==='plain'?'Простой разделитель':G.names[v],path,()=>{textDraft.separator=v;drawContext();},textDraft.separator===v));}host.append(rowEl);}
+ const image=document.createElement('img');image.id='monogramPreview';image.className='monogram-preview ym-hide-content ym-disable-clickmap';image.alt='Предпросмотр именной снежинки';image.hidden=true;host.append(image);
+ const note=document.createElement('small');note.id='monogramNote';note.className='monogram-note ym-hide-content';note.setAttribute('aria-live','polite');host.append(note);
+ let actions=row(),apply=button('Применить именную снежинку',icons.check,applyText),cancel=button('Отменить текст',icons.x,()=>{tool='pen';textCandidate=null;drawContext();paint();});apply.id='applyText';apply.disabled=true;actions.append(apply,cancel);host.append(actions);
+ input.oninput=()=>{textDraft.text=input.value;textCandidate=null;apply.disabled=true;clearTimeout(textTimer);textTimer=setTimeout(()=>showTextPreview(image,note,apply),150);};
+ showTextPreview(image,note,apply);
+}
+function showTextPreview(image,note,apply){
+ if(tool!=='text'||!image)return;clearTimeout(textTimer);textCandidate=null;apply.disabled=true;
+ const layout=G.textLayout(textDraft.text,textDraft.through,settings.n);
+ if(layout.error){image.hidden=true;note.textContent=layout.error;return;}
+ const conf={...settings,n:layout.n},op={type:'text',text:layout.value,through:textDraft.through,frame:textDraft.frame,separator:textDraft.separator};
+ let p=G.monogram(op,conf),analysis=G.analyze(p,conf),d=conf.D,svg=p.map(r=>'M'+r.map(q=>(q.X/G.S).toFixed(3)+','+(-q.Y/G.S).toFixed(3)).join('L')+'Z').join(' ');
+ image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(-d/2)+' '+(-d/2)+' '+d+' '+d+'"><path fill="#185b7d" fill-rule="evenodd" d="'+svg+'"/></svg>');image.hidden=false;
+ let notice=layout.n>settings.n?'Нужно '+layout.n+' лучей вместо '+settings.n+'. ':layout.n+' лучей. ';
+ note.textContent=notice+(analysis.valid?'Предпросмотр готов.':'Перемычки слишком тонкие или элементы разделены. Увеличь диаметр или выбери более простую рамку.');
+ textCandidate={op,conf};apply.disabled=!p.length||!analysis.valid;
+}
+function applyText(){
+ if(!textCandidate)return;let {op,conf}=textCandidate;
+ const change=conf.n!==settings.n?' Число лучей изменится на '+conf.n+'.':'';
+ if((ops.length||change)&&!window.confirm('Создать именную снежинку вместо текущего рисунка?'+change))return;
+ let test=resolveGeometry(G.build([op],conf),conf),ok=test.info.valid&&test.mesh&&test.meshInfo?.bad===0;test.mesh?.dispose();
+ if(!ok){$('monogramNote').textContent='Модель пока не подходит для печати. Увеличь диаметр или выбери простую рамку.';return;}
+ checkpoint();id=newID();settings=conf;ops=[op];sector=false;tool='pen';cancelDrafts();syncSettings();drawContext();rebuild();
+}
+function confirmMass(text){return !ops.length||window.confirm(text);}
 function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',points:pointPath.points,w:widths[tool],curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
 const touches=new Map();
 function pointerDown(e){
- if(e.button>0)return;e.preventDefault();let raw=fromScreen(e);
+ if(e.button>0||tool==='text'||tool==='random')return;e.preventDefault();let raw=fromScreen(e);
  if(tool==='figures'&&pendingFigure){touches.set(e.pointerId,raw);canvas.setPointerCapture(e.pointerId);
   if(touches.size===2){let [a,b]=[...touches.values()];currentGesture={type:'pinch',fig:copy(pendingFigure),d:dist(a,b),angle:Math.atan2(b.y-a.y,b.x-a.x)};return;}
   if(touches.size>2)return;let fig=pendingFigure,h=handlePoints(fig),p=raw,a=0;
@@ -159,7 +204,7 @@ function pointerDown(e){
  }
  if(currentGesture||Math.hypot(raw.x,raw.y)>1.05)return;
  let a=phase(raw),p=norm(raw,a);canvas.setPointerCapture(e.pointerId);
- if(tool==='fill'){let op=G.fillHole(base,raw,settings);if(op)commit(op);else $('status').textContent='Коснись замкнутой области.';return;}
+ if(tool==='fill'){let op=G.fillHole(base,raw,settings,ops.some(o=>o.type==='text'||o.absolute));if(op)commit(op);else $('status').textContent='Коснись замкнутой области.';return;}
  if(tool==='segment'||tool==='curve'){
   let gesture={type:'points',phase:pointPath?.phase??a,pointer:e.pointerId,long:false};currentGesture=gesture;if(continuous[tool]&&pointPath?.points.length>=2)gesture.timer=setTimeout(()=>{if(currentGesture===gesture){gesture.long=true;finishPoints();}},600);return;
  }
@@ -195,11 +240,11 @@ canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('poin
 $('applyFigure').onclick=()=>{if(pendingFigure){let p=copy(pendingFigure);pendingFigure=null;commit(p);}};$('cancelFigure').onclick=()=>{pendingFigure=null;syncButtons();paint();};
 $('undo').onclick=()=>{if(undo.length){redo.push(snapshot());restore(undo.pop());}};$('redo').onclick=()=>{if(redo.length){undo.push(snapshot());restore(redo.pop());}};
 $('sectorView').onclick=()=>{sector=!sector;syncButtons();paint();};$('mirror').onclick=()=>{if(!confirmMass('Изменить отражение всей снежинки?'))return;checkpoint();settings.mirror=!settings.mirror;cancelDrafts();syncSettings();rebuild();};
-$('rays').onchange=()=>{let n=+$('rays').value;if(!confirmMass('Изменить количество лучей всей снежинки?')){$('rays').value=settings.n;return;}checkpoint();settings.n=n;cancelDrafts();syncSettings();rebuild();};
-$('diam').onchange=()=>{let n=$('diam').valueAsNumber;if(!Number.isFinite(n)||n<=0){$('diam').value=settings.D;$('status').textContent='Укажи положительный диаметр.';return;}if(n===settings.D)return;checkpoint();settings.D=n;updateFigure();syncSettings();rebuild();viewer.reset();};
+$('rays').onchange=()=>{let n=+$('rays').value;if(ops.some(o=>o.type==='text'&&G.textLayout(o.text,o.through,n).n>n)){$('rays').value=settings.n;$('status').textContent='Недостаточно лучей для всех букв.';return;}if(!confirmMass('Изменить количество лучей всей снежинки?')){$('rays').value=settings.n;return;}checkpoint();settings.n=n;cancelDrafts();syncSettings();rebuild();if(tool==='text')drawContext();};
+$('diam').onchange=()=>{let n=$('diam').valueAsNumber;if(!Number.isFinite(n)||n<=0){$('diam').value=settings.D;$('status').textContent='Укажи положительный диаметр.';return;}if(n===settings.D)return;checkpoint();settings.D=n;updateFigure();syncSettings();rebuild();if(tool==='text')drawContext();viewer.reset();};
 $('width').oninput=()=>{let v=+$('width').value;if(tool==='figures'){figureIntensity=v;figureFill=v===100?3:v<=30?0:v<=57?1:2;updateFigure();$('widthVal').textContent=v+'%';}else{widths[tool]=v;$('widthVal').textContent=(+v.toFixed(1))+' мм';}paint();};
 $('width').onchange=drawContext;
-$('example').onclick=()=>{if(!confirmMass('Заменить текущий рисунок новым случайным примером?'))return;checkpoint();id=newID();ops=randomPrintable();cancelDrafts();rebuild();};
+$('example').onclick=()=>{if(tool==='random'){tool=previousTool;}else{previousTool=tool;tool='random';}cancelDrafts();drawContext();paint();};
 $('clear').onclick=()=>{if(!confirmMass('Точно удалить весь текущий рисунок и начать заново?'))return;checkpoint();id=newID();ops=[];settings.loop=false;cancelDrafts();syncSettings();normalMode();rebuild();};
 function toggleIssues(){showIssues=!showIssues;for(let k of ['drawStatus','printStatus'])$(k).classList.toggle('active',showIssues);syncButtons();paint();if($('printStatus').matches(':focus'))$('drawPanel').scrollIntoView({block:'start',behavior:'smooth'});}
 $('drawStatus').onclick=toggleIssues;$('printStatus').onclick=toggleIssues;
@@ -230,16 +275,17 @@ function saveProject(){blob(JSON.stringify(snapshot(),null,2),name()+'.json','ap
 $('save').onclick=saveProject;$('load').onclick=()=>{$('file').click();};
 function validate(s){
  if(!s||s.version!==4||!Array.isArray(s.operations)||s.operations.length>200||!/^[0-9]{6}$/.test(s.id))throw Error('format');
- let x=s.settings;if(!x||!Number.isInteger(x.n)||x.n<3||x.n>12||!Number.isFinite(x.D)||x.D<=0||!Number.isFinite(x.H)||x.H<.6||x.H>6||!['none','chamfer','round'].includes(x.edge)||typeof x.mirror!=='boolean'||typeof x.loop!=='boolean'||!/^#[0-9a-f]{6}$/i.test(x.color))throw Error('settings');
+ let x=s.settings;if(!x||!Number.isInteger(x.n)||x.n<3||x.n>G.maxRays||!Number.isFinite(x.D)||x.D<=0||!Number.isFinite(x.H)||x.H<.6||x.H>6||!['none','chamfer','round'].includes(x.edge)||typeof x.mirror!=='boolean'||typeof x.loop!=='boolean'||!/^#[0-9a-f]{6}$/i.test(x.color))throw Error('settings');
  s.settings={n:x.n,D:x.D,mirror:x.mirror,H:x.H,edge:x.edge,min:defaults.min,loop:x.loop,color:x.color};
  let isPoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<3&&Math.abs(p.y)<3;
- for(let o of s.operations){if(!o||!['stroke','erase','figure','warp','poly'].includes(o.type))throw Error('operation');
- if(o.type==='figure'){if(!G.names[o.id]||!isPoint(o)||!Number.isFinite(o.size)||o.size<.02||o.size>1||!Number.isFinite(o.angle)||!Number.isFinite(o.w)||o.w<.4||!Number.isInteger(o.fill)||o.fill<0||o.fill>3)throw Error('figure');}
+ for(let o of s.operations){if(!o||!['stroke','erase','figure','warp','poly','text'].includes(o.type))throw Error('operation');
+ if(o.type==='text'){if(typeof o.text!=='string'||o.text.length>64||typeof o.through!=='boolean'||!G.frames.includes(o.frame)||!G.separators.includes(o.separator)||G.textLayout(o.text,o.through,x.n).n!==x.n)throw Error('text');}
+ else if(o.type==='figure'){if(!G.names[o.id]||!isPoint(o)||!Number.isFinite(o.size)||o.size<.02||o.size>1||!Number.isFinite(o.angle)||!Number.isFinite(o.w)||o.w<.4||!Number.isInteger(o.fill)||o.fill<0||o.fill>3)throw Error('figure');}
  else if(o.type==='poly'){if(!Array.isArray(o.rings)||o.rings.length>10||!o.rings.every(r=>Array.isArray(r)&&r.length<15000&&r.every(isPoint)))throw Error('polygon');}
  else {if(!Array.isArray(o.points)||o.points.length>600||!o.points.every(isPoint))throw Error('points');if(o.type==='warp'){if(!Number.isFinite(o.radius)||o.radius<1||o.radius>20||!Number.isFinite(o.strength)||o.strength<0||o.strength>1)throw Error('warp');}else if(!Number.isFinite(o.w)||o.w<.4)throw Error('width');}}
  return s;
 }
-$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('size');let s=validate(JSON.parse(await f.text()));if(ops.length&&!saved&&!window.confirm('Открыть другой проект вместо текущего рисунка?'))return;checkpoint();restore(s);saved=true;normalMode();goal('open_project');$('status').textContent='Проект открыт.';}catch{$('status').textContent='Не удалось открыть проект.';}finally{e.target.value='';}};
+$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('size');let s=validate(JSON.parse(await f.text()));if(ops.length&&!saved&&!window.confirm('Открыть другой проект вместо текущего рисунка?'))return;checkpoint();restore(s);if(tool==='text'||tool==='random'){tool='pen';drawContext();}saved=true;normalMode();goal('open_project');$('status').textContent='Проект открыт.';}catch{$('status').textContent='Не удалось открыть проект.';}finally{e.target.value='';}};
 $('download').onclick=()=>{rebuild();if(valid&&mesh){blob(P.stl(mesh),name()+'.stl','model/stl');goal('download_stl');$('status').textContent='STL скачан.';}};
 $('svg').onclick=()=>{if(!paths.length)return;let d=Math.max(settings.D,Math.ceil(2*paths.reduce((m,r)=>r.reduce((n,q)=>Math.max(n,Math.abs(q.X)/G.S,Math.abs(q.Y)/G.S),m),0)+1)),p=paths.map(r=>'M'+r.map(q=>(q.X/G.S+d/2).toFixed(3)+','+(d/2-q.Y/G.S).toFixed(3)).join('L')+'Z').join(' ');blob('<svg xmlns="http://www.w3.org/2000/svg" width="'+d+'mm" height="'+d+'mm" viewBox="0 0 '+d+' '+d+'"><path fill="#111" fill-rule="evenodd" d="'+p+'"/></svg>',name()+'.svg','image/svg+xml');goal('download_svg');};
 $('png').onclick=async()=>{if(viewer.mode!=='tree'&&!(await treeMode()))return;if(treeLoading)return;try{pngBlob=await viewer.png();$('pngDialog').showModal();}catch{$('status').textContent='Не удалось создать картинку.';}};
@@ -256,7 +302,7 @@ function expandApp(){
  const once=e=>{if(!e.isTrusted||e.target.closest?.('input,select,dialog,[aria-label="Открыть проект"],a'))return;document.removeEventListener('pointerup',once);try{document.documentElement.requestFullscreen().then(()=>{goal('enter_fullscreen');viewer.resize();}).catch(()=>{});}catch{}};
  document.addEventListener('pointerup',once);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(pendingFigure||pointPath)){cancelDrafts();paint();}if(e.key==='Enter'&&pointPath&&!e.target.closest?.('input,select')){finishPoints();}if((e.ctrlKey||e.metaKey)&&['+','-','=','0','Add','Subtract'].includes(e.key))e.preventDefault();else if((e.ctrlKey||e.metaKey)&&['c','x','a'].includes(e.key.toLowerCase())&&!(e.target instanceof Element&&e.target.closest('input,select')))e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(tool==='text'||tool==='random')){tool=tool==='random'?previousTool:'pen';cancelDrafts();drawContext();paint();}if(e.key==='Escape'&&(pendingFigure||pointPath)){cancelDrafts();paint();}if(e.key==='Enter'&&pointPath&&!e.target.closest?.('input,select')){finishPoints();}if((e.ctrlKey||e.metaKey)&&['+','-','=','0','Add','Subtract'].includes(e.key))e.preventDefault();else if((e.ctrlKey||e.metaKey)&&['c','x','a'].includes(e.key.toLowerCase())&&!(e.target instanceof Element&&e.target.closest('input,select')))e.preventDefault();});
 for(let type of ['selectstart','copy','cut','contextmenu','dragstart'])document.addEventListener(type,e=>{if(!(e.target instanceof Element&&e.target.closest('input,select')))e.preventDefault();});
 for(let type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#viewer')&&!e.target.closest('#draw'))e.preventDefault();},{passive:false});

@@ -76,8 +76,9 @@ function figure(op,c){
 function variantShape(p,c){return copies(p,c);}
 function operation(op,c){
  let R=c.D/2;
+ if(op.type==='text')return G.monogram(op,c);
  if(op.type==='figure')return variantShape(figure(op,c),c);
- if(op.type==='poly'){let p=op.rings.map(r=>r.map(v=>point(v.x*R,v.y*R)));return variantShape(p,c);}
+ if(op.type==='poly'){let p=op.rings.map(r=>r.map(v=>point(v.x*R,v.y*R)));return op.absolute?clip(p):variantShape(p,c);}
  if(op.type==='stroke'||op.type==='erase'){
  let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=smooth(q,2);
  return variantShape(stroke(q,op.w,op.profile||0),c);
@@ -103,7 +104,7 @@ function build(ops,c,preview=null){
  }
  return p;
 }
-function fillHole(paths,pos,c){const rings=tree(paths),p=point(pos.x*c.D/2,pos.y*c.D/2);for(let i=rings.length-1;i>=0;i--){let ring=rings[i];if(ClipperLib.Clipper.PointInPolygon(p,ring.p)===1){if(ring.depth%2!==1)return null;let phase=Math.round(Math.atan2(pos.x,pos.y)*c.n/TAU)*TAU/c.n;let q=transform([positive(copy(ring.p))],phase,false)[0];return{type:'poly',rings:[q.map(v=>({x:v.X/S/(c.D/2),y:v.Y/S/(c.D/2)}))]};}}return null;
+function fillHole(paths,pos,c,absolute=false){const rings=tree(paths),p=point(pos.x*c.D/2,pos.y*c.D/2);for(let i=rings.length-1;i>=0;i--){let ring=rings[i];if(ClipperLib.Clipper.PointInPolygon(p,ring.p)===1){if(ring.depth%2!==1)return null;let phase=Math.round(Math.atan2(pos.x,pos.y)*c.n/TAU)*TAU/c.n;let q=absolute?positive(copy(ring.p)):transform([positive(copy(ring.p))],phase,false)[0];return{type:'poly',absolute,rings:[q.map(v=>({x:v.X/S/(c.D/2),y:v.Y/S/(c.D/2)}))]};}}return null;
 }
 // The top and bottom treatment has its own vertical depth. The lateral
 // profile is conservatively limited to protect small printed bridges.
@@ -135,7 +136,7 @@ function analyze(p,c){
  let valid=components===1&&!thin.length;
  return{components,thin,separate,bounds,valid};
 }
-const families=['crystal','botanical','lace','gothic','ornament'];
+const families=['crystal','botanical','lace','gothic','ornament','fairytale'];
 function seeded(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 function random(c,opts={}){
  const seed=Number.isFinite(opts.seed)?opts.seed:Math.floor(Math.random()*4294967296),rng=seeded(seed),rand=(a,b)=>a+rng()*(b-a),pick=a=>a[Math.floor(rng()*a.length)],family=families.includes(opts.family)?opts.family:pick(families),angle=Math.PI/c.n,R=c.D/2;
@@ -161,6 +162,9 @@ function random(c,opts={}){
   const cy=rand(.56,.59),rr=Math.min(rand(.12,.15),Math.sin(angle)*.38),end=rand(.83,.88),arch=pick(['gothic','onion']);
   line([{x:0,y:start},{x:0,y:cy-rr*.76}]);preset(arch,0,cy,rr,0,1);line([{x:0,y:cy+rr*.76},{x:0,y:end}]);pair(rand(.30,.37),rand(.53,.60),rand(.47,.60),true);
   preset('spire',0,end,rand(.072,.10));
+ }else if(family==='ornament'){
+  const cy=rand(.53,.57),rr=Math.min(rand(.13,.16),Math.sin(angle)*.34),tip=rand(.81,.85),motif=pick(['star-4','star-5','center-rosette']);
+  line([{x:0,y:start},{x:0,y:cy-rr*.62}]);preset('center-rosette',0,cy,rr,0,1);line([{x:0,y:cy+rr*.66},{x:0,y:tip}]);preset(motif,0,tip,rand(.095,.12));pair(rand(.28,.33),rand(.48,.53),rand(.52,.63),true,'geo-drop',rand(.06,.074));
  }else{
   const motif=pick(['fir','snowman','gingerbread','deer']),cy=rand(.73,.79),rr=Math.min(rand(.13,.16),Math.sin(angle)*.51);
   line([{x:0,y:start},{x:0,y:cy-rr*.68}]);pair(rand(.31,.37),rand(.52,.61),rand(.47,.60),false);
