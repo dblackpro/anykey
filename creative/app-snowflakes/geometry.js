@@ -105,21 +105,23 @@ function build(ops,c,preview=null){
 }
 function fillHole(paths,pos,c){const rings=tree(paths),p=point(pos.x*c.D/2,pos.y*c.D/2);for(let i=rings.length-1;i>=0;i--){let ring=rings[i];if(ClipperLib.Clipper.PointInPolygon(p,ring.p)===1){if(ring.depth%2!==1)return null;let phase=Math.round(Math.atan2(pos.x,pos.y)*c.n/TAU)*TAU/c.n;let q=transform([positive(copy(ring.p))],phase,false)[0];return{type:'poly',rings:[q.map(v=>({x:v.X/S/(c.D/2),y:v.Y/S/(c.D/2)}))]};}}return null;
 }
-function balance(p,c){
- if(!c.balance||!p.length)return p;
- /* Local radial thickness adjustment, with zero at the middle radius.
-    Move vertices using the miter-limited outward normal; signed hole contours
-    have opposite orientation, so the same outward normal expands material. */
- let k=c.balance/100;
- return clip(p.map(poly=>{let dense=densify(poly,1.5);return dense.map((v,i)=>{let a=dense[(i+dense.length-1)%dense.length],b=dense[(i+1)%dense.length];let v1={x:v.x-a.x,y:v.y-a.y},v2={x:b.x-v.x,y:b.y-v.y},d1=Math.hypot(v1.x,v1.y)||1,d2=Math.hypot(v2.x,v2.y)||1;
- let nx=v1.y/d1+v2.y/d2,ny=-v1.x/d1-v2.x/d2,d=Math.hypot(nx,ny)||1;
- let r=clamp(Math.hypot(v.x,v.y)/(c.D/2),0,1),delta=k*(2*r-1)*.65;
- return point(v.x+nx/d*delta,v.y+ny/d*delta);});}));
+// The top and bottom treatment has its own vertical depth. The lateral
+// profile is conservatively limited to protect small printed bridges.
+function bevelThickness(c){return c.edge==='none'?0:c.edge==='chamfer'?c.H*.2:c.H*.5;}
+function bevelSize(c){return Math.min(bevelThickness(c),c.min*.48,c.edgeLimit??Infinity);}
+function loopInfo(p,c){
+ if(!p.length)return null;
+ const best=p.flat().reduce((a,v)=>{
+  const ar=Math.hypot(a.X,a.Y),vr=Math.hypot(v.X,v.Y);
+  if(vr>ar+2)return v;
+  if(Math.abs(vr-ar)<=2&&(v.Y>a.Y+1||Math.abs(v.Y-a.Y)<=1&&v.X<a.X))return v;
+  return a;
+ });
+ const v=xy(best),r=Math.hypot(v.x,v.y)||1,dir={x:v.x/r,y:v.y/r},hole=1.2+bevelSize(c),outer=Math.max(2.5,hole+c.min+.15);
+ return {x:v.x+dir.x*outer*.3,y:v.y+dir.y*outer*.3,hole,outer,angle:Math.atan2(dir.x,dir.y)};
 }
-function bevelSize(c){return c.edge==='none'?0:Math.min(c.bevel,c.H/3,c.min*.28);}
-function final(p,c){let out=balance(p,c);if(c.loop&&out.length){let a=(c.loopRay||0)*TAU/c.n,dir={x:Math.sin(a),y:Math.cos(a)},best=out.flat().reduce((a,p)=>{let va=a.X*dir.x+a.Y*dir.y,vp=p.X*dir.x+p.Y*dir.y;return vp>va?p:a;}),hole=1.2+bevelSize(c),outer=Math.max(2.5,hole+c.min+.15);
- const v=xy(best),pos={x:v.x+dir.x*outer*.3,y:v.y+dir.y*outer*.3};
- out=clip(out,[circle(pos.x,pos.y,outer,72)]);out=clip(out,[circle(pos.x,pos.y,hole,72)],'diff');
+function final(p,c){let out=p;if(c.loop&&out.length){const l=loopInfo(out,c);
+ out=clip(out,[circle(l.x,l.y,l.outer,72)]);out=clip(out,[circle(l.x,l.y,l.hole,72)],'diff');
  }return out;}
 function analyze(p,c){
  const t=tree(p),components=t.filter(r=>r.depth%2===0).length,bounds=p.flat().reduce((b,v)=>({minX:Math.min(b.minX,v.X/S),maxX:Math.max(b.maxX,v.X/S),minY:Math.min(b.minY,v.Y/S),maxY:Math.max(b.maxY,v.Y/S)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
@@ -130,22 +132,47 @@ function analyze(p,c){
   const residual=clip(p,offset(erode,c.min/2+.18),'diff'); if(eroded>components||(!eroded&&components))thin=residual.filter(x=>Math.abs(area(x))>S*S*.02); else thin=residual.filter(x=>{let xs=x.map(v=>v.X/S),ys=x.map(v=>v.Y/S);return Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>c.min*3.2&&Math.abs(area(x))/(S*S)>c.min*c.min*1.1;});
   if(components>1)separate=t.filter(r=>r.depth%2===0).slice(1).map(r=>r.p);
  }
- let tooBig=p.length&&(bounds.maxX-bounds.minX>180||bounds.maxY-bounds.minY>180),valid=components===1&&!thin.length&&!tooBig;
- return{components,thin,separate,bounds,tooBig,valid};
+ let valid=components===1&&!thin.length;
+ return{components,thin,separate,bounds,valid};
 }
-function random(c){
- const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],n=c.n,angle=Math.PI/n;
- const center=pick(['center-rosette','center-concave','center-star']),ro=.15;
- let ops=[{type:'figure',id:center,x:0,y:0,size:ro,angle:0,w:2,fill:3}];
- let R=c.D/2,w=Math.max(2.1,c.min*1.6),size=Math.min(.10,.30*Math.sin(angle)),end=rand(.77,.85);
- function line(points,curve=false){ops.push({type:'stroke',points,w,curve});}
- function preset(id,x,y,sz,ang=0,fill=3){ops.push({type:'figure',id,x,y,size:sz,angle:ang,w:Math.max(c.min*1.6,1.8),fill});}
- line([{x:0,y:ro*.65},{x:0,y:end}]);
- const dx=rand(.22,.38)*Math.sin(angle),cy=rand(.37,.45),sy=rand(.57,.72),leaf=pick(['star-4','star-5','geo-heart','geo-drop','geo-circle']),tip=pick(['star-4','star-6','dome','onion','spire','gothic']);
- for(let sign of [-1,1]){line([{x:0,y:cy-.06},{x:sign*dx*.4,y:cy+.06},{x:sign*dx,y:sy}],true);preset(leaf,sign*dx,sy,size,sign*.4,3);
-  line([{x:0,y:.27},{x:sign*dx*.55,y:.35},{x:sign*dx*.7,y:.43}],true);}
- preset(tip,0,end,size*1.12,0,3);
+const families=['crystal','botanical','lace','gothic','ornament'];
+function seeded(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+function random(c,opts={}){
+ const seed=Number.isFinite(opts.seed)?opts.seed:Math.floor(Math.random()*4294967296),rng=seeded(seed),rand=(a,b)=>a+rng()*(b-a),pick=a=>a[Math.floor(rng()*a.length)],family=families.includes(opts.family)?opts.family:pick(families),angle=Math.PI/c.n,R=c.D/2;
+ const ro=rand(.14,.19),center=family==='crystal'?pick(['center-circle','center-star']):family==='ornament'?pick(['center-circle','center-rosette']):pick(['center-rosette','center-concave','center-circle']);
+ const hollow=ro*R>c.min*2.35&&rng()<.62,centerWidth=Math.max(c.min*1.55,ro*R*rand(.26,.46));
+ const ops=[{type:'figure',id:center,x:0,y:0,size:ro,angle:0,w:centerWidth,fill:hollow?1:3}];
+ const w=Math.max(c.min*1.65,c.D*rand(.025,.034)),secondary=Math.max(c.min*1.55,w*rand(.75,.91)),start=ro*(hollow?.84:.53),xat=(y,ratio)=>Math.min(.29,y*Math.tan(angle)*ratio);
+ function line(points,curve=false,width=w){ops.push({type:'stroke',points,w:width,curve});}
+ function preset(id,x,y,sz,rotation=0,fill=3){let radius=Math.min(sz,Math.max(.038,Math.hypot(x,y)*Math.sin(angle)*.84)),thick=Math.max(c.min*1.48,radius*R*rand(.25,.39));if(radius*R<thick*1.6)fill=3;ops.push({type:'figure',id,x,y,size:radius,angle:rotation,w:thick,fill});}
+ function pair(fromY,toY,ratio,curved,motif=null,motifScale=.071){const dx=xat(toY,ratio);for(let sign of [-1,1]){let end={x:sign*dx,y:toY};let points=curved?[{x:0,y:fromY},{x:sign*dx*.76,y:fromY+(toY-fromY)*.38},end]:[{x:0,y:fromY},end];line(points,curved,secondary);if(motif)preset(motif,end.x,end.y,motifScale,-sign*.68,3);}}
+ if(family==='crystal'){
+  const tip=rand(.84,.9);line([{x:0,y:start},{x:0,y:tip}]);pair(rand(.28,.34),rand(.52,.61),rand(.52,.66),false);pair(rand(.52,.59),rand(.72,.79),rand(.31,.43),false);
+  preset('star-4',0,tip,rand(.075,.105),0);
+ }else if(family==='botanical'){
+  const tip=rand(.79,.85);line([{x:0,y:start},{x:0,y:tip}]);
+  pair(rand(.29,.34),rand(.51,.56),rand(.52,.64),true,'geo-drop',rand(.06,.077));pair(rand(.50,.55),rand(.69,.75),rand(.33,.47),true,'geo-drop',rand(.052,.068));
+  preset('geo-drop',0,tip,rand(.092,.12));
+ }else if(family==='lace'){
+  const cy=rand(.56,.60),rr=Math.min(rand(.11,.14),Math.sin(angle)*.38),end=rand(.82,.86);
+  line([{x:0,y:start},{x:0,y:cy-rr*.82}]);preset('geo-circle',0,cy,rr,0,1);line([{x:0,y:cy+rr*.82},{x:0,y:end}]);
+  pair(rand(.29,.35),rand(.48,.53),rand(.50,.62),true,'geo-circle',rand(.048,.067));preset('geo-circle',0,end,Math.min(rr*.67,.10),0,1);
+ }else if(family==='gothic'){
+  const cy=rand(.56,.59),rr=Math.min(rand(.12,.15),Math.sin(angle)*.38),end=rand(.83,.88),arch=pick(['gothic','onion']);
+  line([{x:0,y:start},{x:0,y:cy-rr*.76}]);preset(arch,0,cy,rr,0,1);line([{x:0,y:cy+rr*.76},{x:0,y:end}]);pair(rand(.30,.37),rand(.53,.60),rand(.47,.60),true);
+  preset('spire',0,end,rand(.072,.10));
+ }else{
+  const motif=pick(['fir','snowman','gingerbread','deer']),cy=rand(.73,.79),rr=Math.min(rand(.13,.16),Math.sin(angle)*.51);
+  line([{x:0,y:start},{x:0,y:cy-rr*.68}]);pair(rand(.31,.37),rand(.52,.61),rand(.47,.60),false);
+  preset(motif,0,cy,rr,0,3);
+  if(c.n<=8)pair(rand(.49,.54),rand(.64,.69),rand(.32,.43),false,'star-4',rand(.04,.053));
+ }
  return ops;
 }
-Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,bezier,stroke,presets,names,sampleShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,random});
+function designQuality(paths,c){
+ const rings=tree(paths),coverage=Math.abs(paths.reduce((a,p)=>a+area(p),0))/(S*S*Math.PI*(c.D/2)**2);
+ const holes=rings.filter(r=>r.depth%2),tiny=holes.filter(r=>r.area/(S*S)<c.min*c.min*.45).length;
+ return {coverage,holes:holes.length,tiny,clean:coverage>=.045&&coverage<=.57&&holes.length<=c.n*5+4&&tiny<=Math.max(1,c.n/3)};
+}
+Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,bezier,stroke,presets,names,sampleShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,families,random,designQuality});
 })(window.SnowGeo={});
