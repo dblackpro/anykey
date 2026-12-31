@@ -131,3 +131,8 @@ body:has(#helpDialog[open]) #appScroll{visibility:hidden}
 /* Explicitly hide collapsed content and isolate scrolling paint tiles. */
 .help-section:not([open])>.help-section-body{display:none}
 .help-fullscreen .help-content{contain:paint;isolation:isolate}
+
+/* Two-line footer, with independent safe links. */
+.app-scroll>footer{flex-direction:column;gap:5px;line-height:1.45;text-align:center;padding:0 6px 8px}
+
+.app-scroll>footer .footer-wordmark{font-weight:720;letter-spacing:-.055em}
