@@ -81,8 +81,9 @@ button[aria-pressed=true],button.active{color:var(--accent);border-color:var(--a
 @media(max-width:350px){.style-choices.text-styles .style-choice span{font-size:10px}.rhythm-choice span{font-size:10px}}
 .app-scroll{scrollbar-width:none}.app-scroll::-webkit-scrollbar{display:none}
 .informer.bad.active,:root[data-theme=dark] .informer.bad.active{outline:2px solid #ba263b}.informer.good.active,:root[data-theme=dark] .informer.good.active{outline:2px solid #397e4a}
-/* Holiday accents: gold mark, red destructive action always on a white field. */
-header .title-mark,:root[data-theme=dark] header .title-mark{color:var(--gold)}
+/* Ice-blue app mark; independent of the remaining holiday accents. */
+header .title-mark{color:#135f8c}
+:root[data-theme=dark] header .title-mark{color:#7ed4ff}
 :root:not([data-theme=dark]) .toolbar button[aria-pressed=true]{border-color:#ad8d48;box-shadow:inset 0 0 0 1px #ad8d48}
 #clear,#clear[aria-pressed=false],:root[data-theme=dark] #clear{color:#ad2336;border-color:#ad2336;outline:1px solid #fff;background:#fff}
 
