@@ -103,3 +103,31 @@ header .title-mark{color:#135f8c}
 .help-callout{padding:10px 12px;border-left:3px solid var(--gold);border-radius:6px;background:var(--panel)}.help-status-demo{font-size:13px;font-weight:700;border-radius:8px;border:1.5px solid;padding:7px 9px;margin:12px 0 4px}.help-status-demo.good{background:#fff;color:#26703d;border-color:#358150}.help-status-demo.bad{background:#fff;color:#ad2336;border-color:#ad2336}
 .help-swatch{display:block;width:40px;height:40px;border:2px solid var(--outline);background:var(--sample);border-radius:50%}.help-slider{display:grid;place-items:center;gap:4px;width:40px;border:1.5px solid var(--outline);padding:4px;border-radius:8px;min-height:73px;font-size:9px}.help-slider i{display:block;height:43px;width:4px;border-radius:3px;background:var(--control,var(--ink));position:relative}.help-slider i:after{content:'';position:absolute;top:50%;left:50%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:var(--gold)}.help-slider.horizontal{width:75px;min-height:40px}.help-slider.horizontal i{height:4px;width:52px}
 @media(max-width:350px){.help-section-body{padding:5px 8px 12px}.help-row{gap:7px}.help-visual{max-width:84px}.help-icon{width:36px;height:36px}.help-icon svg{width:25px;height:25px}.help-sample .help-icon{width:37px;height:37px}.help-sample small{font-size:10px}.help-grid{gap:3px}}
+
+/* Help is an opaque, independent reading layer even over a WebGL canvas. */
+#helpDialog[open]{background:var(--panel);color:var(--ink);isolation:isolate;z-index:100}
+body:has(#helpDialog[open]) #appScroll{visibility:hidden}
+.help-fullscreen .help-content{flex:1;min-height:0;margin:0 auto;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overflow-anchor:none;padding-bottom:20px}
+.help-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:12px}
+.help-visual{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;max-width:none;width:48px;gap:5px}
+.help-row>div:last-child{min-width:0;overflow-wrap:break-word}
+.help-row strong{font-size:16px}
+.help-journey>button{min-height:78px}
+.help-subtitle{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.help-family-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.help-two-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.help-two-grid .help-icon{width:88px;max-width:100%}
+.help-rhythm-grid .help-icon{width:100%;max-width:72px}
+.help-grid{row-gap:10px}
+.help-sample small{font-size:12px;line-height:1.3;min-height:0;overflow-wrap:normal;hyphens:auto}
+.help-sample .help-text-icon{font-size:13px}
+.help-export{width:48px;height:48px;flex-direction:column;gap:2px}
+.help-export svg{width:25px;height:25px}.help-export b{font-size:10px;line-height:1}
+.help-slider.horizontal{width:45px;min-height:35px}.help-slider.horizontal i{width:31px}
+:root[data-theme=dark] .help-status-demo.good{color:#d9f4d8;background:#183c2d;border-color:#8ad19d}
+@media(max-width:450px){.help-section-body{padding:5px 9px 13px}.help-row{grid-template-columns:44px minmax(0,1fr);gap:9px}.help-visual{width:44px}.help-icon{width:40px;height:40px}.help-visual .help-export{width:44px;height:44px}.help-sample small{font-size:11px}.help-grid{column-gap:5px}.help-rhythm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.help-status-demo{display:flex;align-items:center;justify-content:center;text-align:center;min-height:35px}
+:root:not([data-theme=dark]) .help-status-demo.good{background:#f2f8f2}
+/* Explicitly hide collapsed content and isolate scrolling paint tiles. */
+.help-section:not([open])>.help-section-body{display:none}
+.help-fullscreen .help-content{contain:paint;isolation:isolate}
