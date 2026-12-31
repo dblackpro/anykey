@@ -1,0 +1,25 @@
+CHANCE GO — Physics Lab
+
+Original project / CHANCE-FPS: existing CHANCE GO and Husky Racing assets (motorcycle, rider, engine and interaction audio; project-owned or user-supplied).
+COGITO 1.1.6 — Phazorknight and contributors (MIT).
+https://codeberg.org/Phazorknight/Cogito 
+https://cogito.readthedocs.io/en/stable/about.html#credits
+License: ../licenses/COGITO.txt
+InputHelper and QuickAudio: ../licenses/InputHelper.txt and ../licenses/QuickAudio.txt
+Montserrat: ../licenses/Montserrat-OFL.txt
+
+Character — Quaternius Ranger male, from Universal Base Characters and Modular Character Outfits Fantasy, CC0 1.0.
+https://quaternius.com/packs/universalbasecharacters.html
+https://quaternius.com/packs/modularcharacteroutfitsfantasy.html
+https://quaternius.com/packs/universalanimationlibrary.html
+https://github.com/moritzbrantner/asset-tooling/releases/tag/humanoid-ranger-male-v3 
+Animations — Quaternius Universal Animation Library (CC0 1.0).
+https://opengameart.org/content/universal-animation-library
+Winter first-person arms — Drillimpact, CC0 1.0 (project-adapted).
+https://drillimpact.itch.io/psx-first-person-arms-free
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Godot Engine 4.6 stable — MIT. https://godotengine.org/license/
+Third-party notices: https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt
+AnyKey Controller 1.1.0 — existing project.
+No real-world map, photo reference gallery or user profile is included in this lab.
