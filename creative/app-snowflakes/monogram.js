@@ -21,6 +21,8 @@ function layout(text,through,n=3,auto=false){
 }
 function ring(r,w){const o=G.circle(0,0,r,80),i=G.circle(0,0,Math.max(.05,r-w),80).reverse();return r>w?[o,i]:[o];}
 function monogram(op,c){
+ const ref=G.referenceConfig(c);
+ if(ref.D!==c.D)return G.scalePaths(monogram(op,ref),c.D/ref.D);
  const plan=layout(op.text,op.design===3?String(op.rhythm).endsWith('-alt'):op.through,c.n,op.design===2||op.design===3);if(plan.error||plan.n!==c.n)return[];
  if(op.design===3)return styledMonogram(op,c,plan);
  if(op.design===2&&op.frame==='circle')return fineMedallion(op,c,plan);

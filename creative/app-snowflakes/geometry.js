@@ -173,7 +173,7 @@ function legacyFigure(op,c){
     do not simulate with paint; return the geometric contour that fits. */
  let hole=offset([positive(out)],-op.w*(op.scale??1));return clip([positive(out)],hole,'diff');
 }
-function figure(op,c){
+function figureReference(op,c){
  if(!(op.design>=2))return legacyFigure(op,c);
  let R=c.D/2,sz=op.size*R;
  const tr=p=>p.map(v=>{let q=rotate(xy(v),op.angle);return point(q.x+op.x*R,q.y+op.y*R);});
@@ -183,19 +183,35 @@ function figure(op,c){
     do not simulate with paint; return the geometric contour that fits. */
  let hole=offset([positive(out)],-op.w*(op.scale??1));return clip([positive(out)],hole,'diff');
 }
+// A project has one immutable drawing/reference diameter. All radial
+// construction, outlines, smoothing, holes and edits occur in that space.
+// Physical dimensions are applied once at the output, independently of Z.
+function referenceDiameter(c){return Number.isFinite(c.refD)&&c.refD>0?c.refD:c.D;}
+function referenceConfig(c){const D=referenceDiameter(c);return D===c.D?c:{...c,D,refD:D};}
+function toReferenceMm(v,c){return v*referenceDiameter(c)/c.D;}
+function fromReferenceMm(v,c){return v*c.D/referenceDiameter(c);}
+function scalePaths(paths,factor){
+ if(factor===1)return paths;
+ if(!Number.isFinite(factor)||factor<=0)return[];
+ return paths.map(r=>r.map(v=>({X:Math.round(v.X*factor),Y:Math.round(v.Y*factor)})));
+}
+function figure(op,c){const ref=referenceConfig(c);return scalePaths(figureReference(op,ref),c.D/ref.D);}
 function variantShape(p,c){return copies(p,c);}
-function operation(op,c){
+function operationReference(op,c){
  let R=c.D/2;
  if(op.type==='text')return G.monogram(op,c);
- if(op.type==='figure')return variantShape(figure(op,c),c);
+ if(op.type==='figure')return variantShape(figureReference(op,c),c);
  if(op.type==='poly'){let p=op.rings.map(r=>r.map(v=>point(v.x*R,v.y*R)));return op.absolute?clip(p):variantShape(p,c);}
  if(op.type==='stroke'||op.type==='erase'){
  let q=op.points.map(v=>({x:v.x*R,y:v.y*R}));if(op.curve)q=bezier(q);else if(op.smooth)q=op.design>=2?freehand(q,op.w):legacySmooth(q,2);
  return variantShape((op.design>=2?stroke:legacyStroke)(q,op.w,op.profile||0),c);
  }return [];
 }
+function operation(op,c){
+ const ref=referenceConfig(c);return scalePaths(operationReference(op,ref),c.D/ref.D);
+}
 function densify(p,step){let a=[];for(let i=0;i<p.length;i++){let u=xy(p[i]),v=xy(p[(i+1)%p.length]),m=Math.max(1,Math.ceil(dist(u,v)/step));for(let j=0;j<m;j++)a.push({x:u.x+(v.x-u.x)*j/m,y:u.y+(v.y-u.y)*j/m});}return a;}
-function warp(paths,op,c){
+function warpReference(paths,op,c){
  const R=c.D/2,r=op.radius,segments=[];
  for(let i=1;i<op.points.length;i++){let a=op.points[i-1],b=op.points[i];for(let j=0;j<c.n;j++)for(let f=0;f<=(c.mirror?1:0);f++){let ang=j*TAU/c.n,q=rotate({x:a.x*(f?-1:1)*R,y:a.y*R},ang),p=rotate({x:b.x*(f?-1:1)*R,y:b.y*R},ang);segments.push({a:q,b:p});}}
  const converted=paths.map(p=>densify(p,Math.max(.7,r/6)).map(v=>{
@@ -205,14 +221,21 @@ function warp(paths,op,c){
  }));
  return clip(converted);
 }
+function warp(paths,op,c){
+ const ref=referenceConfig(c),factor=c.D/ref.D;
+ // This is the interactive preview entry point on the already scaled base.
+ // The committed document is rebuilt at reference scale without this rounding.
+ const source=scalePaths(paths,1/factor);
+ return scalePaths(warpReference(source,op,ref),factor);
+}
 function build(ops,c,preview=null){
- let p=[];
+ const ref=referenceConfig(c),factor=c.D/ref.D;let p=[];
  for(let op of preview?[...ops,preview]:ops){
-  if(op.type==='warp'){p=warp(p,op,c);continue;}
-  let q=operation(op,c);
+  if(op.type==='warp'){p=warpReference(p,op,ref);continue;}
+  let q=operationReference(op,ref);
   if(op.type==='erase')p=clip(p,q,'diff');else p=clip(p,q,'union');
  }
- return p;
+ return scalePaths(p,factor);
 }
 function fillHole(paths,pos,c,absolute=false){const rings=tree(paths),p=point(pos.x*c.D/2,pos.y*c.D/2);for(let i=rings.length-1;i>=0;i--){let ring=rings[i];if(ClipperLib.Clipper.PointInPolygon(p,ring.p)===1){if(ring.depth%2!==1)return null;let phase=Math.round(Math.atan2(pos.x,pos.y)*c.n/TAU)*TAU/c.n;let q=absolute?positive(copy(ring.p)):transform([positive(copy(ring.p))],phase,false)[0];return{type:'poly',absolute,rings:[q.map(v=>({x:v.X/S/(c.D/2),y:v.Y/S/(c.D/2)}))]};}}return null;
 }
@@ -228,7 +251,7 @@ function loopInfo(p,c){
   if(Math.abs(vr-ar)<=2&&(v.Y>a.Y+1||Math.abs(v.Y-a.Y)<=1&&v.X<a.X))return v;
   return a;
  });
- const v=xy(best),r=Math.hypot(v.x,v.y)||1,dir={x:v.x/r,y:v.y/r},hole=1.2+bevelSize(c),outer=Math.max(2.5,hole+c.min+.15);
+ const v=xy(best),r=Math.hypot(v.x,v.y)||1,dir={x:v.x/r,y:v.y/r},hole=1.2,outer=Math.max(2.5,hole+c.min+.15);
  return {x:v.x+dir.x*outer*.3,y:v.y+dir.y*outer*.3,hole,outer,angle:Math.atan2(dir.x,dir.y)};
 }
 function final(p,c){let out=p;if(c.loop&&out.length){const l=loopInfo(out,c);
@@ -425,6 +448,7 @@ function repairModel(paths,c){
 const families=['crystal','botanical','lace','gothic','ornament','fairytale'];
 function seeded(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 function random(c,opts={}){
+ c=referenceConfig(c);
  const seed=Number.isFinite(opts.seed)?opts.seed:Math.floor(Math.random()*4294967296),rng=seeded(seed),rand=(a,b)=>a+rng()*(b-a),pick=a=>a[Math.floor(rng()*a.length)],family=families.includes(opts.family)?opts.family:pick(families),angle=Math.PI/c.n,R=c.D/2;
  const ro=rand(.14,.19),center=family==='crystal'?pick(['center-circle','center-star']):family==='ornament'?pick(['center-circle','center-rosette']):pick(['center-rosette','center-concave','center-circle']);
  const hollow=ro*R>c.min*2.35&&rng()<.62,centerWidth=Math.max(c.min*1.55,ro*R*rand(.26,.46));
@@ -464,5 +488,5 @@ function designQuality(paths,c){
  const holes=rings.filter(r=>r.depth%2),tiny=holes.filter(r=>r.area/(S*S)<c.min*c.min*.45).length;
  return {coverage,holes:holes.length,tiny,clean:coverage>=.045&&coverage<=.57&&holes.length<=c.n*5+4&&tiny<=Math.max(1,c.n/3)};
 }
-Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,repairThin,bridgeComponents,connectComponents,repairModel,families,random,designQuality});
+Object.assign(G,{TAU,S,clamp,dist,copy,point,xy,circle,positive,area,clip,offset,tree,rotate,canonical,copies,smooth,resamplePath,freehand,bezier,stroke,presets,names,sampleShape,legacySampleShape,motifShape,figure,operation,warp,build,referenceDiameter,referenceConfig,toReferenceMm,fromReferenceMm,scalePaths,fillHole,final,analyze,bevelSize,bevelThickness,loopInfo,repairThin,bridgeComponents,connectComponents,repairModel,families,random,designQuality});
 })(window.SnowGeo={});

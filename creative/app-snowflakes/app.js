@@ -54,7 +54,7 @@ function pressed(el,on){el.setAttribute('aria-pressed',String(on));el.classList.
 function button(title,content,click,on=false,cls='choice'){let b=document.createElement('button');b.type='button';b.className=cls;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=svg(content);pressed(b,on);b.onclick=click;return b;}
 function goal(name){if(typeof window.anykeySnowflakesGoal==='function')window.anykeySnowflakesGoal(name);}
 function options(el,values,selected){el.replaceChildren();for(let value of values){let o=document.createElement('option');o.value=value[0];o.textContent=value[1];el.append(o);}el.value=String(selected);}
-const defaults={n:6,D:70,mirror:false,H:2.6,edge:'chamfer',min:1.2,loop:false,color:'#ffffff',material:'10100',background:'#c5d0d8'};
+const defaults={n:6,D:70,refD:70,mirror:false,H:2.6,edge:'chamfer',min:1.2,loop:false,color:'#ffffff',material:'10100',background:'#c5d0d8'};
 const themeKey='anykey.snowflakes.theme';let dark=false;try{dark=localStorage.getItem(themeKey)==='dark';}catch{}
 function syncTheme(){document.documentElement.dataset.theme=dark?'dark':'light';iconButton($('theme'),dark?'sun':'moon',dark?'Светлая тема':'Тёмная тема');pressed($('theme'),dark);try{localStorage.setItem(themeKey,dark?'dark':'light');}catch{}}
 $('theme').onclick=()=>{dark=!dark;syncTheme();paint();};syncTheme();
@@ -80,14 +80,16 @@ function materialEntry(id){return materialList.find(x=>x.id===id)||null;}
 function materialSwatch(entry){if(!entry)return null;const colors=entry.colors,check='repeating-conic-gradient(#8797a2 0% 25%,#d6dfe4 0% 50%)';if(colors.length===1)return colors[0].length===9&&colors[0].slice(7)!=='FF'?'linear-gradient('+colors[0]+','+colors[0]+'),'+check+' 50% / 10px 10px':colors[0];const stops=entry.effect==='multicolor'?colors.flatMap((c,i)=>[c+' '+i*100/colors.length+'%',c+' '+(i+1)*100/colors.length+'%']):colors;return 'linear-gradient(135deg,'+stops.join(',')+')';}
 function syncViewerContrast(){let hex=settings.background||defaults.background,parts=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),linear=parts.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)),light=viewer.mode==='tree'||(.2126*linear[0]+.7152*linear[1]+.0722*linear[2])<.37;$('viewer').classList.toggle('light-controls',light);}
 function syncColors(){$('backgroundColor').style.setProperty('--sample',settings.background||defaults.background);$('materialColor').style.setProperty('--sample',materialSwatch(materialEntry(settings.material))||settings.color);syncViewerContrast();}
-function syncSettings(){options($('rays'),Array.from({length:G.maxRays-2},(_,i)=>[i+3,i+3]),settings.n);$('diam').value=settings.D;$('height').value=settings.H;pressed($('loop'),settings.loop);pressed($('chamfer'),settings.edge==='chamfer');pressed($('round'),settings.edge==='round');$('heightVal').textContent=settings.H.toFixed(1)+' мм';syncColors();syncButtons();}
-function figureWidth(f){return Math.max(.4,f.size*settings.D/2*figureIntensity/100);}
+const standardDiameters=Array.from({length:39},(_,i)=>50+5*i);
+function syncSettings(){const choices=standardDiameters.map(v=>[v,v]);if(!standardDiameters.includes(settings.D))choices.unshift([settings.D,settings.D+'*']);options($('diam'),choices,settings.D);options($('rays'),Array.from({length:G.maxRays-2},(_,i)=>[i+3,i+3]),settings.n);$('diam').value=settings.D;$('height').value=settings.H;pressed($('loop'),settings.loop);pressed($('chamfer'),settings.edge==='chamfer');pressed($('round'),settings.edge==='round');$('heightVal').textContent=settings.H.toFixed(1)+' мм';syncColors();syncButtons();}
+const refMM=mm=>mm*(settings.refD||settings.D)/settings.D;
+function figureWidth(f){return refMM(Math.max(.4,f.size*settings.D/2*figureIntensity/100));}
 function updateFigure(){if(pendingFigure){pendingFigure.fill=figureIntensity>=100?3:figureFill;pendingFigure.w=figureWidth(pendingFigure);}}
 function syncWidth(){let v=widths[tool]||2.8;const w=$('width');w.min=tool==='plastic'?4:tool==='figures'?0:.4;w.max=tool==='plastic'?32:tool==='figures'?100:12;w.step=(tool==='plastic'||tool==='figures')?1:.1;w.value=tool==='figures'?figureIntensity:v;$('widthVal').textContent=tool==='figures'?figureIntensity+'%':(+v.toFixed(1))+' мм';w.setAttribute('aria-label',tool==='figures'?'Заполнение фигуры, проценты':'Точная толщина инструмента');w.disabled=['fill','text','random'].includes(tool);}
 function row(){let el=document.createElement('div');el.className='context-row';return el;}
 function lineIcon(w){return '<path d="M4 12h16" stroke-width="'+w+'" />';}
 function drawContext(){const host=$('toolContext'),oldHeight=host.getBoundingClientRect().height;if(contextAnim){contextAnim.cancel();contextAnim=null;}host.style.height='auto';host.style.overflow='';host.replaceChildren();
- function thickness(preset,brush=false){let r=row();for(let i=0;i<preset.length;i++)r.append(button('Толщина '+preset[i]+' мм',brush?'<path d="M3 12Q12 '+(12-i*2-1)+' 21 12Q12 '+(13+i*2)+' 3 12Z" fill="currentColor" stroke="none"/>':lineIcon([1,2.2,4,6.2][i]),()=>{widths[tool]=preset[i];if(pendingFigure){pendingFigure.w=preset[i];}syncWidth();drawContext();paint();},Math.abs(widths[tool]-preset[i])<.05));host.append(r);}
+ function thickness(preset,brush=false){let r=row();for(let i=0;i<preset.length;i++)r.append(button('Толщина '+preset[i]+' мм',brush?'<path d="M3 12Q12 '+(12-i*2-1)+' 21 12Q12 '+(13+i*2)+' 3 12Z" fill="currentColor" stroke="none"/>':lineIcon([1,2.2,4,6.2][i]),()=>{widths[tool]=preset[i];if(pendingFigure){pendingFigure.w=refMM(preset[i]);}syncWidth();drawContext();paint();},Math.abs(widths[tool]-preset[i])<.05));host.append(r);}
  if(tool==='segment'||tool==='curve'){let r=row();for(let key of ['segment','curve'])r.append(button(key==='segment'?'Прямая':'Кривая',icons[key],()=>{lineMode=tool=key;pointPath=null;hoverPoint=null;drawContext();paint();},tool===key));host.append(r);}
  if(tool==='pen'||tool==='brush'||tool==='segment'||tool==='curve')thickness(widthPresets,tool==='brush');
  if(tool==='brush'){let r=row();for(let i=1;i<=4;i++)r.append(button('Профиль нажима '+i,'<path d="M2 12C'+[3,5,7,9][i-1]+' '+(13-i*2)+' 18 '+(13-i*2)+' 22 12C18 '+(11+i*2)+' '+[3,5,7,9][i-1]+' '+(11+i*2)+' 2 12Z" fill="currentColor"/>',()=>{profile=i;drawContext();},profile===i));host.append(r);}
@@ -115,7 +117,7 @@ function screenPath(p){ctx.beginPath();for(let ring of p){if(!ring.length)contin
 function wedge(n=settings.n){let f=frame(),a=Math.PI/n;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,-Math.PI/2-a,-Math.PI/2+a);ctx.closePath();}
 function currentPreview(){
  let op=pendingFigure||active;
- if(pointPath){let points=pointPath.points.slice();if(hoverPoint&&dist(points.at(-1),hoverPoint)>.005)points.push(hoverPoint);op={type:'stroke',design:3,points,w:widths[tool],curve:tool==='curve'};}
+ if(pointPath){let points=pointPath.points.slice();if(hoverPoint&&dist(points.at(-1),hoverPoint)>.005)points.push(hoverPoint);op={type:'stroke',design:3,points,w:refMM(widths[tool]),curve:tool==='curve'};}
  if(!op)return null;
  if(op.type==='warp')return G.warp(base,op,settings);
  let q=G.operation(op,settings);return G.clip(base,q,op.type==='erase'?'diff':'union');
@@ -160,11 +162,12 @@ function rebuild(){
 function queueRebuild(){if(!rebuildPending)rebuildPending=requestAnimationFrame(rebuild);}
 function commit(op){if(!op)return;checkpoint();ops.push(op);if(ops.length>200){ops.pop();undo.pop();$('status').textContent='Слишком много действий. Сохрани рисунок или начни заново.';}active=null;pendingFigure=null;pointPath=null;hoverPoint=null;rebuild();}
 function randomPrintable(requested){
+ const config={...settings,refD:settings.D};
  // Pick one coherent design language, then vary its seed. A candidate has the
  // same geometry in SVG/STL; fragmented or overfilled variants are rejected.
  const family=requested||G.families[Math.floor(Math.random()*G.families.length)],seed=Math.floor(Math.random()*4294967296);let last=null,bestValid=null;
- for(let i=0;i<5;i++){let candidate=G.random(settings,{family,seed:(seed+i*2654435761)>>>0});last=candidate;
-  try{let v=resolveGeometry(G.build(candidate,settings),settings,true);const ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0,q=G.designQuality(v.paths,settings);v.mesh?.dispose();if(ok){bestValid=candidate;if(q.clean)return candidate;}}catch{}
+ for(let i=0;i<5;i++){let candidate=G.random(config,{family,seed:(seed+i*2654435761)>>>0});last=candidate;
+  try{let v=resolveGeometry(G.build(candidate,config),config,true);const ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0,q=G.designQuality(v.paths,config);v.mesh?.dispose();if(ok){bestValid=candidate;if(q.clean)return candidate;}}catch{}
  }
  if(bestValid)return bestValid;
  if(requested)return null;
@@ -172,13 +175,13 @@ function randomPrintable(requested){
  // shapes and joined radial branches. Do not silently enable invalid STL.
  const w=Math.max(2.4,settings.min*1.8),r=.18,sz=Math.min(.09,.24*Math.sin(Math.PI/settings.n));
  const fallback=[{type:'figure',id:'center-rosette',x:0,y:0,size:r,angle:0,w,fill:3},{type:'stroke',points:[{x:0,y:.06},{x:0,y:.84}],w,curve:false},{type:'figure',id:'star-4',x:0,y:.83,size:sz,angle:0,w,fill:3},{type:'stroke',points:[{x:0,y:.38},{x:sz*.9,y:.55}],w,curve:false},{type:'figure',id:'geo-circle',x:sz*.9,y:.55,size:sz*.68,angle:0,w,fill:3}];
- try{let v=resolveGeometry(G.build(fallback,settings),settings);let ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0;v.mesh?.dispose();if(ok)return fallback.map(o=>({...o,design:3}));}catch{}
+ try{let v=resolveGeometry(G.build(fallback,config),config);let ok=v.info.valid&&v.mesh&&v.meshInfo?.bad===0;v.mesh?.dispose();if(ok)return fallback.map(o=>({...o,design:3}));}catch{}
  return last||fallback.map(o=>({...o,design:3}));
 }
  function chooseFamily(key){
  if(!confirmMass('Заменить текущий рисунок новым примером «'+familyNames[key]+'»?'))return;
  const candidate=randomPrintable(key);if(!candidate){$('status').textContent='Этот стиль не помещается при текущем диаметре. Увеличь диаметр или уменьши число лучей.';return;}
- checkpoint();id=newID();ops=candidate;tool=previousTool;cancelDrafts();drawContext();rebuild();
+ checkpoint();id=newID();settings.refD=settings.D;ops=candidate;tool=previousTool;cancelDrafts();drawContext();rebuild();
 }
 function beginTextSession(){
  clearTimeout(textTimer);textCheckpoint=false;textTouched=false;const old=ops.length===1&&ops[0].type==='text'?ops[0]:null;
@@ -189,7 +192,7 @@ function endTextSession(flush=false){if(flush&&textTouched&&$('monogramNote'))up
 function editTextOptions(update){update();textTouched=true;drawContext();}
 function drawTextContext(host){
  clearTimeout(textTimer);
- const input=document.createElement('input');input.type='text';input.id='monogramText';input.className='monogram-input ym-hide-content ym-disable-keys ym-disable-clickmap';input.placeholder='Имя или короткая фраза';input.setAttribute('aria-label','Имя или короткая фраза');input.autocomplete='off';input.spellcheck=false;input.value=textDraft.text;host.append(input);
+ const input=document.createElement('input');input.type='text';input.id='monogramText';input.className='monogram-input ym-hide-content ym-disable-keys ym-disable-clickmap';input.placeholder='Имя или короткая фраза';input.setAttribute('aria-label','Имя или короткая фраза');input.autocomplete='off';input.spellcheck=false;input.enterKeyHint='done';input.setAttribute('enterkeyhint','done');input.value=textDraft.text;host.append(input);
  const styles=document.createElement('small');styles.textContent='Стиль';host.append(styles);
  let styleRow=document.createElement('div');styleRow.className='style-choices text-styles';for(let key of G.families){let b=button(familyNames[key],familyIcons[key],()=>editTextOptions(()=>{textDraft.family=key;}),textDraft.family===key,'style-choice');const l=document.createElement('span');l.textContent=familyNames[key];b.append(l);styleRow.append(b);}host.append(styleRow);
  const rhythmLabel=document.createElement('small');rhythmLabel.textContent='Ритм';host.append(rhythmLabel);
@@ -198,22 +201,22 @@ function drawTextContext(host){
  const label=document.createElement('small');label.textContent='Разделитель';host.append(label);
  for(let start=0;start<G.separators.length;start+=4){let rowEl=row();for(let v of G.separators.slice(start,start+4)){let path=v==='none'?icons.x:v==='plain'?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="M'+G.sampleShape(v).map(q=>(12+q.X/G.S*9).toFixed(2)+','+(12-q.Y/G.S*9).toFixed(2)).join('L')+'Z" fill="currentColor" stroke="none"/>';rowEl.append(button(v==='none'?'Без украшения':v==='plain'?'Простой разделитель':G.names[v],path,()=>editTextOptions(()=>{textDraft.separator=v;}),textDraft.separator===v));}host.append(rowEl);}
  const note=document.createElement('small');note.id='monogramNote';note.className='monogram-note ym-hide-content';note.setAttribute('aria-live','polite');host.append(note);
- input.oninput=()=>{textDraft.text=input.value;textTouched=true;clearTimeout(textTimer);textTimer=setTimeout(()=>updateTextLive(note),160);};
+ input.oninput=()=>{textDraft.text=input.value;textTouched=true;clearTimeout(textTimer);textTimer=setTimeout(()=>updateTextLive(note),160);};input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(textTouched)updateTextLive(note);input.blur();}};input.onblur=()=>{if(textTouched)updateTextLive(note);};
  if(textTouched)updateTextLive(note);else note.textContent=textDraft.text?settings.n+' лучей. Изменения сразу отобразятся в 3D.':'Введи имя или короткую фразу.';
 }
 function updateTextLive(note){
  if(tool!=='text'||!note||!textTouched)return;clearTimeout(textTimer);textTouched=false;
  const layout=G.textLayout(textDraft.text,textDraft.through,3,true);
  if(layout.error){note.textContent=layout.error+' Текущий рисунок сохранён.';return;}
- const conf={...settings,n:layout.n,mirror:false},op={type:'text',text:layout.value,through:textDraft.through,frame:textDraft.frame,separator:textDraft.separator,design:3,family:textDraft.family,rhythm:textDraft.rhythm};
+ const sameProject=ops.length===1&&ops[0].type==='text',conf={...settings,refD:sameProject?settings.refD:settings.D,n:layout.n,mirror:false},op={type:'text',text:layout.value,through:textDraft.through,frame:textDraft.frame,separator:textDraft.separator,design:3,family:textDraft.family,rhythm:textDraft.rhythm};
  const same=ops.length===1&&JSON.stringify(ops[0])===JSON.stringify(op)&&settings.n===conf.n&&!settings.mirror;
- if(!same){const sameProject=ops.length===1&&ops[0].type==='text';
+ if(!same){
   if(!textCheckpoint){checkpoint();textCheckpoint=true;if(!sameProject)id=newID();rememberPreText(undo.at(-1),id);}
   settings=conf;ops=[op];saved=false;sector=false;showIssues=false;syncSettings();rebuild();}
  note.textContent=layout.n+' лучей. '+(valid?(viewer.available?'Обновлено в 3D.':'Рисунок обновлён.'):'Проверь красный индикатор пригодности. Для длинного имени может потребоваться больший диаметр.');
 }
 function confirmMass(text){return !ops.length||window.confirm(text);}
-function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',design:3,points:pointPath.points,w:widths[tool],curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
+function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',design:3,points:pointPath.points,w:refMM(widths[tool]),curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
 const touches=new Map();
 function pointerDown(e){
  if(e.button>0||tool==='text'||tool==='random')return;e.preventDefault();let raw=fromScreen(e);
@@ -231,8 +234,8 @@ function pointerDown(e){
   let gesture={type:'points',phase:pointPath?.phase??a,pointer:e.pointerId,long:false};currentGesture=gesture;if(continuous[tool]&&pointPath?.points.length>=2)gesture.timer=setTimeout(()=>{if(currentGesture===gesture){gesture.long=true;finishPoints();}},600);return;
  }
  currentGesture={type:'draw',phase:a,pointer:e.pointerId};
- if(tool==='plastic'){active={type:'warp',points:[p],radius:widths.plastic/2,strength};plasticCursor=p;}
- else active={type:tool==='erase'?'erase':'stroke',design:3,points:[p],w:widths[tool],profile:tool==='brush'?profile:0,smooth:tool!=='erase'};
+ if(tool==='plastic'){active={type:'warp',points:[p],radius:refMM(widths.plastic/2),strength};plasticCursor=p;}
+ else active={type:tool==='erase'?'erase':'stroke',design:3,points:[p],w:refMM(widths[tool]),profile:tool==='brush'?profile:0,smooth:tool!=='erase'};
  paint();
 }
 function pointerMove(e){
@@ -263,11 +266,11 @@ $('applyFigure').onclick=()=>{if(pendingFigure){let p=copy(pendingFigure);pendin
 $('undo').onclick=()=>{if(undo.length){if(tool==='text'){endTextSession();tool='pen';drawContext();}redo.push(snapshot());restore(undo.pop());}};$('redo').onclick=()=>{if(redo.length){if(tool==='text'){endTextSession();tool='pen';drawContext();}undo.push(snapshot());restore(redo.pop());}};
 $('sectorView').onclick=()=>{if(tool==='text')return;sector=!sector;syncButtons();paint();};$('mirror').onclick=()=>{if(tool==='text')return;if(!confirmMass('Изменить отражение всей снежинки?'))return;checkpoint();settings.mirror=!settings.mirror;cancelDrafts();syncSettings();rebuild();};
 $('rays').onchange=()=>{if(tool==='text'){syncButtons();return;}let n=+$('rays').value;if(ops.some(o=>o.type==='text'&&(o.design>=2?G.textLayout(o.text,o.through,3,true).n!==n:G.textLayout(o.text,o.through,n).n>n))){$('rays').value=settings.n;$('status').textContent='Число лучей именной снежинки задаётся в инструменте «Текст».';return;}if(!confirmMass('Изменить количество лучей всей снежинки?')){$('rays').value=settings.n;return;}checkpoint();settings.n=n;cancelDrafts();syncSettings();rebuild();if(tool==='text')drawContext();};
-$('diam').onchange=()=>{let n=$('diam').valueAsNumber;if(!Number.isFinite(n)||n<=0){$('diam').value=settings.D;$('status').textContent='Укажи положительный диаметр.';return;}if(n===settings.D)return;checkpoint();settings.D=n;updateFigure();syncSettings();rebuild();if(tool==='text')drawContext();viewer.reset();};
+$('diam').onchange=()=>{let n=Number($('diam').value);if(!Number.isFinite(n)||n<=0){$('diam').value=settings.D;$('status').textContent='Укажи положительный диаметр.';return;}if(n===settings.D)return;checkpoint();settings.D=n;updateFigure();syncSettings();rebuild();if(tool==='text')drawContext();viewer.reset();};
 $('width').oninput=()=>{let v=+$('width').value;if(tool==='figures'){figureIntensity=v;figureFill=v===100?3:v<=30?0:v<=57?1:2;updateFigure();$('widthVal').textContent=v+'%';}else{widths[tool]=v;$('widthVal').textContent=(+v.toFixed(1))+' мм';}paint();};
 $('width').onchange=drawContext;
 $('example').onclick=()=>{if(tool==='random'){tool=previousTool;}else{if(tool==='text'){endTextSession(true);previousTool='pen';}else previousTool=tool;tool='random';}cancelDrafts();drawContext();paint();};
-$('clear').onclick=()=>{if(!confirmMass('Точно удалить весь текущий рисунок и начать заново?'))return;checkpoint();id=newID();ops=[];settings.loop=false;if(tool==='text')endTextSession();if(tool==='text'||tool==='random')tool='pen';cancelDrafts();syncSettings();drawContext();normalMode();rebuild();};
+$('clear').onclick=()=>{if(!confirmMass('Точно удалить весь текущий рисунок и начать заново?'))return;checkpoint();id=newID();ops=[];settings.refD=settings.D;settings.loop=false;if(tool==='text')endTextSession();if(tool==='text'||tool==='random')tool='pen';cancelDrafts();syncSettings();drawContext();normalMode();rebuild();};
 function toggleIssues(){if(info.components>1){
  if(!window.confirm('У вас отдельные висящие детали. Расставить перемычки?'))return;
  const outcome=G.bridgeComponents(base,{...settings,printMin:.4});
@@ -323,13 +326,14 @@ $('save').onclick=saveProject;$('load').onclick=()=>{$('file').click();};
 function validate(s){
  if(!s||s.version!==4||!Array.isArray(s.operations)||s.operations.length>200||!/^[0-9]{6}$/.test(s.id))throw Error('format');
  let x=s.settings;if(!x||!Number.isInteger(x.n)||x.n<3||x.n>G.maxRays||!Number.isFinite(x.D)||x.D<=0||!Number.isFinite(x.H)||x.H<.6||x.H>6||!['none','chamfer','round'].includes(x.edge)||typeof x.mirror!=='boolean'||typeof x.loop!=='boolean'||!/^#[0-9a-f]{6}$/i.test(x.color))throw Error('settings');
- s.settings={n:x.n,D:x.D,mirror:x.mirror,H:x.H,edge:x.edge,min:defaults.min,loop:x.loop,color:x.color,background:typeof x.background==='string'&&/^#[0-9a-f]{6}$/i.test(x.background)?x.background:defaults.background,material:typeof x.material==='string'&&materialEntry(x.material)?x.material:null};
+ if(x.refD!==undefined&&(!Number.isFinite(x.refD)||x.refD<=0))throw Error('reference diameter');
+ s.settings={n:x.n,D:x.D,refD:x.refD??x.D,mirror:x.mirror,H:x.H,edge:x.edge,min:defaults.min,loop:x.loop,color:x.color,background:typeof x.background==='string'&&/^#[0-9a-f]{6}$/i.test(x.background)?x.background:defaults.background,material:typeof x.material==='string'&&materialEntry(x.material)?x.material:null};
  let isPoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<3&&Math.abs(p.y)<3;
  for(let o of s.operations){if(!o||!['stroke','erase','figure','warp','poly','text'].includes(o.type))throw Error('operation');
  if(o.type==='text'){if(o.design===3&&(!['none','circle'].includes(o.frame)||!G.families.includes(o.family)||!['tip','tip-alt','center','center-alt'].includes(o.rhythm)||o.through!==o.rhythm.endsWith('-alt')))throw Error('text style');if(typeof o.text!=='string'||o.text.length>64||typeof o.through!=='boolean'||!G.frames.includes(o.frame)||!G.separators.includes(o.separator)||G.textLayout(o.text,o.through,x.n,o.design>=2).n!==x.n)throw Error('text');}
- else if(o.type==='figure'){if(!G.names[o.id]||!isPoint(o)||!Number.isFinite(o.size)||o.size<.02||o.size>1||!Number.isFinite(o.angle)||!Number.isFinite(o.w)||o.w<.4||!Number.isInteger(o.fill)||o.fill<0||o.fill>3)throw Error('figure');}
+ else if(o.type==='figure'){if(!G.names[o.id]||!isPoint(o)||!Number.isFinite(o.size)||o.size<.02||o.size>1||!Number.isFinite(o.angle)||!Number.isFinite(o.w)||o.w<=0||!Number.isInteger(o.fill)||o.fill<0||o.fill>3)throw Error('figure');}
  else if(o.type==='poly'){if(!Array.isArray(o.rings)||o.rings.length>(o.absolute===true&&o.bridge===true?2048:10)||!o.rings.every(r=>Array.isArray(r)&&r.length<15000&&r.every(isPoint)))throw Error('polygon');}
- else {if(!Array.isArray(o.points)||o.points.length>600||!o.points.every(isPoint))throw Error('points');if(o.type==='warp'){if(!Number.isFinite(o.radius)||o.radius<1||o.radius>20||!Number.isFinite(o.strength)||o.strength<0||o.strength>1)throw Error('warp');}else if(!Number.isFinite(o.w)||o.w<.4)throw Error('width');}}
+ else {if(!Array.isArray(o.points)||o.points.length>600||!o.points.every(isPoint))throw Error('points');if(o.type==='warp'){if(!Number.isFinite(o.radius)||o.radius<=0||o.radius>Math.max(20,s.settings.refD*.4)||!Number.isFinite(o.strength)||o.strength<0||o.strength>1)throw Error('warp');}else if(!Number.isFinite(o.w)||o.w<=0)throw Error('width');}}
  return s;
 }
 $('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('size');let s=validate(JSON.parse(await f.text()));if(ops.length&&!saved&&!window.confirm('Открыть другой проект вместо текущего рисунка?'))return;checkpoint();if(tool==='text')endTextSession();if(tool==='text'||tool==='random'){tool='pen';drawContext();}restore(s);saved=true;normalMode();goal('open_project');$('status').textContent='Проект открыт.';}catch{$('status').textContent='Не удалось открыть проект.';}finally{e.target.value='';}};
@@ -368,6 +372,6 @@ for(let type of ['gesturestart','gesturechange','gestureend'])document.addEventL
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#viewer')&&!e.target.closest('#draw'))e.preventDefault();},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();},{passive:false});
 document.querySelectorAll('input,select').forEach(el=>el.classList.add('ym-disable-keys'));
-try{let s=localStorage.getItem(storage);if(s){s=validate(JSON.parse(s));id=s.id;settings=s.settings;ops=s.operations;}else{id=newID();ops=randomPrintable();}}catch{id=newID();ops=randomPrintable();}
+try{let s=localStorage.getItem(storage);if(s){s=validate(JSON.parse(s));id=s.id;settings=s.settings;ops=s.operations;}else{id=newID();settings.refD=settings.D;ops=randomPrintable();}}catch{id=newID();settings.refD=settings.D;ops=randomPrintable();}
 recoverPreText();syncSettings();drawContext();rebuild();viewControls();viewer.reset('iso');expandApp();
 })();
