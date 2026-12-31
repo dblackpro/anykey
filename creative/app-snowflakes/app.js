@@ -70,7 +70,10 @@ const widthPresets=[1.2,2.1,3.2,5.2],erasePresets=[1.5,3,5,8],plasticPresets=[6,
 const snapshot=()=>({version:4,id,settings:copy(settings),operations:copy(ops)});
 function checkpoint(){undo.push(snapshot());if(undo.length>45)undo.shift();redo=[];saved=false;syncButtons();}
 function restore(s){id=s.id;settings=copy(s.settings);ops=copy(s.operations);saved=false;cancelDrafts();syncSettings();rebuild();if(tool==='text')drawContext();}
+const textRecoveryKey=storage+'.preText';
 function persist(){try{localStorage.setItem(storage,JSON.stringify(snapshot()));}catch{}}
+function rememberPreText(previous,forID){try{localStorage.setItem(textRecoveryKey,JSON.stringify({forID,previous}));}catch{}}
+function recoverPreText(){try{const raw=localStorage.getItem(textRecoveryKey);if(!raw)return;const record=JSON.parse(raw);if(record.forID===id){const previous=validate(record.previous);if(JSON.stringify(previous)!==JSON.stringify(snapshot()))undo.push(previous);}}catch{}}
 function syncButtons(){const draft=tool==='text';$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;$('mirror').disabled=draft;$('sectorView').disabled=draft;$('rays').disabled=draft;$('rays').value=String(settings.n);canvas.dataset.textPreview=String(draft);pressed($('mirror'),settings.mirror&&!draft);pressed($('sectorView'),sector&&!draft);iconButton($('sectorView'),sector&&!draft?'circle':'sector',sector&&!draft?'Показать всю снежинку':'Показать сектор');for(let [k] of toolDefs){const b=$('tool-'+k);if(b)pressed(b,k==='line'?tool==='segment'||tool==='curve':tool===k);} $('figureActions').hidden=!pendingFigure;}
 const materialList=window.SnowMaterials||[];
 function materialEntry(id){return materialList.find(x=>x.id===id)||null;}
@@ -204,9 +207,9 @@ function updateTextLive(note){
  const conf={...settings,n:layout.n,mirror:false},op={type:'text',text:layout.value,through:textDraft.through,frame:textDraft.frame,separator:textDraft.separator,design:3,family:textDraft.family,rhythm:textDraft.rhythm};
  const same=ops.length===1&&JSON.stringify(ops[0])===JSON.stringify(op)&&settings.n===conf.n&&!settings.mirror;
  if(!same){const sameProject=ops.length===1&&ops[0].type==='text';
-  if(!textCheckpoint){checkpoint();textCheckpoint=true;if(!sameProject)id=newID();}
+  if(!textCheckpoint){checkpoint();textCheckpoint=true;if(!sameProject)id=newID();rememberPreText(undo.at(-1),id);}
   settings=conf;ops=[op];saved=false;sector=false;showIssues=false;syncSettings();rebuild();}
- note.textContent=layout.n+' лучей. '+(valid?(viewer.available?'Обновлено в 3D.':'Рисунок обновлён.'):'Проверь красный индикатор пригодности.');
+ note.textContent=layout.n+' лучей. '+(valid?(viewer.available?'Обновлено в 3D.':'Рисунок обновлён.'):'Проверь красный индикатор пригодности. Для длинного имени может потребоваться больший диаметр.');
 }
 function confirmMass(text){return !ops.length||window.confirm(text);}
 function finishPoints(){if(pointPath&&pointPath.points.length>=2){commit({type:'stroke',design:3,points:pointPath.points,w:widths[tool],curve:tool==='curve'&&pointPath.points.length>=3});}else{pointPath=null;paint();}}
@@ -355,5 +358,5 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.close
 document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();},{passive:false});
 document.querySelectorAll('input,select').forEach(el=>el.classList.add('ym-disable-keys'));
 try{let s=localStorage.getItem(storage);if(s){s=validate(JSON.parse(s));id=s.id;settings=s.settings;ops=s.operations;}else{id=newID();ops=randomPrintable();}}catch{id=newID();ops=randomPrintable();}
-syncSettings();drawContext();rebuild();viewControls();viewer.reset('iso');expandApp();
+recoverPreText();syncSettings();drawContext();rebuild();viewControls();viewer.reset('iso');expandApp();
 })();

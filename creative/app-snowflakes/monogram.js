@@ -3,7 +3,7 @@
 'use strict';
 const maxRays=32, frames=['none','circle','double','iron'], separators=['star-4','fir','snowman','gingerbread','deer','geo-heart','plain','none'];
 function layout(text,through,n=3,auto=false){
- const value=String(text).trim().replace(/\s+/gu,' ').toUpperCase();
+ const value=String(text).normalize('NFC').trim().replace(/\s+/gu,' ').toUpperCase();
  if(!value)return{error:'Введи имя или короткую фразу.'};
  const tokens=Array.from(value);
  if(tokens.some(t=>t!==' '&&!Object.hasOwn(window.SnowGlyphs,t)))return{error:'Используй русские или латинские буквы и цифры.'};
@@ -144,7 +144,7 @@ function fineMedallion(op,c,plan){
 // Art-directed monogram families. The letter (rather than a continuous spoke
 // behind it) carries load through two discreet joints. The middle rhythms
 // continue beyond the letter with a matching crystalline / decorative ending.
-function styledMonogram(op,c,plan){
+function styledMonogram(op,c,plan,fixRoot=false){
  const R=c.D/2,m=c.min??1.2,n=c.n,center=String(op.rhythm).startsWith('center'),frame=op.frame==='circle',family=G.families.includes(op.family)?op.family:'crystal';
  const cy=(center?(n>8?.655:.53):(n>8?.76:.71))*R,clearance=cy*Math.sin(Math.PI/n)*.95;
  const rad=Math.min(center?.235*R:.27*R,clearance),w=Math.min(Math.max(m*1.22,R*.027),rad*.34),
@@ -157,6 +157,16 @@ function styledMonogram(op,c,plan){
  // Keep a genuinely open center if the remaining annulus is thick enough.
  let core=G.clip(root,[hole],'diff');if(!G.analyze(core,c).valid||G.tree(core).filter(q=>!q.depth).length!==1)core=root;
  const parts=[...core],rootJoint=rootRadius-stem*.45;
+ // A spoke must meet the real perimeter, including valleys of a rosette/star.
+ // Use the physical ray/segment intersection instead of a circumcircle.
+ function jointAt(angle){
+  const u=G.rotate(pt(0,1),angle),cross=(a,b)=>a.x*b.y-a.y*b.x;let outerHit=0;
+  for(let ringPath of root)for(let k=0;k<ringPath.length;k++){
+   const a=G.xy(ringPath[k]),b=G.xy(ringPath[(k+1)%ringPath.length]),v=pt(b.x-a.x,b.y-a.y),den=cross(u,v);if(Math.abs(den)<1e-8)continue;
+   const t=cross(a,v)/den,s=cross(a,u)/den;if(t>0&&s>=-1e-8&&s<=1+1e-8)outerHit=Math.max(outerHit,t);
+  }
+  return outerHit>0?Math.min(rootJoint,Math.max(0,outerHit-stem*.60)):rootJoint;
+ }
  const tipIds={crystal:'star-4',botanical:'geo-drop',lace:'geo-circle',gothic:'spire',ornament:'center-rosette',fairytale:'fir'};
  for(let i=0;i<n;i++){
   const t=plan.slots[i],divider=!t&&op.separator!=='none'&&op.separator!=='plain'?op.separator:null,local=[],glyphs=[];
@@ -186,9 +196,9 @@ function styledMonogram(op,c,plan){
    else {const v=ext(vertices,-1),nearest=comps[0].p.map(G.xy).reduce((a,b)=>G.dist(a,v)<G.dist(b,v)?a:b);add(local,line([v,nearest],stem));}
   }
   if(!frame&&!comps.length)add(local,line([pt(0,low),pt(0,center?high:rad*.48)]));
-  const branch=[],bottom=cy+low;
+  const branch=[],bottom=cy+low,angle=-i*G.TAU/n,joint=fixRoot?jointAt(angle):rootJoint;
   add(branch,move(G.clip(local),0,cy));
-  add(branch,line([pt(0,rootJoint),pt(0,bottom)]));
+  add(branch,line([pt(0,joint),pt(0,bottom)]));
   // Art direction below the letters: a pair of distinctive side buds.
   const available=bottom-rootJoint,brY=rootJoint+available*.66,brStart=rootJoint+available*.16,side=Math.min(.13*R,brY*Math.tan(Math.PI/n)*.58);
   if(available>stem*1.8&&side>stem*.68){
@@ -218,7 +228,10 @@ function styledMonogram(op,c,plan){
  }
  const result=G.clip(parts),polish=Math.min(.08,rad*.012);
  const finished=G.clip(G.offset(G.offset(result,polish),-polish));
- return G.repairThin(finished,c);
+ const repaired=G.repairThin(finished,c);
+ // Keep every previously valid design exactly as it was. Retry only the
+ // inadmissible shape with a real-perimeter joint.
+ return !fixRoot&&!G.analyze(repaired,c).valid?styledMonogram(op,c,plan,true):repaired;
 }
 Object.assign(G,{maxRays,frames,separators,textLayout:layout,monogram});
 })(window.SnowGeo);
