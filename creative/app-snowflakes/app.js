@@ -344,7 +344,7 @@ $('pdfOne').onclick=()=>exportPDF('single');$('pdfFill').onclick=()=>exportPDF('
 $('png').onclick=async()=>{if(viewer.mode!=='tree'&&!(await treeMode()))return;if(treeLoading)return;try{pngBlob=await viewer.png();$('pngDialog').showModal();}catch{$('status').textContent='Не удалось создать картинку.';}};
 $('downloadPng').onclick=()=>{if(pngBlob)blob(pngBlob,name()+'.png','image/png');$('pngDialog').close();};
 $('sharePng').onclick=async()=>{if(!pngBlob)return;let f=new File([pngBlob],name()+'.png',{type:'image/png'});try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})))await navigator.share({files:[f],title:'Моя снежинка'});else blob(pngBlob,name()+'.png','image/png');$('pngDialog').close();}catch(e){if(e.name!=='AbortError'){blob(pngBlob,name()+'.png','image/png');$('pngDialog').close();}}};$('closePng').onclick=()=>{$('pngDialog').close();};
-$('help').onclick=()=>$('helpDialog').showModal();$('closeHelp').onclick=()=>$('helpDialog').close();
+$('help').onclick=()=>{const dialog=$('helpDialog'),host=dialog.querySelector('.help-content');if(window.SnowHelp&&host&&!host.dataset.illustrated){window.SnowHelp.render(host,{icons,svg,G,familyIcons,familyNames,framesIcons,lineIcon,widthPresets,erasePresets,plasticPresets,outlinePresets});host.dataset.illustrated='true';}dialog.showModal();};$('closeHelp').onclick=()=>$('helpDialog').close();
 // Use the official messenger bridges when present. On standalone mobile
 // browsers only a real user gesture can request fullscreen; no manual buttons.
 function expandApp(){
