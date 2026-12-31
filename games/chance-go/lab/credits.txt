@@ -23,3 +23,5 @@ Godot Engine 4.6 stable — MIT. https://godotengine.org/license/
 Third-party notices: https://github.com/godotengine/godot/blob/4.6-stable/COPYRIGHT.txt
 AnyKey Controller 1.1.0 — existing project.
 No real-world map, photo reference gallery or user profile is included in this lab.
+
+Kursk landmark models — original stylized CHANCE-FPS game assets; same files as existing Kursk world. Reference photos not included. Non-engineering visual preview states only.
