@@ -467,6 +467,13 @@ html { touch-action: manipulation; }
             <td><button class="action copy" type="button" aria-label="Скопировать ссылку: CHANCE GO" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></td>
             <td><button class="action share" type="button" aria-label="Поделиться: CHANCE GO" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button></td>
           </tr>
+          <tr data-app-path="./games/chance-go/lab/?v=3" data-app-key="chance-go-lab" data-app-name="Сотка — испытательная арена">
+            <td><a class="app-icon app-icon-link" href="./games/chance-go/lab/?v=3" aria-label="Открыть: Сотка — испытательная арена"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5m0 8v5M3 12h5m8 0h5"/></svg></a></td>
+            <th scope="row" class="app-name"><a class="app-name-link" href="./games/chance-go/lab/?v=3">Сотка — испытательная арена</a></th>
+            <td><a class="action open" href="./games/chance-go/lab/?v=3" aria-label="Открыть: Сотка — испытательная арена" title="Запустить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
+            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Сотка — испытательная арена" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></td>
+            <td><button class="action share" type="button" aria-label="Поделиться: Сотка — испытательная арена" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button></td>
+          </tr>
           <tr data-app-path="./games/hasky-racing/?v=ride4" data-app-key="hasky-racing" data-app-name="Hasky Racing — альфа">
             <td><a class="app-icon app-icon-link" href="./games/hasky-racing/?v=ride4" aria-label="Открыть: Hasky Racing — альфа"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
             <th scope="row" class="app-name"><a class="app-name-link" href="./games/hasky-racing/?v=ride4">Hasky Racing — альфа</a></th>
@@ -529,6 +536,9 @@ html { touch-action: manipulation; }
     }
     for (const link of document.querySelectorAll('tr[data-app-key="chance-go"] a')) {
       link.href = appURL(routes['chance-go']).href;
+    }
+    for (const link of document.querySelectorAll('tr[data-app-key="chance-go-lab"] a')) {
+      link.href = appURL(routes['chance-go-lab']).href;
     }
     if (!inTelegram) return;
     // Keep only non-sensitive client/platform information during navigation.
