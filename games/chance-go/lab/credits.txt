@@ -25,3 +25,8 @@ AnyKey Controller 1.1.0 — existing project.
 No real-world map, photo reference gallery or user profile is included in this lab.
 
 Kursk landmark models — original stylized CHANCE-FPS game assets; same files as existing Kursk world. Reference photos not included. Non-engineering visual preview states only.
+
+Niva 2121 — existing original CHANCE GO game model. Godot Easy Vehicle Physics (MIT), DAShoe1, https://github.com/DAShoe1/Godot-Easy-Vehicle-Physics ; notice: GEVP-LICENSE.txt.
+Parked cars: Carve, CC0 1.0, existing CHANCE GO car-library-review assets. Winter yard banks from existing fictional-vfx-lab.
+Touring Snowmobile by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Source https://vinish.dev/free-3d-models/premium-snow-machines ; modified by CHANCE GO: LOD1, remapped animations, display model only.
+In-game view props: Quaternius, CC0 (previously approved CHANCE GO assets), purely fictional cosmetic actions.
