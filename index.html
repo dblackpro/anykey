@@ -453,13 +453,6 @@ html { touch-action: manipulation; }
           <colgroup><col class="col-icon"><col><col class="col-open"><col class="col-copy"><col class="col-share"></colgroup>
           <thead class="sr-only"><tr><th scope="col">Иконка</th><th scope="col">Приложение</th><th scope="col">Открыть</th><th scope="col">Ссылка</th><th scope="col">Поделиться</th></tr></thead>
           <tbody>
-          <tr data-app-path="./games/kursk-walk-r7f2/" data-app-key="kursk-walk-r7f2" data-app-name="Game 2 — альфа">
-            <td><a class="app-icon app-icon-link" href="./games/kursk-walk-r7f2/" aria-label="Открыть: Game 2 — альфа"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 6-9 4 5 4-9 6 13H2Z"/><path d="m14 10 2 1 1-1"/></svg></a></td>
-            <th scope="row" class="app-name"><a class="app-name-link" href="./games/kursk-walk-r7f2/">Game 2 — альфа</a></th>
-            <td><a class="action open" href="./games/kursk-walk-r7f2/" aria-label="Открыть: Game 2 — альфа" title="Запустить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></a></td>
-            <td><button class="action copy" type="button" aria-label="Скопировать ссылку: Game 2 — альфа" title="Скопировать прямую ссылку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></td>
-            <td><button class="action share" type="button" aria-label="Поделиться: Game 2 — альфа" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M8 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button></td>
-          </tr>
           <tr data-app-path="./games/chance-go/?v=alpha-11" data-app-key="chance-go" data-app-name="CHANCE GO">
             <td><a class="app-icon app-icon-link" href="./games/chance-go/?v=alpha-11" aria-label="Открыть: CHANCE GO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 6-9 4 5 4-9 6 13H2Z"/><path d="m14 10 2 1 1-1"/></svg></a></td>
             <th scope="row" class="app-name"><a class="app-name-link" href="./games/chance-go/?v=alpha-11">CHANCE GO</a></th>
@@ -495,7 +488,6 @@ html { touch-action: manipulation; }
     // Stable app IDs only: never redirect to an arbitrary URL.
     const routes = {
       dao: './games/dao/',
-      'kursk-walk-r7f2': './games/kursk-walk-r7f2/?v=city-12-episode-5',
       'chance-go': './games/chance-go/?v=alpha-11',
       'chance-go-lab': './games/chance-go/lab/?v=3',
       'hasky-racing': './games/hasky-racing/?v=ride4',
@@ -531,9 +523,6 @@ html { touch-action: manipulation; }
       return;
     }
     // Keep the catalog entry on the same release as the direct messenger route.
-    for (const link of document.querySelectorAll('tr[data-app-key="kursk-walk-r7f2"] a')) {
-      link.href = appURL(routes['kursk-walk-r7f2']).href;
-    }
     for (const link of document.querySelectorAll('tr[data-app-key="chance-go"] a')) {
       link.href = appURL(routes['chance-go']).href;
     }
